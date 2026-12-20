@@ -51,14 +51,38 @@
     },
     {
       "materia": "LMK4022",
-      "archivo": "LMK4022_serie_semanal_s4022.csv",
+      "archivo": "LMK4022_serie_playeras_t03_s25.csv",
       "titulo": {
-        "es": "Playeras de la tienda T03, 156 semanas (serie 4022)",
-        "en": "T-shirts at store T03, 156 weeks (series 4022)"
+        "es": "Playeras de la tienda T03, 156 semanas",
+        "en": "T-shirts at store T03, 156 weeks"
       },
       "descripcion": {
-        "es": "Ventas semanales con quincena, promoción y semana festiva",
-        "en": "Weekly sales with payday, promotion and holiday week"
+        "es": "Base del libro, cap. 10: ventas semanales con quincena, promoción y semana especial",
+        "en": "Book data, ch. 10: weekly sales with payday, promotion and special week"
+      }
+    },
+    {
+      "materia": "LMK4022",
+      "archivo": "LMK4022_serie_sueteres_t03_s25.csv",
+      "titulo": {
+        "es": "Suéteres de la tienda T03, 156 semanas",
+        "en": "Sweaters at store T03, 156 weeks"
+      },
+      "descripcion": {
+        "es": "Base del libro: serie estacional con quincena, promoción y semana especial",
+        "en": "Book data: seasonal series with payday, promotion and special week"
+      }
+    },
+    {
+      "materia": "LMK4022",
+      "archivo": "LMK4022_serie_canales_s25.csv",
+      "titulo": {
+        "es": "Canales de venta, 156 semanas (20 columnas)",
+        "en": "Sales channels, 156 weeks (20 columns)"
+      },
+      "descripcion": {
+        "es": "Base del libro: tienda, sitio y aplicación, visitas, búsquedas, inversión por medio y calendario",
+        "en": "Book data: store, website and app, visits, searches, media spend and calendar"
       }
     },
     {
