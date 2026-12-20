@@ -2,28 +2,100 @@
   "_nota": "Bases simuladas de las materias que se incluyen en NEOS Analytics como ejemplos. Ninguna tiene datos de personas reales. Para agregar una: copiar el archivo a esta carpeta y sumarlo aquí.",
   "bases": [
     {
+      "materia": "LMK3022",
+      "archivo": "LMK3022_mercadito_raiz.csv",
+      "titulo": {
+        "es": "Caso Mercadito Raíz (412 respuestas)",
+        "en": "Mercadito Raíz case (412 responses)"
+      },
+      "descripcion": {
+        "es": "Encuesta sin depurar: canal, frecuencia, satisfacción, intención de usar la app y gasto",
+        "en": "Raw survey: channel, frequency, satisfaction, app intention and spending"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_encuesta_clientes_s3082.csv",
+      "titulo": {
+        "es": "Encuesta de clientes (458, sin depurar)",
+        "en": "Customer survey (458, raw)"
+      },
+      "descripcion": {
+        "es": "Base del libro, capítulo 1: tiendas, afirmaciones p01 a p16, satisfacción, lealtad y gasto",
+        "en": "Book data, chapter 1: stores, items p01 to p16, satisfaction, loyalty and spending"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_encuesta_clientes_depurada_s3082.csv",
+      "titulo": {
+        "es": "Encuesta de clientes depurada (442)",
+        "en": "Cleaned customer survey (442)"
+      },
+      "descripcion": {
+        "es": "Base del libro, capítulos 2 a 6 (factorial, clúster, discriminante, regresión, PLS-SEM)",
+        "en": "Book data, chapters 2 to 6 (factor, cluster, discriminant, regression, PLS-SEM)"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_menciones_redes_s3086.csv",
+      "titulo": {
+        "es": "Menciones en redes (8,000)",
+        "en": "Social media mentions (8,000)"
+      },
+      "descripcion": {
+        "es": "Base del libro, sección 2.6: marca, atributo y tono (correspondencias)",
+        "en": "Book data, section 2.6: brand, attribute and tone (correspondence)"
+      }
+    },
+    {
       "materia": "LMK4022",
       "archivo": "LMK4022_serie_semanal_s4022.csv",
-      "titulo": { "es": "Playeras de la tienda T03, 156 semanas (serie 4022)", "en": "T-shirts at store T03, 156 weeks (series 4022)" },
-      "descripcion": { "es": "Ventas semanales con quincena, promoción y semana festiva", "en": "Weekly sales with payday, promotion and holiday week" }
+      "titulo": {
+        "es": "Playeras de la tienda T03, 156 semanas (serie 4022)",
+        "en": "T-shirts at store T03, 156 weeks (series 4022)"
+      },
+      "descripcion": {
+        "es": "Ventas semanales con quincena, promoción y semana festiva",
+        "en": "Weekly sales with payday, promotion and holiday week"
+      }
     },
     {
       "materia": "MKE5034",
       "archivo": "MKE5034_encuesta_en_linea_depurada.csv",
-      "titulo": { "es": "Encuesta en línea depurada (884 respuestas)", "en": "Cleaned online survey (884 responses)" },
-      "descripcion": { "es": "Servicio en línea, confianza, satisfacción y lealtad", "en": "Online service, trust, satisfaction and loyalty" }
+      "titulo": {
+        "es": "Encuesta en línea depurada (884 respuestas)",
+        "en": "Cleaned online survey (884 responses)"
+      },
+      "descripcion": {
+        "es": "Servicio en línea, confianza, satisfacción y lealtad",
+        "en": "Online service, trust, satisfaction and loyalty"
+      }
     },
     {
       "materia": "MKE5034",
       "archivo": "MKE5034_usuarios_app.csv",
-      "titulo": { "es": "Usuarios de la app (800)", "en": "App users (800)" },
-      "descripcion": { "es": "Pedidos al mes, ticket medio, uso de cupones y antigüedad", "en": "Orders per month, average ticket, coupon use and tenure" }
+      "titulo": {
+        "es": "Usuarios de la app (800)",
+        "en": "App users (800)"
+      },
+      "descripcion": {
+        "es": "Pedidos al mes, ticket medio, uso de cupones y antigüedad",
+        "en": "Orders per month, average ticket, coupon use and tenure"
+      }
     },
     {
       "materia": "MKE5034",
       "archivo": "MKE5034_cuentas_surtido.csv",
-      "titulo": { "es": "Cuentas y surtido (3,823)", "en": "Accounts and assortment (3,823)" },
-      "descripcion": { "es": "Participación de cada departamento en las compras de cada cuenta", "en": "Share of each department in each account's purchases" }
+      "titulo": {
+        "es": "Cuentas y surtido (3,823)",
+        "en": "Accounts and assortment (3,823)"
+      },
+      "descripcion": {
+        "es": "Participación de cada departamento en las compras de cada cuenta",
+        "en": "Share of each department in each account's purchases"
+      }
     }
   ]
 }

@@ -1,0 +1,413 @@
+id,duracion_seg,edad,canal,frecuencia,sat_frescura,sat_precio,sat_variedad,sat_atencion,sat_ubicacion,atencion,intencion_app,gasto_mensual
+1001,461,45 o más,Tianguis o mercado,4,4,3,4,3,3,4,No,200.0
+1002,591,18 a 29,Tianguis o mercado,1,5,2,4,5,2,4,Tal vez,680.0
+1003,416,30 a 44,Supermercado,2,2,2,2,3,2,4,No,800.0
+1004,348,18 a 29,Supermercado,2,4,4,4,4,3,4,Tal vez,1100.0
+1005,87,30 a 44,Tianguis o mercado,9,3,2,5,5,2,4,Tal vez,700.0
+1006,873,30 a 44,Supermercado,3,4,2,5,2,3,4,Tal vez,870.0
+1007,545,18 a 29,Tienda especializada,3,5,1,4,3,1,3,Tal vez,800.0
+1008,208,18 a 29,Tienda especializada,2,4,2,4,3,2,4,Tal vez,1780.0
+1009,62,18 a 29,Tienda especializada,4,5,3,5,3,1,4,"Sí, seguro",1210.0
+1010,534,18 a 29,Tienda especializada,3,3,3,4,3,2,4,"Sí, seguro",1050.0
+1011,502,45 o más,Tienda especializada,1,5,4,4,5,3,4,No,1410.0
+1012,327,30 a 44,Tianguis o mercado,2,4,4,5,4,3,4,"Sí, seguro",560.0
+1013,662,18 a 29,Supermercado,3,5,2,1,4,3,4,"Sí, seguro",540.0
+1014,804,18 a 29,Supermercado,2,4,3,4,5,3,4,Tal vez,790.0
+1015,109,45 o más,Tienda especializada,2,4,4,4,5,2,4,No,1320.0
+1016,778,18 a 29,Tienda especializada,4,5,3,5,3,1,4,"Sí, seguro",1210.0
+1017,705,30 a 44,Tienda especializada,4,4,2,4,4,2,4,No,2030.0
+1018,273,45 o más,Tianguis o mercado,4,4,1,2,4,3,4,No,490.0
+1019,392,18 a 29,Supermercado,2,4,3,4,3,3,4,Tal vez,620.0
+1020,766,18 a 29,Tienda especializada,2,3,3,3,4,3,4,No,2170.0
+1021,451,18 a 29,Tienda especializada,2,4,1,2,5,3,4,Tal vez,680.0
+1022,602,30 a 44,Tianguis o mercado,2,3,3,4,4,3,4,"Sí, seguro",390.0
+1023,316,45 o más,Tienda especializada,4,5,3,3,5,5,4,No,600.0
+1024,808,30 a 44,Supermercado,5,5,4,4,4,3,4,No,490.0
+1025,670,18 a 29,Supermercado,4,2,2,2,5,3,4,"Sí, seguro",560.0
+1026,711,45 o más,Supermercado,4,4,1,3,3,4,4,Tal vez,600.0
+1027,506,30 a 44,Tianguis o mercado,9,3,2,5,5,2,4,Tal vez,700.0
+1028,366,18 a 29,Tianguis o mercado,2,5,2,5,5,3,4,"Sí, seguro",160.0
+1029,232,30 a 44,Tianguis o mercado,4,4,2,1,3,4,4,No,830.0
+1030,887,18 a 29,Tienda especializada,4,5,4,4,3,5,4,"Sí, seguro",460.0
+1031,899,30 a 44,Tianguis o mercado,2,4,3,1,5,3,4,Tal vez,740.0
+1032,454,18 a 29,Tienda especializada,1,5,3,5,4,2,4,"Sí, seguro",590.0
+1033,386,18 a 29,Tienda especializada,1,5,4,4,5,2,4,Tal vez,700.0
+1034,451,18 a 29,Tienda especializada,2,1,1,1,1,1,4,Tal vez,680.0
+1035,391,30 a 44,Tienda especializada,3,5,3,3,4,5,4,"Sí, seguro",1640.0
+1036,336,30 a 44,Tianguis o mercado,3,4,3,2,4,3,4,"Sí, seguro",450.0
+1037,366,18 a 29,Supermercado,3,4,3,3,4,3,4,Tal vez,460.0
+1038,383,45 o más,Supermercado,3,4,2,3,3,4,4,Tal vez,2250.0
+1039,448,30 a 44,Tianguis o mercado,3,5,3,4,5,4,4,"Sí, seguro",670.0
+1040,277,30 a 44,Supermercado,4,4,2,3,2,4,4,"Sí, seguro",490.0
+1041,690,30 a 44,Tianguis o mercado,3,4,3,4,4,4,4,"Sí, seguro",910.0
+1042,475,30 a 44,Tianguis o mercado,5,5,1,4,4,5,4,"Sí, seguro",510.0
+1043,442,30 a 44,Tienda especializada,3,4,3,4,5,3,4,Tal vez,900.0
+1044,326,30 a 44,Tienda especializada,1,4,3,4,5,4,4,"Sí, seguro",540.0
+1045,618,18 a 29,Supermercado,4,5,5,4,5,3,4,"Sí, seguro",660.0
+1046,693,18 a 29,Tianguis o mercado,4,4,3,4,3,4,4,"Sí, seguro",620.0
+1047,634,18 a 29,Tianguis o mercado,4,5,2,4,4,5,4,Tal vez,230.0
+1048,679,45 o más,Tienda especializada,2,4,4,3,4,2,4,"Sí, seguro",510.0
+1049,251,18 a 29,Tienda especializada,1,4,2,2,3,1,4,"Sí, seguro",720.0
+1050,677,18 a 29,Tianguis o mercado,9,5,5,5,5,5,4,"Sí, seguro",610.0
+1051,795,30 a 44,Tienda especializada,5,4,2,5,5,3,4,"Sí, seguro",510.0
+1052,488,45 o más,Tienda especializada,4,4,3,4,3,4,4,No,2150.0
+1053,185,18 a 29,Supermercado,2,5,2,2,5,3,4,"Sí, seguro",330.0
+1054,463,30 a 44,Tianguis o mercado,3,3,2,3,3,3,4,"Sí, seguro",620.0
+1055,652,18 a 29,Supermercado,2,4,3,3,4,3,4,Tal vez,480.0
+1056,708,18 a 29,Tianguis o mercado,1,3,5,4,4,4,4,"Sí, seguro",360.0
+1057,308,30 a 44,Tianguis o mercado,3,5,3,4,3,5,4,Tal vez,830.0
+1058,867,30 a 44,Tianguis o mercado,2,4,3,3,5,2,4,No,430.0
+1059,596,45 o más,Tienda especializada,5,4,2,4,5,2,4,No,1250.0
+1060,364,18 a 29,Tianguis o mercado,2,4,3,2,3,3,4,"Sí, seguro",650.0
+1061,214,18 a 29,Supermercado,5,3,3,4,3,2,4,"Sí, seguro",450.0
+1062,655,30 a 44,Tianguis o mercado,2,4,2,4,2,3,4,"Sí, seguro",780.0
+1063,448,30 a 44,Tienda especializada,1,4,2,5,5,2,4,"Sí, seguro",930.0
+1064,832,30 a 44,Supermercado,1,3,3,2,5,2,4,No,610.0
+1065,503,30 a 44,Tienda especializada,3,5,1,5,3,4,4,Tal vez,1530.0
+1066,436,45 o más,Tienda especializada,3,3,4,5,5,3,4,Tal vez,740.0
+1067,417,30 a 44,Supermercado,3,5,3,4,4,3,4,No,540.0
+1068,591,30 a 44,Tienda especializada,2,4,3,4,3,4,4,"Sí, seguro",1320.0
+1069,801,45 o más,Supermercado,5,4,3,3,4,3,4,Tal vez,490.0
+1070,705,18 a 29,Tienda especializada,3,3,2,5,4,5,4,No,310.0
+1071,729,18 a 29,Tienda especializada,3,3,4,4,4,4,4,"Sí, seguro",1200.0
+1072,328,30 a 44,Tienda especializada,3,4,3,4,4,3,4,No,440.0
+1073,584,30 a 44,Supermercado,4,4,1,5,5,3,4,Tal vez,680.0
+1074,562,45 o más,Supermercado,2,5,3,5,4,3,4,Tal vez,790.0
+1075,688,18 a 29,Tienda especializada,3,5,3,3,5,4,4,No,900.0
+1076,339,45 o más,Tianguis o mercado,2,4,4,5,5,3,4,"Sí, seguro",630.0
+1077,795,30 a 44,Supermercado,2,4,3,3,5,3,4,Tal vez,420.0
+1078,416,18 a 29,Supermercado,5,5,3,4,4,3,4,"Sí, seguro",370.0
+1079,701,18 a 29,Supermercado,9,4,4,4,5,3,4,"Sí, seguro",970.0
+1080,189,18 a 29,Tianguis o mercado,3,5,1,2,5,3,4,"Sí, seguro",1080.0
+1081,334,30 a 44,Supermercado,2,5,3,3,4,4,4,"Sí, seguro",1170.0
+1082,792,30 a 44,Tianguis o mercado,9,4,4,4,4,2,4,No,590.0
+1083,812,45 o más,Supermercado,1,3,1,4,4,3,4,Tal vez,980.0
+1084,631,30 a 44,Tianguis o mercado,5,5,2,2,4,2,4,"Sí, seguro",430.0
+1085,571,45 o más,Supermercado,9,4,4,5,4,3,4,No,910.0
+1086,629,18 a 29,Supermercado,2,5,4,4,5,2,4,"Sí, seguro",900.0
+1087,251,18 a 29,Tianguis o mercado,4,5,1,4,4,2,4,Tal vez,760.0
+1088,293,30 a 44,Tianguis o mercado,4,5,3,4,5,3,4,"Sí, seguro",510.0
+1089,894,30 a 44,Supermercado,3,4,3,3,3,3,4,No,340.0
+1090,582,30 a 44,Supermercado,4,4,4,4,2,4,4,"Sí, seguro",1480.0
+1091,769,18 a 29,Supermercado,4,4,2,4,3,4,4,Tal vez,540.0
+1092,339,45 o más,Tianguis o mercado,3,4,3,3,5,3,4,Tal vez,550.0
+1093,336,30 a 44,Tianguis o mercado,3,4,4,4,4,4,4,"Sí, seguro",450.0
+1094,787,18 a 29,Tienda especializada,4,4,2,4,3,3,4,Tal vez,630.0
+1095,684,18 a 29,Tienda especializada,4,4,2,4,5,2,4,"Sí, seguro",2480.0
+1096,350,30 a 44,Supermercado,2,5,2,2,5,2,4,No,1240.0
+1097,394,18 a 29,Tienda especializada,2,5,3,4,4,5,4,No,930.0
+1098,336,18 a 29,Tianguis o mercado,4,4,3,5,5,5,4,"Sí, seguro",1290.0
+1099,859,45 o más,Supermercado,3,5,2,5,4,3,4,Tal vez,800.0
+1100,778,18 a 29,Tianguis o mercado,9,4,2,3,3,3,1,"Sí, seguro",660.0
+1101,282,18 a 29,Tienda especializada,1,4,4,4,5,5,4,No,790.0
+1102,196,30 a 44,Tienda especializada,9,5,3,4,3,3,4,"Sí, seguro",750.0
+1103,486,45 o más,Tianguis o mercado,4,5,3,5,5,3,4,Tal vez,680.0
+1104,221,18 a 29,Supermercado,4,5,3,5,4,3,4,No,1430.0
+1105,577,18 a 29,Tianguis o mercado,4,4,4,3,3,5,4,"Sí, seguro",500.0
+1106,794,30 a 44,Tienda especializada,3,4,2,4,5,5,4,No,940.0
+1107,268,45 o más,Tianguis o mercado,4,3,3,4,3,2,4,No,1210.0
+1108,58,18 a 29,Tienda especializada,9,5,4,1,4,3,4,Tal vez,900.0
+1109,578,18 a 29,Supermercado,3,4,4,5,4,5,4,"Sí, seguro",1390.0
+1110,299,30 a 44,Tianguis o mercado,4,5,1,4,5,3,4,Tal vez,670.0
+1111,882,30 a 44,Tienda especializada,4,4,3,3,3,1,4,"Sí, seguro",2780.0
+1112,296,30 a 44,Supermercado,2,5,3,4,3,4,4,Tal vez,620.0
+1113,422,45 o más,Tianguis o mercado,4,4,3,2,3,4,4,No,340.0
+1114,219,18 a 29,Tianguis o mercado,5,5,2,4,3,2,4,"Sí, seguro",610.0
+1115,592,45 o más,Supermercado,3,4,1,4,5,3,4,No,830.0
+1116,569,45 o más,Tienda especializada,4,5,2,3,4,4,4,No,1440.0
+1117,687,30 a 44,Tianguis o mercado,3,5,3,5,4,5,4,No,1160.0
+1118,211,18 a 29,Tianguis o mercado,2,3,5,3,3,1,4,Tal vez,770.0
+1119,208,45 o más,Tianguis o mercado,9,4,3,4,4,1,4,"Sí, seguro",1190.0
+1120,601,30 a 44,Tianguis o mercado,4,4,3,5,2,2,4,No,390.0
+1121,886,30 a 44,Tianguis o mercado,4,4,2,3,4,4,4,No,460.0
+1122,479,30 a 44,Tienda especializada,3,4,3,3,3,2,4,Tal vez,1390.0
+1123,299,30 a 44,Supermercado,2,5,4,2,5,3,4,Tal vez,850.0
+1124,388,18 a 29,Tianguis o mercado,2,5,3,3,4,3,4,"Sí, seguro",530.0
+1125,882,18 a 29,Tienda especializada,5,5,4,4,4,1,4,"Sí, seguro",3460.0
+1126,507,45 o más,Tianguis o mercado,5,3,3,3,4,4,4,"Sí, seguro",790.0
+1127,359,18 a 29,Supermercado,5,4,2,4,5,4,4,No,1090.0
+1128,766,18 a 29,Tienda especializada,5,5,1,4,4,5,4,Tal vez,840.0
+1129,752,45 o más,Supermercado,4,3,5,2,4,2,4,"Sí, seguro",690.0
+1130,332,18 a 29,Tianguis o mercado,3,5,2,4,5,4,4,"Sí, seguro",910.0
+1131,683,45 o más,Supermercado,3,4,4,3,2,3,4,No,490.0
+1132,256,30 a 44,Tienda especializada,3,4,3,2,5,1,4,"Sí, seguro",820.0
+1133,622,30 a 44,Supermercado,3,4,3,4,2,4,4,No,1030.0
+1134,637,18 a 29,Tienda especializada,3,5,2,3,4,3,4,Tal vez,340.0
+1135,184,30 a 44,Tienda especializada,3,3,4,4,4,3,4,"Sí, seguro",620.0
+1136,399,45 o más,Tienda especializada,2,4,2,2,4,4,4,No,930.0
+1137,799,30 a 44,Tianguis o mercado,9,3,2,4,4,3,4,Tal vez,330.0
+1138,883,18 a 29,Tianguis o mercado,2,5,2,4,4,3,4,"Sí, seguro",430.0
+1139,711,30 a 44,Supermercado,3,4,2,4,3,3,4,Tal vez,570.0
+1140,415,45 o más,Tianguis o mercado,4,3,5,4,2,1,4,Tal vez,450.0
+1141,365,30 a 44,Supermercado,3,4,3,2,5,5,4,No,780.0
+1142,586,18 a 29,Supermercado,4,4,4,4,4,4,4,"Sí, seguro",460.0
+1143,326,18 a 29,Tianguis o mercado,1,3,1,4,5,3,4,"Sí, seguro",300.0
+1144,730,18 a 29,Supermercado,5,4,1,2,4,3,4,No,550.0
+1145,864,18 a 29,Supermercado,2,5,3,3,5,2,4,"Sí, seguro",1090.0
+1146,677,18 a 29,Tianguis o mercado,9,5,4,2,5,3,4,"Sí, seguro",610.0
+1147,521,30 a 44,Tianguis o mercado,2,5,4,2,4,3,4,"Sí, seguro",510.0
+1148,213,30 a 44,Tianguis o mercado,5,5,2,3,3,2,4,Tal vez,290.0
+1149,734,30 a 44,Tianguis o mercado,5,2,3,4,4,4,4,"Sí, seguro",1070.0
+1150,772,18 a 29,Tianguis o mercado,3,4,3,3,3,3,4,"Sí, seguro",540.0
+1151,603,45 o más,Supermercado,3,5,3,5,3,1,4,No,1680.0
+1152,302,18 a 29,Tianguis o mercado,4,5,3,2,3,4,4,"Sí, seguro",420.0
+1153,187,45 o más,Supermercado,5,4,1,3,2,5,4,Tal vez,450.0
+1154,437,30 a 44,Tianguis o mercado,9,4,2,2,5,4,4,No,1350.0
+1155,668,18 a 29,Tienda especializada,2,5,3,3,4,4,4,Tal vez,660.0
+1156,265,18 a 29,Tianguis o mercado,2,5,1,5,1,5,4,No,550.0
+1157,705,45 o más,Supermercado,4,4,2,2,4,4,4,"Sí, seguro",690.0
+1158,90,45 o más,Supermercado,4,4,1,3,3,4,4,Tal vez,600.0
+1159,344,30 a 44,Tianguis o mercado,2,5,3,4,4,4,4,Tal vez,510.0
+1160,723,18 a 29,Supermercado,2,4,2,4,3,2,4,"Sí, seguro",990.0
+1161,636,18 a 29,Supermercado,4,3,3,3,1,3,4,Tal vez,880.0
+1162,237,18 a 29,Supermercado,3,4,5,5,4,3,4,Tal vez,780.0
+1163,836,30 a 44,Tienda especializada,3,4,4,3,4,3,4,"Sí, seguro",1790.0
+1164,888,30 a 44,Tianguis o mercado,2,5,3,2,4,2,4,"Sí, seguro",1170.0
+1165,823,30 a 44,Tienda especializada,2,4,3,4,5,4,4,Tal vez,380.0
+1166,188,30 a 44,Tienda especializada,9,5,4,3,4,4,4,Tal vez,450.0
+1167,625,30 a 44,Supermercado,3,3,2,3,4,3,4,No,330.0
+1168,409,18 a 29,Supermercado,5,4,4,3,3,3,4,Tal vez,750.0
+1169,324,18 a 29,Tianguis o mercado,2,4,4,3,5,4,4,"Sí, seguro",570.0
+1170,105,45 o más,Tienda especializada,2,4,4,3,4,2,4,"Sí, seguro",510.0
+1171,545,18 a 29,Tienda especializada,3,5,1,4,3,1,4,Tal vez,800.0
+1172,97,30 a 44,Supermercado,4,4,1,5,5,3,4,Tal vez,680.0
+1173,678,45 o más,Tienda especializada,2,3,3,3,3,3,4,No,770.0
+1174,757,18 a 29,Tienda especializada,4,5,2,2,5,4,4,"Sí, seguro",1000.0
+1175,653,30 a 44,Tianguis o mercado,1,4,4,4,5,3,4,Tal vez,480.0
+1176,513,18 a 29,Tianguis o mercado,2,5,4,2,4,5,4,No,1020.0
+1177,252,30 a 44,Tienda especializada,4,4,3,2,5,2,4,Tal vez,940.0
+1178,521,30 a 44,Tianguis o mercado,2,3,3,3,4,4,4,No,280.0
+1179,281,30 a 44,Supermercado,1,5,4,4,5,4,4,"Sí, seguro",420.0
+1180,545,30 a 44,Tienda especializada,2,3,2,4,4,4,4,"Sí, seguro",1180.0
+1181,533,30 a 44,Tianguis o mercado,3,5,5,4,4,5,4,No,390.0
+1182,500,30 a 44,Tianguis o mercado,3,4,4,3,3,4,4,No,410.0
+1183,347,18 a 29,Tianguis o mercado,4,4,4,4,5,2,4,Tal vez,420.0
+1184,527,18 a 29,Tianguis o mercado,3,5,4,3,3,2,4,No,550.0
+1185,728,45 o más,Tianguis o mercado,3,4,4,3,5,3,4,No,590.0
+1186,625,45 o más,Tienda especializada,1,5,3,2,5,4,4,No,670.0
+1187,491,30 a 44,Supermercado,4,4,5,2,3,2,4,No,550.0
+1188,873,45 o más,Supermercado,3,2,3,5,4,4,4,No,360.0
+1189,812,45 o más,Tienda especializada,5,4,4,2,3,1,4,Tal vez,1020.0
+1190,530,45 o más,Supermercado,3,2,4,4,5,2,4,Tal vez,350.0
+1191,457,18 a 29,Tienda especializada,1,4,4,3,4,2,4,"Sí, seguro",530.0
+1192,48,45 o más,Supermercado,3,4,1,4,5,3,4,No,830.0
+1193,441,45 o más,Supermercado,2,5,3,5,4,3,4,No,390.0
+1194,237,18 a 29,Tianguis o mercado,2,5,2,4,4,4,4,Tal vez,280.0
+1195,849,30 a 44,Tianguis o mercado,3,4,1,4,4,3,4,"Sí, seguro",520.0
+1196,487,18 a 29,Supermercado,3,4,3,3,3,4,4,Tal vez,1020.0
+1197,702,30 a 44,Tianguis o mercado,2,3,3,3,4,4,4,Tal vez,390.0
+1198,655,30 a 44,Supermercado,4,4,3,3,2,3,4,"Sí, seguro",1090.0
+1199,514,30 a 44,Tianguis o mercado,4,3,3,2,3,3,4,"Sí, seguro",500.0
+1200,474,45 o más,Tienda especializada,5,4,2,3,4,3,4,Tal vez,610.0
+1201,394,45 o más,Supermercado,2,5,2,2,4,2,4,No,400.0
+1202,828,45 o más,Tienda especializada,5,4,4,2,4,4,4,Tal vez,600.0
+1203,300,45 o más,Supermercado,1,4,2,4,5,2,4,"Sí, seguro",550.0
+1204,567,18 a 29,Supermercado,4,5,1,4,4,5,4,"Sí, seguro",480.0
+1205,514,45 o más,Tienda especializada,4,4,4,5,4,3,4,Tal vez,2260.0
+1206,362,45 o más,Tienda especializada,4,4,3,4,1,4,4,No,1280.0
+1207,292,18 a 29,Supermercado,1,4,2,2,4,4,4,Tal vez,540.0
+1208,607,18 a 29,Tienda especializada,2,3,1,3,5,3,4,"Sí, seguro",1030.0
+1209,312,30 a 44,Supermercado,3,3,2,2,5,2,4,No,860.0
+1210,458,30 a 44,Tianguis o mercado,4,2,1,4,4,4,4,Tal vez,270.0
+1211,873,18 a 29,Supermercado,3,4,3,3,4,3,4,"Sí, seguro",1020.0
+1212,774,18 a 29,Tianguis o mercado,1,5,2,3,5,3,4,"Sí, seguro",520.0
+1213,582,45 o más,Supermercado,4,5,2,4,4,4,4,Tal vez,650.0
+1214,884,18 a 29,Supermercado,5,5,3,4,4,2,4,No,850.0
+1215,629,30 a 44,Supermercado,2,4,3,4,3,4,4,Tal vez,510.0
+1216,520,18 a 29,Supermercado,3,4,5,3,4,4,4,"Sí, seguro",2100.0
+1217,367,18 a 29,Tianguis o mercado,1,4,4,3,4,4,4,Tal vez,550.0
+1218,340,18 a 29,Supermercado,1,3,3,4,4,3,4,"Sí, seguro",700.0
+1219,256,30 a 44,Supermercado,2,3,3,3,3,5,4,"Sí, seguro",760.0
+1220,678,45 o más,Tienda especializada,2,5,2,5,4,3,4,No,770.0
+1221,867,18 a 29,Supermercado,2,4,4,5,4,1,4,"Sí, seguro",1110.0
+1222,636,30 a 44,Supermercado,5,4,1,3,3,2,4,Tal vez,1270.0
+1223,597,45 o más,Tianguis o mercado,2,4,2,4,4,1,4,No,630.0
+1224,605,18 a 29,Tienda especializada,2,4,3,4,2,4,4,Tal vez,960.0
+1225,734,30 a 44,Supermercado,1,5,3,4,3,3,4,No,460.0
+1226,343,45 o más,Tienda especializada,5,4,2,4,3,3,4,"Sí, seguro",680.0
+1227,199,30 a 44,Tienda especializada,2,2,3,3,3,3,4,No,940.0
+1228,308,30 a 44,Tienda especializada,5,3,3,4,4,4,4,"Sí, seguro",1020.0
+1229,446,30 a 44,Tianguis o mercado,2,5,2,2,3,4,4,Tal vez,780.0
+1230,363,18 a 29,Tianguis o mercado,1,5,4,3,4,5,4,No,510.0
+1231,256,45 o más,Tianguis o mercado,4,5,1,5,5,2,4,Tal vez,490.0
+1232,557,45 o más,Tianguis o mercado,9,4,2,4,5,4,4,"Sí, seguro",490.0
+1233,181,30 a 44,Tianguis o mercado,2,4,1,3,4,4,4,Tal vez,1040.0
+1234,723,18 a 29,Supermercado,2,5,5,5,5,5,4,"Sí, seguro",990.0
+1235,668,30 a 44,Tienda especializada,5,4,1,4,3,5,4,"Sí, seguro",1990.0
+1236,666,30 a 44,Supermercado,3,4,4,5,3,4,4,Tal vez,550.0
+1237,471,18 a 29,Tianguis o mercado,5,4,3,4,3,3,4,No,940.0
+1238,577,30 a 44,Tienda especializada,3,4,3,2,4,5,4,"Sí, seguro",1780.0
+1239,724,45 o más,Supermercado,4,3,4,4,5,3,4,Tal vez,1140.0
+1240,892,18 a 29,Tienda especializada,1,3,3,4,4,3,4,Tal vez,940.0
+1241,478,45 o más,Tienda especializada,5,5,3,3,3,2,4,No,490.0
+1242,389,30 a 44,Supermercado,2,4,3,3,4,2,4,Tal vez,650.0
+1243,436,18 a 29,Tianguis o mercado,2,5,2,4,5,4,4,No,710.0
+1244,721,18 a 29,Tianguis o mercado,4,4,4,4,4,2,4,"Sí, seguro",1380.0
+1245,561,45 o más,Tianguis o mercado,1,4,3,3,5,3,4,Tal vez,720.0
+1246,781,45 o más,Tienda especializada,5,4,3,3,4,2,4,No,1630.0
+1247,362,18 a 29,Tianguis o mercado,2,4,5,4,5,2,4,No,1310.0
+1248,761,18 a 29,Tienda especializada,5,4,2,4,3,4,4,"Sí, seguro",1090.0
+1249,412,18 a 29,Tienda especializada,9,4,2,3,4,2,4,Tal vez,370.0
+1250,477,45 o más,Tienda especializada,3,3,2,2,4,4,4,No,620.0
+1251,752,30 a 44,Tienda especializada,3,4,4,5,5,3,4,Tal vez,790.0
+1252,320,30 a 44,Supermercado,3,5,3,5,4,3,4,"Sí, seguro",550.0
+1253,218,18 a 29,Tianguis o mercado,2,4,3,4,5,1,4,"Sí, seguro",770.0
+1254,803,30 a 44,Supermercado,2,5,4,2,4,2,4,No,950.0
+1255,203,30 a 44,Supermercado,2,2,2,2,2,2,4,No,1330.0
+1256,248,45 o más,Supermercado,2,4,4,4,4,3,4,Tal vez,320.0
+1257,837,45 o más,Supermercado,9,5,3,4,4,4,4,No,400.0
+1258,458,18 a 29,Supermercado,1,5,2,4,3,3,4,"Sí, seguro",710.0
+1259,444,30 a 44,Tianguis o mercado,2,3,4,3,4,5,4,"Sí, seguro",990.0
+1260,641,30 a 44,Supermercado,9,5,3,5,3,4,4,Tal vez,400.0
+1261,653,45 o más,Tianguis o mercado,2,4,5,3,4,2,4,"Sí, seguro",430.0
+1262,606,30 a 44,Tienda especializada,2,5,3,4,4,4,4,"Sí, seguro",750.0
+1263,202,45 o más,Tienda especializada,2,4,3,3,5,4,4,Tal vez,1580.0
+1264,837,45 o más,Supermercado,5,4,2,5,5,3,4,Tal vez,460.0
+1265,747,18 a 29,Tianguis o mercado,5,4,2,3,3,5,4,"Sí, seguro",630.0
+1266,202,18 a 29,Tianguis o mercado,5,4,3,4,5,5,4,Tal vez,290.0
+1267,623,30 a 44,Tienda especializada,1,5,2,5,3,3,4,Tal vez,1150.0
+1268,204,30 a 44,Tienda especializada,5,4,2,4,4,4,4,No,1800.0
+1269,825,18 a 29,Supermercado,2,3,4,4,5,3,4,"Sí, seguro",480.0
+1270,184,18 a 29,Supermercado,2,5,2,4,4,4,4,No,430.0
+1271,867,45 o más,Supermercado,2,4,3,3,3,4,4,No,1090.0
+1272,290,18 a 29,Tianguis o mercado,2,4,5,4,4,2,4,"Sí, seguro",330.0
+1273,358,30 a 44,Tienda especializada,3,2,3,4,4,3,4,"Sí, seguro",1590.0
+1274,785,18 a 29,Supermercado,2,5,3,4,5,5,4,Tal vez,620.0
+1275,503,30 a 44,Supermercado,4,4,3,2,5,4,4,Tal vez,570.0
+1276,238,18 a 29,Tienda especializada,2,4,2,2,5,4,4,Tal vez,600.0
+1277,401,30 a 44,Supermercado,9,4,3,5,5,2,4,"Sí, seguro",510.0
+1278,390,45 o más,Tienda especializada,3,4,4,3,4,3,4,No,1170.0
+1279,778,18 a 29,Tianguis o mercado,9,4,2,3,3,3,4,"Sí, seguro",660.0
+1280,588,18 a 29,Supermercado,3,5,1,4,4,4,4,Tal vez,690.0
+1281,857,30 a 44,Tianguis o mercado,1,4,2,3,3,3,4,"Sí, seguro",560.0
+1282,799,30 a 44,Supermercado,5,4,4,4,4,2,4,Tal vez,2780.0
+1283,795,18 a 29,Supermercado,2,3,3,4,3,2,3,No,650.0
+1284,690,45 o más,Tianguis o mercado,3,4,2,1,3,2,4,Tal vez,650.0
+1285,626,18 a 29,Tianguis o mercado,5,5,2,5,4,2,4,"Sí, seguro",1530.0
+1286,203,30 a 44,Supermercado,2,3,2,3,5,4,4,No,1330.0
+1287,753,45 o más,Tienda especializada,2,4,4,4,5,2,4,No,1320.0
+1288,703,18 a 29,Supermercado,4,5,3,5,4,1,4,No,680.0
+1289,187,30 a 44,Supermercado,3,5,2,4,3,3,4,Tal vez,720.0
+1290,502,30 a 44,Supermercado,4,5,3,5,3,3,4,"Sí, seguro",730.0
+1291,520,30 a 44,Tianguis o mercado,4,4,3,4,5,4,4,"Sí, seguro",350.0
+1292,581,18 a 29,Supermercado,2,4,2,4,5,4,4,"Sí, seguro",520.0
+1293,455,45 o más,Tienda especializada,1,3,3,5,4,5,4,No,650.0
+1294,484,30 a 44,Supermercado,4,5,2,1,3,3,4,No,1260.0
+1295,343,18 a 29,Supermercado,2,5,2,5,4,4,4,"Sí, seguro",470.0
+1296,243,18 a 29,Supermercado,3,5,3,2,4,5,4,Tal vez,820.0
+1297,678,45 o más,Supermercado,2,4,2,3,4,3,4,No,700.0
+1298,586,18 a 29,Tienda especializada,1,3,3,4,5,2,4,No,770.0
+1299,205,18 a 29,Supermercado,3,4,3,5,4,3,4,"Sí, seguro",830.0
+1300,605,30 a 44,Tianguis o mercado,9,5,4,4,5,4,4,"Sí, seguro",350.0
+1301,625,30 a 44,Tianguis o mercado,3,4,4,3,2,5,4,Tal vez,670.0
+1302,788,45 o más,Tienda especializada,4,3,5,3,4,3,4,No,1060.0
+1303,768,18 a 29,Supermercado,2,4,3,2,4,1,4,"Sí, seguro",500.0
+1304,653,45 o más,Supermercado,3,3,4,4,2,4,4,No,620.0
+1305,567,30 a 44,Tianguis o mercado,2,4,3,4,5,4,4,No,480.0
+1306,93,45 o más,Tienda especializada,3,4,4,4,5,3,4,No,800.0
+1307,843,30 a 44,Supermercado,4,5,3,4,3,2,4,"Sí, seguro",500.0
+1308,802,18 a 29,Tianguis o mercado,2,4,3,3,3,4,4,No,850.0
+1309,630,45 o más,Supermercado,5,4,1,4,4,4,4,Tal vez,490.0
+1310,274,18 a 29,Supermercado,2,5,2,4,4,3,4,"Sí, seguro",350.0
+1311,235,30 a 44,Tienda especializada,2,5,3,3,3,5,4,"Sí, seguro",760.0
+1312,404,45 o más,Tienda especializada,1,3,4,3,3,3,4,Tal vez,910.0
+1313,743,30 a 44,Tianguis o mercado,4,5,4,2,5,4,4,No,580.0
+1314,832,18 a 29,Supermercado,2,4,3,5,4,4,4,No,710.0
+1315,569,18 a 29,Tianguis o mercado,5,5,3,4,3,3,4,Tal vez,720.0
+1316,316,30 a 44,Tienda especializada,1,5,3,3,3,5,4,"Sí, seguro",620.0
+1317,371,30 a 44,Supermercado,3,3,4,3,4,4,4,"Sí, seguro",580.0
+1318,67,45 o más,Tianguis o mercado,1,3,4,4,3,4,4,No,290.0
+1319,592,30 a 44,Tianguis o mercado,1,3,2,3,4,4,4,Tal vez,790.0
+1320,333,45 o más,Tienda especializada,3,4,4,4,5,3,4,No,800.0
+1321,637,18 a 29,Tienda especializada,1,4,5,5,4,4,4,"Sí, seguro",930.0
+1322,330,45 o más,Supermercado,2,4,4,3,5,4,4,Tal vez,790.0
+1323,845,18 a 29,Supermercado,3,4,4,3,5,3,4,Tal vez,370.0
+1324,661,18 a 29,Tianguis o mercado,4,5,3,2,5,1,4,"Sí, seguro",240.0
+1325,596,18 a 29,Tianguis o mercado,5,5,2,4,5,3,4,Tal vez,400.0
+1326,624,18 a 29,Tienda especializada,3,3,3,2,4,5,4,Tal vez,800.0
+1327,620,18 a 29,Tienda especializada,9,5,4,1,4,3,4,Tal vez,900.0
+1328,487,30 a 44,Tienda especializada,2,4,3,4,4,5,4,Tal vez,1270.0
+1329,258,30 a 44,Tianguis o mercado,4,4,2,2,3,4,4,"Sí, seguro",1000.0
+1330,640,18 a 29,Supermercado,3,5,4,2,4,3,4,Tal vez,1370.0
+1331,894,45 o más,Tienda especializada,2,5,4,3,3,2,4,No,650.0
+1332,604,30 a 44,Tienda especializada,5,4,4,4,3,3,4,No,870.0
+1333,243,45 o más,Tienda especializada,5,4,2,2,4,4,4,No,640.0
+1334,600,18 a 29,Supermercado,5,3,2,3,4,2,4,Tal vez,1070.0
+1335,282,30 a 44,Supermercado,4,5,2,3,4,3,4,"Sí, seguro",420.0
+1336,213,18 a 29,Supermercado,1,3,3,3,5,3,4,Tal vez,1040.0
+1337,655,30 a 44,Supermercado,5,4,3,3,3,3,4,Tal vez,960.0
+1338,631,30 a 44,Supermercado,4,5,3,5,5,4,4,Tal vez,1410.0
+1339,702,18 a 29,Supermercado,3,5,3,4,4,2,4,"Sí, seguro",990.0
+1340,601,45 o más,Tienda especializada,3,5,2,4,5,2,4,No,860.0
+1341,833,45 o más,Supermercado,2,5,1,3,5,5,4,"Sí, seguro",1170.0
+1342,885,45 o más,Tienda especializada,3,3,3,3,3,5,4,Tal vez,2060.0
+1343,388,18 a 29,Tianguis o mercado,2,1,1,1,1,1,4,"Sí, seguro",530.0
+1344,742,30 a 44,Tienda especializada,1,5,1,3,3,4,4,Tal vez,600.0
+1345,470,18 a 29,Tianguis o mercado,1,5,2,3,3,3,4,No,1260.0
+1346,473,30 a 44,Supermercado,3,5,5,2,4,2,4,Tal vez,460.0
+1347,93,45 o más,Tienda especializada,5,5,3,3,3,2,4,No,490.0
+1348,397,18 a 29,Supermercado,3,5,2,4,4,2,4,"Sí, seguro",810.0
+1349,255,18 a 29,Supermercado,3,5,2,4,2,4,4,"Sí, seguro",660.0
+1350,619,18 a 29,Tienda especializada,2,4,3,2,4,3,4,Tal vez,650.0
+1351,336,30 a 44,Tianguis o mercado,3,4,3,2,4,3,3,"Sí, seguro",450.0
+1352,782,18 a 29,Tienda especializada,5,3,3,4,4,2,4,Tal vez,1630.0
+1353,558,30 a 44,Tianguis o mercado,1,5,3,3,5,1,4,"Sí, seguro",280.0
+1354,197,18 a 29,Tienda especializada,4,4,2,4,3,2,4,"Sí, seguro",1510.0
+1355,280,45 o más,Tianguis o mercado,1,3,4,4,3,4,4,No,290.0
+1356,575,18 a 29,Tianguis o mercado,2,5,4,4,5,3,4,"Sí, seguro",900.0
+1357,327,30 a 44,Tienda especializada,2,4,1,3,2,2,4,"Sí, seguro",1280.0
+1358,352,18 a 29,Supermercado,5,5,3,4,4,4,4,Tal vez,650.0
+1359,233,30 a 44,Supermercado,5,2,1,5,3,3,4,Tal vez,380.0
+1360,594,45 o más,Tianguis o mercado,5,4,2,3,5,3,4,No,570.0
+1361,263,30 a 44,Tienda especializada,1,4,2,5,5,3,4,No,1290.0
+1362,405,30 a 44,Tienda especializada,4,5,2,5,4,4,4,Tal vez,1650.0
+1363,650,18 a 29,Tianguis o mercado,2,3,2,3,4,3,4,"Sí, seguro",1110.0
+1364,625,45 o más,Tienda especializada,1,3,2,3,5,3,4,"Sí, seguro",1170.0
+1365,501,45 o más,Supermercado,4,5,3,3,4,3,4,No,830.0
+1366,575,30 a 44,Supermercado,2,5,2,3,5,3,4,"Sí, seguro",320.0
+1367,319,45 o más,Supermercado,1,4,2,3,5,4,4,"Sí, seguro",1390.0
+1368,735,45 o más,Tienda especializada,9,4,2,2,5,3,4,Tal vez,830.0
+1369,845,18 a 29,Supermercado,3,2,2,2,2,2,4,Tal vez,370.0
+1370,718,30 a 44,Tianguis o mercado,2,3,4,4,3,3,4,Tal vez,640.0
+1371,656,30 a 44,Tianguis o mercado,2,4,2,3,5,4,4,Tal vez,900.0
+1372,657,45 o más,Tienda especializada,3,4,2,3,4,4,4,No,1280.0
+1373,319,45 o más,Tianguis o mercado,2,3,4,3,4,2,4,Tal vez,610.0
+1374,848,45 o más,Tienda especializada,1,3,4,4,3,3,4,No,1140.0
+1375,675,30 a 44,Supermercado,2,5,3,2,4,3,4,No,900.0
+1376,660,30 a 44,Tienda especializada,3,4,3,3,4,4,4,Tal vez,2470.0
+1377,809,30 a 44,Supermercado,3,4,3,2,4,3,4,No,350.0
+1378,596,18 a 29,Supermercado,4,4,2,4,4,4,4,"Sí, seguro",650.0
+1379,541,18 a 29,Tianguis o mercado,2,4,4,5,5,1,4,Tal vez,630.0
+1380,283,30 a 44,Supermercado,2,5,1,3,5,3,4,No,450.0
+1381,738,45 o más,Tianguis o mercado,1,3,4,5,2,2,4,Tal vez,730.0
+1382,540,30 a 44,Supermercado,2,4,2,4,3,2,4,No,780.0
+1383,362,30 a 44,Tianguis o mercado,2,5,3,5,5,3,4,Tal vez,500.0
+1384,332,30 a 44,Supermercado,3,2,4,4,5,4,4,"Sí, seguro",350.0
+1385,623,30 a 44,Tianguis o mercado,3,4,2,4,4,2,4,Tal vez,820.0
+1386,229,18 a 29,Tienda especializada,1,5,2,4,4,2,4,"Sí, seguro",1610.0
+1387,419,30 a 44,Tianguis o mercado,1,3,4,4,2,3,4,Tal vez,870.0
+1388,275,45 o más,Supermercado,2,5,2,4,3,4,4,No,960.0
+1389,248,45 o más,Tienda especializada,1,5,2,3,5,3,4,Tal vez,1710.0
+1390,749,45 o más,Tienda especializada,1,4,4,4,5,4,4,Tal vez,1000.0
+1391,386,30 a 44,Tienda especializada,3,4,3,3,4,2,4,No,1020.0
+1392,815,18 a 29,Supermercado,9,5,3,4,5,3,4,No,1030.0
+1393,47,18 a 29,Tienda especializada,1,5,4,4,5,2,4,Tal vez,700.0
+1394,652,18 a 29,Supermercado,3,4,3,3,4,4,4,No,510.0
+1395,365,30 a 44,Tianguis o mercado,2,3,3,4,4,3,4,Tal vez,250.0
+1396,206,18 a 29,Tianguis o mercado,2,4,3,4,3,3,4,Tal vez,730.0
+1397,56,30 a 44,Tianguis o mercado,2,4,3,1,5,3,4,Tal vez,740.0
+1398,415,30 a 44,Supermercado,3,5,3,4,5,3,4,No,1370.0
+1399,795,18 a 29,Supermercado,2,3,3,4,3,2,4,No,650.0
+1400,579,45 o más,Supermercado,1,4,1,3,4,3,4,No,630.0
+1401,639,30 a 44,Tianguis o mercado,2,3,4,4,5,4,4,"Sí, seguro",850.0
+1402,239,45 o más,Tianguis o mercado,2,5,4,3,5,4,4,"Sí, seguro",600.0
+1403,322,18 a 29,Supermercado,1,4,1,4,4,5,4,"Sí, seguro",730.0
+1404,102,45 o más,Supermercado,3,2,4,4,5,2,4,Tal vez,350.0
+1405,890,30 a 44,Tianguis o mercado,2,4,3,3,5,4,4,"Sí, seguro",720.0
+1406,685,18 a 29,Supermercado,4,4,3,3,4,2,4,"Sí, seguro",1600.0
+1407,624,30 a 44,Tienda especializada,3,3,4,5,4,4,4,"Sí, seguro",560.0
+1408,347,30 a 44,Tienda especializada,2,5,2,3,4,3,4,Tal vez,470.0
+1409,586,18 a 29,Supermercado,4,5,2,3,5,3,4,"Sí, seguro",460.0
+1410,355,18 a 29,Supermercado,2,4,2,3,3,3,4,Tal vez,370.0
+1411,610,45 o más,Supermercado,2,5,5,5,5,2,4,Tal vez,920.0
+1412,795,18 a 29,Tienda especializada,5,4,2,2,5,4,4,"Sí, seguro",1810.0
