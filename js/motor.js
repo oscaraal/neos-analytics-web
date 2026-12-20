@@ -87,6 +87,16 @@ export class Motor {
     });
   }
 
+  // La base como queda con los pasos dados, sin cambiar la de trabajo.
+  baseAntes(nombreBase, pasos) {
+    return this.enCola(async () => {
+      const json = await this.webR.evalRString(
+        'as.character(neos$sesion_json("base_antes", n, jsonlite::fromJSON(v, simplifyVector = FALSE)))',
+        { env: { n: nombreBase, v: JSON.stringify(pasos) } });
+      return JSON.parse(json);
+    });
+  }
+
   quitar(nombreBase, nombres) {
     return this.sesion('quitar_variables', { nombre: nombreBase, variables: nombres });
   }

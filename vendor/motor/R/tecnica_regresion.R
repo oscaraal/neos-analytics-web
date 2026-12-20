@@ -192,7 +192,7 @@ tecnica_regresion <- function(p) {
   if (!is.null(pasos_tab) && length(excluidas_sel) > 0) {
     avisos <- c(avisos, list(aviso("regresion.no_entraron", variables = excluidas_sel)))
   }
-  if (rs$p < op$alfa) avisos <- c(avisos, list(aviso("regresion.no_lineal")))
+  if (isTRUE(rs$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.no_lineal")))
   if (is.null(sw)) avisos <- c(avisos, list(aviso("regresion.shapiro_no_aplica", casos = n)))
   if (recortados > 0) avisos <- c(avisos, list(aviso("regresion.casos_recortados", mostrados = nrow(casos_tab),
                                                      total = nrow(casos_tab) + recortados)))
@@ -202,9 +202,9 @@ tecnica_regresion <- function(p) {
   if (length(altos) > 0) avisos <- c(avisos, list(aviso("regresion.vif_alto", variables = altos, umbral = op$umbral_vif)))
   if (max(condicion$indice_condicion) > 30) avisos <- c(avisos, list(aviso("regresion.condicion_alta",
                                                                            indice = round(max(condicion$indice_condicion), 1))))
-  if (!is.null(sw) && sw$p.value < op$alfa || ks$p < op$alfa) avisos <- c(avisos, list(aviso("regresion.residuos_no_normales")))
-  if (stats::pchisq(bp, k, lower.tail = FALSE) < op$alfa) avisos <- c(avisos, list(aviso("regresion.heterocedasticidad")))
-  if (bg$p < op$alfa) avisos <- c(avisos, list(aviso("regresion.autocorrelacion", dw = round(dw, 2))))
+  if (isTRUE(!is.null(sw) && sw$p.value < op$alfa) || isTRUE(ks$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.residuos_no_normales")))
+  if (isTRUE(stats::pchisq(bp, k, lower.tail = FALSE) < op$alfa)) avisos <- c(avisos, list(aviso("regresion.heterocedasticidad")))
+  if (isTRUE(bg$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.autocorrelacion", dw = round(dw, 2))))
   if (nrow(casos_tab) > 0) avisos <- c(avisos, list(aviso("regresion.casos_marcados", casos = nrow(casos_tab) + recortados,
                                                           umbral = op$umbral_residuo)))
 

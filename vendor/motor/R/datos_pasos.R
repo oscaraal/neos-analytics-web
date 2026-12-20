@@ -265,7 +265,8 @@ aplicar_paso <- function(nombre, paso) {
     valores <- evaluar_expresion(df, paso$expresion, filtro)
     if (is.logical(valores)) valores <- as.numeric(valores)
     df[[destino]] <- valores
-    resumen <- list(variable = destino, validos = sum(!is.na(valores)), ausentes = sum(is.na(valores)))
+    # Como en Recodificar, se cuentan solo los casos que pasan los filtros.
+    resumen <- list(variable = destino, validos = sum(!is.na(valores) & filtro), ausentes = sum(is.na(valores) & filtro))
   } else if (tipo == "recodificar") {
     origen <- paso$variable %||% detener("pasos.falta_variable")
     if (!origen %in% names(df)) detener("datos.variable_no_existe", variables = origen)
@@ -418,6 +419,17 @@ aplicar_pasos <- function(nombre, pasos = list()) {
     if (r$estado != "ok") break
   }
   list(base = describir_base(nombre), pasos = estados)
+}
+
+#' Describe la base como queda con los pasos dados, sin tocar la base de
+#' trabajo: para editar un paso con las variables que había antes de él.
+base_antes <- function(nombre, pasos = list()) {
+  tmp <- paste0(nombre, "__antes")
+  .neos$originales[[tmp]] <- .neos$originales[[nombre]] %||% detener("datos.base_no_cargada", base = nombre)
+  on.exit(quitar_base(tmp))
+  r <- aplicar_pasos(tmp, pasos)
+  r$base$nombre <- nombre
+  r$base
 }
 
 #' Prueba una expresión sin aplicarla: cuántos casos cumplen (filtro) o los

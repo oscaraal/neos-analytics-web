@@ -391,6 +391,10 @@
           "lado": {
             "es": "Lado",
             "en": "Side"
+          },
+          "centroide": {
+            "es": "Centroide",
+            "en": "Centroid"
           }
         }
       }

@@ -245,8 +245,19 @@ function dibujarBarraPasos() {
 
 // ---------- Pasos de datos ----------
 
-function editarPaso(tipo, indice) {
+async function editarPaso(tipo, indice) {
   if (!app.base) { avisoFlotante(t('menu.sin_datos')); return; }
+  // Un paso se edita con las variables que había antes de él (Agregar casos
+  // cambia la base entera; un cálculo posterior no debe aparecer en la lista).
+  let base = app.base;
+  if (indice !== null) {
+    const r = await app.motor.baseAntes(NOMBRE_BASE, app.pasos.slice(0, indice)).catch(() => null);
+    if (r?.estado === 'ok') {
+      base = r.valor;
+      base.variables = [].concat(base.variables ?? []);
+      base.variables.forEach(v => { v.categorias = [].concat(v.categorias ?? []); v.etiquetas = [].concat(v.etiquetas ?? []); });
+    }
+  }
   document.querySelector('.area').classList.remove('solo-datos');
   app.activo = null;
   document.querySelectorAll('.analisis.activo').forEach(n => n.classList.remove('activo'));
@@ -266,7 +277,7 @@ function editarPaso(tipo, indice) {
       return problema;
     }
   });
-  editor.mostrar(tipo, indice === null ? null : app.pasos[indice], app.base);
+  editor.mostrar(tipo, indice === null ? null : app.pasos[indice], base);
   app.editorPaso = editor;
 }
 

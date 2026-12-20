@@ -154,6 +154,7 @@
   "grafico.normal": "Expected normal",
   "tabla.vacia": "None.",
   "tabla.si": "Yes",
+  "tabla.no": "No",
   "opciones.numero_invalido": "Type a number between {minimo} and {maximo}",
   "tecnica.prueba_t_una": "One-sample t test",
   "tecnica.prueba_t_independientes": "Independent samples t test",

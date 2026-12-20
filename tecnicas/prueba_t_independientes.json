@@ -65,6 +65,20 @@
           }
         },
         {
+          "tipo": "interruptor",
+          "id": "invertir",
+          "destino": "opciones.invertir",
+          "defecto": false,
+          "titulo": {
+            "es": "Restar en el otro orden",
+            "en": "Subtract in the other order"
+          },
+          "ayuda": {
+            "es": "Por omisión la diferencia es el primer grupo menos el segundo; con esto, el segundo menos el primero.",
+            "en": "By default the difference is the first group minus the second; this makes it the second minus the first."
+          }
+        },
+        {
           "tipo": "numero",
           "id": "confianza",
           "destino": "opciones.confianza",

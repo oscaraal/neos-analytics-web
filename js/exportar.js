@@ -79,13 +79,20 @@ function leerAnalisis(articulo) {
 // sin espacio antes ni después): si no, Word le pone el estilo Normal del
 // documento, que en una plantilla APA tiene doble espacio y sangría, y las
 // columnas se angostan hasta partir las palabras.
-const PARRAFO_FIJO = 'margin:0;text-indent:0;line-height:normal;mso-line-height-rule:at-least;mso-pagination:none';
+// Con unidades y el interlineado "exacto": Word toma un 0 o un "normal" sin
+// unidad como "lo del estilo" y deja el doble espacio y la sangría.
+const PARRAFO_FIJO = 'margin:0cm;margin-bottom:.0001pt;mso-para-margin:0cm;text-indent:0cm;mso-char-indent-count:0;mso-line-height-rule:exactly;line-height:14.0pt;mso-pagination:none';
+// Word (sobre todo en Mac) aplica el estilo Normal del documento a los
+// párrafos de clase MsoNormal aunque traigan su formato. Por eso los párrafos
+// llevan un estilo propio, "NEOS tabla", que no hereda de Normal.
+const ESTILO_TABLA = `<style>p.NeosTabla, li.NeosTabla, div.NeosTabla {mso-style-name:"NEOS tabla"; mso-style-unhide:no; mso-style-qformat:yes; mso-style-parent:""; ${PARRAFO_FIJO}; font-family:"${FUENTE}"; mso-fareast-font-family:"${FUENTE}"; font-size:11.0pt;}</style>`;
 
 function tablaHtml(tb, numero = null) {
   anchosColumnas(tb);
+  const tamPt = tb.tam / 2;
   const borde = '1px solid #000';
   const celda = (c, k, ultimaFila, encabezado, primeraFila) => {
-    const estilos = [`font-family:'${FUENTE}'`, 'font-size:11pt', 'padding:2pt 6pt', 'vertical-align:top',
+    const estilos = [`font-family:'${FUENTE}'`, `font-size:${tamPt}pt`, 'padding:2pt 6pt', 'vertical-align:top',
       `width:${(c.ancho / 20).toFixed(1)}pt`, 'white-space:nowrap',
       `text-align:${c.centrado ? 'center' : c.derecha ? 'right' : 'left'}`];
     if (encabezado && primeraFila) estilos.push(`border-top:${borde}`);
@@ -94,11 +101,11 @@ function tablaHtml(tb, numero = null) {
     const contenido = c.trozos.map(x => x.cursiva ? `<i>${escaparHtml(x.texto)}</i>` : escaparHtml(x.texto)).join('');
     const etiqueta = encabezado ? 'th' : 'td';
     const alinear = `text-align:${c.centrado ? 'center' : c.derecha ? 'right' : 'left'}`;
-    return `<${etiqueta}${c.abarca > 1 ? ` colspan="${c.abarca}"` : ''} width="${Math.round(c.ancho / 15)}" style="${estilos.join(';')};font-weight:normal"><p class="MsoNormal" style="${PARRAFO_FIJO};${alinear};font-family:'${FUENTE}';font-size:11pt">${contenido}</p></${etiqueta}>`;
+    return `<${etiqueta}${c.abarca > 1 ? ` colspan="${c.abarca}"` : ''} width="${Math.round(c.ancho / 15)}" style="${estilos.join(';')};font-weight:normal"><p class="NeosTabla" style="${PARRAFO_FIJO};${alinear};font-family:'${FUENTE}';font-size:${tamPt}pt">${contenido}</p></${etiqueta}>`;
   };
   const cab = tb.encabezados.map((f, i) => `<tr>${f.map((c, k) => celda(c, k, i === tb.encabezados.length - 1, true, i === 0)).join('')}</tr>`).join('');
   const cuerpo = tb.filas.map((f, i) => `<tr>${f.celdas.map((c, k) => celda(c, k, i === tb.filas.length - 1, false, false)).join('')}</tr>`).join('');
-  const p = (texto, extra = '') => `<p class="MsoNormal" style="${PARRAFO_FIJO};font-family:'${FUENTE}';font-size:12pt;margin:0 0 4pt;${extra}">${texto}</p>`;
+  const p = (texto, extra = '') => `<p class="NeosTabla" style="${PARRAFO_FIJO};font-family:'${FUENTE}';font-size:12pt;margin:0 0 4pt;${extra}">${texto}</p>`;
   return [
     numero ? p(`<b>${escaparHtml(t('exportar.tabla_n', { n: numero }))}</b>`, 'margin-bottom:0') : '',
     tb.titulo ? p(`<i>${escaparHtml(tb.titulo)}</i>`) : '',
@@ -133,7 +140,7 @@ function numeroTabla(nodo) {
 export async function copiarTabla(nodo) {
   const tb = leerTabla(nodo);
   tb.numero = numeroTabla(nodo);
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${tablaHtml(tb, tb.numero)}</body></html>`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">${ESTILO_TABLA}</head><body>${tablaHtml(tb, tb.numero)}</body></html>`;
   try {
     if (window.ClipboardItem && navigator.clipboard?.write) {
       await navigator.clipboard.write([new ClipboardItem({
@@ -224,7 +231,11 @@ function svgCompleto(svgs, caja, { conTitulo = true } = {}) {
     y += h + 4;
   }
   // Leyenda: muestras de color y textos en filas.
-  const leyendas = caja ? [...caja.querySelectorAll('.leyenda')].filter(l => l.closest('.grafico') === caja) : [];
+  // Un panel de un gráfico de varios paneles (histogramas por variable) lleva
+  // también la leyenda común, que está en el gráfico que lo contiene.
+  const padre = caja?.parentElement?.closest('.grafico');
+  const leyendas = caja ? [...caja.querySelectorAll('.leyenda')].filter(l => l.closest('.grafico') === caja)
+    .concat(padre ? [...padre.querySelectorAll(':scope > .leyenda')] : []) : [];
   y += 2;
   for (const l of leyendas) {
     let x = 8;
@@ -337,15 +348,23 @@ function parrafoXml(contenido, { estilo = null, alinear = null, antes = null, de
 function anchosColumnas(tb) {
   const filas = tb.encabezados.concat(tb.filas.map(f => f.celdas));
   const n = Math.max(1, ...filas.map(f => f.reduce((s, c) => s + c.abarca, 0)));
-  const anchos = Array(n).fill(500);
-  for (const f of filas) {
-    let k = 0;
-    for (const c of f) {
-      if (c.abarca === 1) anchos[k] = Math.max(anchos[k], Math.min(4200, 330 + c.texto.length * 125));
-      k += c.abarca;
+  // Si a 11 puntos no cabe en la página, se prueba a 10 y a 9 antes de
+  // angostar las columnas (que partiría las palabras).
+  const medir = tam => {
+    const anchos = Array(n).fill(500);
+    for (const f of filas) {
+      let k = 0;
+      for (const c of f) {
+        if (c.abarca === 1) anchos[k] = Math.max(anchos[k], Math.min(4200, 330 + Math.ceil(c.texto.length * 125 * tam / 22)));
+        k += c.abarca;
+      }
     }
-  }
+    return anchos;
+  };
   const maximo = 9360;
+  let tam = 22, anchos = medir(tam);
+  while (tam > 18 && anchos.reduce((a, b) => a + b, 0) > maximo) { tam -= 2; anchos = medir(tam); }
+  tb.tam = tam;
   const suma = anchos.reduce((a, b) => a + b, 0);
   const ajustados = suma > maximo ? anchos.map(a => Math.floor(a * maximo / suma)) : anchos;
   for (const f of filas) {
@@ -372,7 +391,7 @@ function tablaXml(tb) {
   const borde = (lado, si) => si ? `<w:${lado} w:val="single" w:sz="6" w:space="0" w:color="000000"/>` : `<w:${lado} w:val="nil"/>`;
   const filaXml = (celdas, { arriba = false, abajo = false, encabezado = false } = {}) => `<w:tr>${encabezado ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${celdas.map(c =>
     `<w:tc><w:tcPr>${c.ancho ? `<w:tcW w:w="${c.ancho}" w:type="dxa"/>` : ''}${c.abarca > 1 ? `<w:gridSpan w:val="${c.abarca}"/>` : ''}<w:tcBorders>${borde('top', arriba)}${borde('left', false)}${borde('bottom', abajo)}${borde('right', false)}</w:tcBorders></w:tcPr>${
-      parrafoXml(c.trozos.length ? c.trozos.map(x => runXml(x.texto, { cursiva: x.cursiva, tam: 22 })).join('') : runXml('', { tam: 22 }),
+      parrafoXml(c.trozos.length ? c.trozos.map(x => runXml(x.texto, { cursiva: x.cursiva, tam: tb.tam })).join('') : runXml('', { tam: tb.tam }),
         { alinear: c.centrado ? 'center' : c.derecha ? 'right' : 'left', antes: 0, despues: 0 })}</w:tc>`).join('')}</w:tr>`;
   const filas = [
     ...tb.encabezados.map((f, i) => filaXml(f, { arriba: i === 0, abajo: i === tb.encabezados.length - 1, encabezado: true })),

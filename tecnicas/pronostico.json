@@ -596,7 +596,10 @@
         "nota": {
           "es": "Las medidas de error del resumen usan solo los periodos marcados en la columna En la evaluación.",
           "en": "The summary error measures use only the periods marked in the In evaluation column."
-        }
+        },
+        "con_no": [
+          "en_ventana"
+        ]
       },
       "prueba": {
         "titulo": {

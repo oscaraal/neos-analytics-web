@@ -154,6 +154,7 @@
   "grafico.normal": "Normal esperada",
   "tabla.vacia": "Ninguno.",
   "tabla.si": "Sí",
+  "tabla.no": "No",
   "opciones.numero_invalido": "Escriba un número entre {minimo} y {maximo}",
   "tecnica.prueba_t_una": "Prueba t de una muestra",
   "tecnica.prueba_t_independientes": "Prueba t de muestras independientes",

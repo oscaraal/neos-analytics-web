@@ -53,6 +53,10 @@ tecnica_prueba_t <- function(p) {
     g <- base[[op$grupo]]
     niveles <- if (!is.null(op$niveles)) unlist(op$niveles) else niveles_variable(g, op$grupo, p$datos)
     if (length(niveles) != 2) detener("prueba_t.grupo_no_dicotomico", grupo = op$grupo, niveles = length(niveles))
+    if (isTRUE(op$invertir)) niveles <- rev(niveles)
+    # La diferencia es primero − segundo: se dice en qué sentido se restó.
+    nombres <- etiquetas_valores(niveles, op$grupo, p$datos)
+    avisos <- c(avisos, list(aviso("prueba_t.sentido", primero = nombres[1], segundo = nombres[2])))
     sin_grupo <- sum(is.na(g))
     if (sin_grupo > 0) avisos <- c(avisos, list(aviso("datos.sin_grupo", casos = sin_grupo, grupo = op$grupo)))
     desc <- list(); lev <- list(); pr <- list(); interpretacion <- list()

@@ -60,6 +60,7 @@ OPCIONES <- list(
     tipo = "independientes",      # "una_muestra", "independientes" o "relacionadas"
     grupo = NULL,                 # independientes: variable de grupo
     niveles = NULL,               # independientes: los dos valores a comparar
+    invertir = FALSE,             # independientes: restar segundo − primero
     valor_prueba = 0,             # una muestra
     confianza = 0.95,
     alfa_levene = 0.05

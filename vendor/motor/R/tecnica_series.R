@@ -81,6 +81,13 @@ tecnica_pronostico <- function(p) {
   }
   prueba <- as.integer(op$prueba %||% 0L)
   if (prueba < 0 || prueba >= n - 2) detener("series.prueba_invalida", prueba = prueba, casos = n)
+  # Con periodos de prueba, la ventana de ajuste termina donde empieza la
+  # prueba (calibración y prueba no se cruzan), salvo que se diga otra cosa.
+  cruza_prueba <- FALSE
+  if (prueba > 0) {
+    if (is.null(op$evaluar_hasta)) hasta <- min(hasta, n - prueba) else cruza_prueba <- hasta > n - prueba
+    if (desde > hasta) detener("series.ventana_invalida", desde = desde, hasta = hasta, casos = n)
+  }
   ventana_para <- function(m) { v <- seq_len(m) >= desde & seq_len(m) <= hasta; v }
   ajuste_metodo <- function(metodo, y, h) {
     v <- ventana_para(length(y))
@@ -169,6 +176,7 @@ tecnica_pronostico <- function(p) {
   if (!is.null(r$avisos)) avisos <- c(avisos, r$avisos)
   if (any(y[ok] == 0)) avisos <- c(avisos, list(aviso("series.mape_con_ceros")))
   if (desde > 1 || hasta < n) avisos <- c(avisos, list(aviso("series.ventana", desde = desde, hasta = hasta)))
+  if (cruza_prueba) avisos <- c(avisos, list(aviso("series.ventana_cruza_prueba", hasta = hasta, inicio = n - prueba + 1)))
   interpretacion <- list(aviso("series.error_pronostico", metodo = op$metodo, mape = round(errores$valor[1], 2),
                                mad = round(errores$valor[2], 2), horizonte = op$horizonte))
   if (!is.na(errores$valor[6])) interpretacion <- c(interpretacion, list(aviso(

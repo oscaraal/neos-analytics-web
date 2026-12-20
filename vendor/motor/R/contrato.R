@@ -4,7 +4,7 @@
 # R llega como mensaje de R: se captura y se devuelve como clave.
 
 VERSION_CONTRATO <- "1.0"
-VERSION_MOTOR <- "1.0.1"
+VERSION_MOTOR <- "1.0.2"
 
 tecnicas_disponibles <- function() {
   list(
@@ -91,7 +91,7 @@ ejecutar_json <- function(peticion_json) {
 #' errores llegan como claves, igual que en ejecutar().
 sesion_json <- function(funcion, ...) {
   permitidas <- c("cargar_datos", "describir_base", "vista_datos", "datos_cargados", "incorporar_variables",
-                  "quitar_variables", "aplicar_pasos", "probar_expresion", "quitar_base", "exportar_base")
+                  "quitar_variables", "aplicar_pasos", "probar_expresion", "quitar_base", "exportar_base", "base_antes")
   salida <- tryCatch({
     if (!funcion %in% permitidas) detener("contrato.peticion_invalida")
     valor <- do.call(funcion, list(...))

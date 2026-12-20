@@ -97,7 +97,7 @@ function traducirValor(v, propios = {}) {
   return texto === `valor.${v}` ? v : texto;
 }
 
-function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false }) {
+function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false, conNo = [] }) {
   if (filas.length === 0) {
     return el('div', { class: 'tabla-apa' }, titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
       el('p', { class: 'tabla-vacia' }, vacia || t('tabla.vacia')));
@@ -125,6 +125,8 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
       let v = traducir.includes(c) ? traducirValor(f[i], valores) : f[i];
       const porFila = (c === 'valor' || c === 'prueba') && iMedida >= 0;
       let texto = formatear(v, porFila ? formatoMedida(f[iMedida], v) : formatos[k]);
+      // con_no: columnas lógicas que dicen "No" en vez de quedar en blanco.
+      if (v === false && conNo.includes(c)) texto = t('tabla.no');
       if (repetidos.includes(c) && !nuevoBloque) texto = '';
       if (enBlanco && enBlanco(c, v)) texto = '';
       if (c === 'valor' && !porFila && (v === null || v === undefined)) texto = t('tabla.perdidos');
@@ -336,7 +338,7 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
         repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
         nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
         traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,
-        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje
+        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje, conNo: p.con_no || []
       }));
       if (p.sin_nota_casos) continue;
     }

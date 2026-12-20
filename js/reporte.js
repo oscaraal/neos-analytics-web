@@ -29,8 +29,8 @@ export function abrirReporte(app) {
   // análisis, aunque el reporte fuera de un paso de datos).
   const tecnicas = [...new Set(app.analisis.map(a => a.tecnica))];
   const tecnica = el('select', { id: 'reporte-tecnica' },
-    el('option', { value: '' }, t('reporte.tecnica_ninguna')),
-    el('option', { value: 'datos', selected: !activo }, t('grupo.datos')),
+    el('option', { value: '', selected: !activo && !app.pasos?.length }, t('reporte.tecnica_ninguna')),
+    el('option', { value: 'datos', selected: !activo && !!app.pasos?.length }, t('grupo.datos')),
     ...tecnicas.map(x => el('option', { value: x, selected: activo?.tecnica === x }, t(`tecnica.${x}`))));
   const contexto = [
     `${t('reporte.version')}: NEOS ${VERSION}, ${plataforma().texto}`,

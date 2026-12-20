@@ -118,7 +118,9 @@ export class Rejilla {
 
 // En la rejilla, un número calculado (pronósticos, puntuaciones) se ve con a lo
 // más 4 decimales; la base guarda el valor completo y así se exporta.
+// Los negativos llevan el signo menos (−), como en los resultados.
 function verValor(v) {
-  if (typeof v !== 'number' || Number.isInteger(v)) return String(v);
-  return String(+v.toFixed(4));
+  if (typeof v !== 'number') return String(v);
+  const texto = Number.isInteger(v) ? String(v) : String(+v.toFixed(4));
+  return texto.replace(/^-/, '\u2212');
 }
