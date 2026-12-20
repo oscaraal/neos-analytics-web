@@ -6,7 +6,7 @@ import { leerArchivo, dibujarBienvenida, activarSoltar, Rejilla } from './datos.
 import { cargarFormulario, estadoInicial, armarPeticion, loQueFalta, Formulario } from './formularios.js';
 import { dibujarResultado } from './resultados.js';
 import { iconoCinta } from './iconos.js';
-import { TIPOS_PASO, EditorPaso, barraPasos } from './pasos.js';
+import { EditorPaso, barraPasos } from './pasos.js';
 import { abrirReporte, plataforma } from './reporte.js';
 import { menuExportar, ponerAcciones, exportarResultadosWord } from './exportar.js';
 
@@ -92,18 +92,26 @@ function traducirEstaticos() {
 function dibujarCinta() {
   const cinta = $('menu-tecnicas');
   cinta.replaceChildren();
-  cinta.append(grupoDatos());
   const disponibles = new Set(app.menu.formularios);
+  // Cada grupo mezcla técnicas y pasos de datos ("paso:x"); "-" es una línea.
   for (const grupo of app.menu.grupos) {
-    const activo = grupo.tecnicas.some(x => disponibles.has(x));
+    const activo = grupo.tecnicas.some(x => x.startsWith('paso:') || disponibles.has(x));
     const boton = el('button', { class: 'cinta-boton' + (activo ? '' : ' inactivo'), type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-grupo': grupo.id },
       iconoCinta(grupo.icono), t(`grupo.${grupo.id}`));
     const menu = el('div', { class: 'cinta-menu', role: 'menu', hidden: true });
-    for (const tecnica of grupo.tecnicas) {
-      const lista = disponibles.has(tecnica);
-      const item = el('button', { type: 'button', role: 'menuitem', disabled: !lista, 'data-tecnica': tecnica },
-        el('span', {}, t(`tecnica.${tecnica}`)), lista ? null : el('span', { class: 'etiqueta-proxima' }, t('menu.proximamente')));
-      item.addEventListener('click', () => { cerrarMenus(); nuevoAnalisis(tecnica); });
+    for (const entrada of grupo.tecnicas) {
+      if (entrada === '-') { menu.append(el('hr', { class: 'menu-separador' })); continue; }
+      if (entrada.startsWith('paso:')) {
+        const tipo = entrada.slice(5);
+        const item = el('button', { type: 'button', role: 'menuitem', 'data-paso': tipo }, el('span', {}, t('paso.tipo.' + tipo)));
+        item.addEventListener('click', () => { cerrarMenus(); editarPaso(tipo, null); });
+        menu.append(item);
+        continue;
+      }
+      const lista = disponibles.has(entrada);
+      const item = el('button', { type: 'button', role: 'menuitem', disabled: !lista, 'data-tecnica': entrada },
+        el('span', {}, t(`tecnica.${entrada}`)), lista ? null : el('span', { class: 'etiqueta-proxima' }, t('menu.proximamente')));
+      item.addEventListener('click', () => { cerrarMenus(); nuevoAnalisis(entrada); });
       menu.append(item);
     }
     boton.addEventListener('click', e => {
@@ -121,28 +129,9 @@ function dibujarCinta() {
   }
 }
 
-// Primer grupo de la cinta: el manejo de datos (como el menú Datos de SPSS).
-function grupoDatos() {
-  const boton = el('button', { class: 'cinta-boton', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-grupo': 'datos' },
-    iconoCinta('tabla'), t('grupo.datos'));
-  const menu = el('div', { class: 'cinta-menu', role: 'menu', hidden: true });
-  for (const tipo of TIPOS_PASO) {
-    const item = el('button', { type: 'button', role: 'menuitem', 'data-paso': tipo }, el('span', {}, t('paso.tipo.' + tipo)));
-    item.addEventListener('click', () => { cerrarMenus(); editarPaso(tipo, null); });
-    menu.append(item);
-  }
-  boton.addEventListener('click', e => {
-    e.stopPropagation();
-    const abierto = !menu.hidden;
-    cerrarMenus();
-    if (!abierto) { menu.hidden = false; boton.setAttribute('aria-expanded', 'true'); }
-  });
-  return el('div', { class: 'cinta-grupo' }, boton, menu);
-}
-
 function cerrarMenus() {
   document.querySelectorAll('.cinta-menu').forEach(m => { m.hidden = true; });
-  document.querySelectorAll('.cinta-boton, .menu-barra > button').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('.cinta-boton, .menu-barra > button, .submenu > button').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
 
 // Menús de la barra superior (Ejemplos, Exportar): se arman al abrirlos.
@@ -607,6 +596,28 @@ async function abrirProyecto(archivo) {
 // ---------- Eventos de la ventana ----------
 
 function conectarEventos() {
+  // Menú Archivo: abrir datos, ejemplos (submenú) y proyecto.
+  $('btn-archivo').addEventListener('click', e => {
+    e.stopPropagation();
+    const menu = $('menu-archivo');
+    const abierto = !menu.hidden;
+    cerrarMenus();
+    if (abierto) return;
+    menu.hidden = false;
+    $('btn-archivo').setAttribute('aria-expanded', 'true');
+  });
+  $('menu-archivo').addEventListener('click', e => {
+    if (e.target.closest('#btn-ejemplos, #menu-ejemplos')) return;
+    if (e.target.closest('button')) cerrarMenus();
+  });
+  $('btn-ejemplos').addEventListener('click', async e => {
+    e.stopPropagation();
+    const lista = $('menu-ejemplos');
+    if (!lista.hidden) { lista.hidden = true; $('btn-ejemplos').setAttribute('aria-expanded', 'false'); return; }
+    lista.replaceChildren(...await armarEjemplos());
+    lista.hidden = false;
+    $('btn-ejemplos').setAttribute('aria-expanded', 'true');
+  });
   $('btn-abrir').addEventListener('click', () => $('entrada-datos').click());
   $('entrada-datos').addEventListener('change', e => { abrirDatos(e.target.files[0]); e.target.value = ''; });
   $('btn-abrir-proyecto').addEventListener('click', () => $('entrada-proyecto').click());
@@ -616,7 +627,6 @@ function conectarEventos() {
   $('btn-ver-datos').addEventListener('click', () => verDatos());
   $('btn-salir').addEventListener('click', salir);
   $('btn-reportar').addEventListener('click', () => abrirReporte(app));
-  menuBarra($('btn-ejemplos'), $('menu-ejemplos'), armarEjemplos);
   menuBarra($('btn-exportar'), $('menu-exportar'), () => menuExportar(app, itemMenu));
   document.addEventListener('click', cerrarMenus);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenus(); });

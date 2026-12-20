@@ -1,14 +1,17 @@
 {
-  "_nota": "Cinta de análisis. Las técnicas en \"formularios\" tienen su archivo <tecnica>.json y quedan activas; las demás se ven como próximas.",
+  "_nota": "Cinta de análisis, en el orden en que trabaja un alumno. \"paso:x\" abre un paso de datos; \"-\" es una línea divisoria. Las técnicas en \"formularios\" tienen su archivo <tecnica>.json y quedan activas; las demás se ven como próximas.",
   "grupos": [
     {
-      "id": "descriptivos",
-      "icono": "barras",
+      "id": "datos",
+      "icono": "tabla",
       "tecnicas": [
-        "descriptivos",
-        "frecuencias",
-        "dispersion",
-        "respuesta_multiple"
+        "paso:filtro",
+        "paso:calcular",
+        "paso:recodificar",
+        "paso:categorias",
+        "-",
+        "paso:unir",
+        "paso:agregar"
       ]
     },
     {
@@ -16,9 +19,21 @@
       "icono": "lupa",
       "tecnicas": [
         "faltantes",
+        "paso:imputar",
+        "-",
         "extremos",
         "normalidad",
         "homocedasticidad"
+      ]
+    },
+    {
+      "id": "descriptivos",
+      "icono": "barras",
+      "tecnicas": [
+        "descriptivos",
+        "frecuencias",
+        "respuesta_multiple",
+        "dispersion"
       ]
     },
     {
@@ -29,14 +44,16 @@
         "prueba_t_independientes",
         "prueba_t_relacionadas",
         "anova",
-        "ji_cuadrada",
-        "correlacion"
+        "-",
+        "ji_cuadrada"
       ]
     },
     {
       "id": "regresion",
       "icono": "recta",
       "tecnicas": [
+        "correlacion",
+        "-",
         "regresion",
         "logistica",
         "discriminante"
@@ -55,13 +72,8 @@
       "icono": "grupos",
       "tecnicas": [
         "kmedias",
-        "jerarquico"
-      ]
-    },
-    {
-      "id": "mapas",
-      "icono": "mapa",
-      "tecnicas": [
+        "jerarquico",
+        "-",
         "correspondencias",
         "mds"
       ]
@@ -86,13 +98,8 @@
       "id": "clientes",
       "icono": "cliente",
       "tecnicas": [
-        "valor_vida"
-      ]
-    },
-    {
-      "id": "texto",
-      "icono": "texto",
-      "tecnicas": [
+        "valor_vida",
+        "-",
         "texto_frecuencias",
         "texto_tono",
         "texto_clasificador"

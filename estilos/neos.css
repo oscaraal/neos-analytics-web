@@ -63,6 +63,12 @@ button { font: inherit; color: inherit; }
 .archivo button { white-space: nowrap; }
 @media (max-width: 1320px) { .archivo button, .idioma button { padding: 4px 6px; } .archivo { margin-left: 6px; gap: 2px; } }
 .menu-barra .cinta-menu .grupo-menu { font-size: 11px; color: var(--texto-suave); padding: 6px 10px 2px; text-transform: uppercase; letter-spacing: .4px; }
+.menu-archivo { min-width: 220px; }
+.submenu { position: relative; }
+.submenu > button { width: 100%; text-align: left; }
+.submenu > button::after { content: "▸"; float: right; margin-left: 12px; color: var(--texto-suave); }
+.cinta-menu.submenu-lista { position: absolute; left: 100%; top: -4px; margin: 0 0 0 4px; }
+.menu-separador { border: 0; border-top: 1px solid var(--borde, #dde1e7); margin: 4px 6px; }
 .separador-barra { width: 1px; background: rgba(255,255,255,.18); margin: 4px 6px; }
 .archivo button[aria-pressed="true"] { border-color: #5fc8e8; color: #fff; }
 .boton-barra { background: transparent; border: 1px solid transparent; color: #dfe5ee; padding: 4px 10px; border-radius: 4px; cursor: pointer; }

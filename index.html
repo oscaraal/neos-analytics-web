@@ -14,14 +14,20 @@
   <header class="barra">
     <div class="marca"><img class="marca-logo" src="imagenes/neos_logo_64.png" alt="" width="26" height="26">NEOS Analytics</div>
     <nav class="archivo" aria-label="Archivo">
-      <button id="btn-abrir" type="button" data-t="archivo.abrir_datos"></button>
       <div class="menu-barra">
-        <button id="btn-ejemplos" type="button" data-t="archivo.ejemplos" aria-haspopup="menu" aria-expanded="false"></button>
-        <div id="menu-ejemplos" class="cinta-menu menu-ejemplos" role="menu" hidden></div>
+        <button id="btn-archivo" type="button" data-t="archivo.archivo" aria-haspopup="menu" aria-expanded="false"></button>
+        <div id="menu-archivo" class="cinta-menu menu-archivo" role="menu" hidden>
+          <button id="btn-abrir" type="button" role="menuitem" data-t="archivo.abrir_datos"></button>
+          <div class="submenu">
+            <button id="btn-ejemplos" type="button" role="menuitem" data-t="archivo.ejemplos" aria-haspopup="menu" aria-expanded="false"></button>
+            <div id="menu-ejemplos" class="cinta-menu menu-ejemplos submenu-lista" role="menu" hidden></div>
+          </div>
+          <hr class="menu-separador">
+          <button id="btn-abrir-proyecto" type="button" role="menuitem" data-t="archivo.abrir_proyecto"></button>
+          <button id="btn-guardar-proyecto" type="button" role="menuitem" data-t="archivo.guardar_proyecto" disabled></button>
+          <button id="btn-cerrar-proyecto" type="button" role="menuitem" data-t="archivo.cerrar_proyecto" disabled></button>
+        </div>
       </div>
-      <button id="btn-abrir-proyecto" type="button" data-t="archivo.abrir_proyecto"></button>
-      <button id="btn-guardar-proyecto" type="button" data-t="archivo.guardar_proyecto" disabled></button>
-      <button id="btn-cerrar-proyecto" type="button" data-t="archivo.cerrar_proyecto" disabled></button>
       <span class="separador-barra" aria-hidden="true"></span>
       <button id="btn-ver-datos" type="button" data-t="archivo.ver_datos" aria-pressed="false" disabled></button>
       <div class="menu-barra">
