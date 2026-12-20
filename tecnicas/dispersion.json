@@ -1,0 +1,72 @@
+{
+  "tecnica": "dispersion",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": ["numerica"],
+      "multiple": false,
+      "requerido": true,
+      "titulo": { "es": "Eje Y (vertical)", "en": "Y axis (vertical)" }
+    },
+    {
+      "tipo": "variables",
+      "id": "eje_x",
+      "destino": "opciones.eje_x",
+      "admite": ["numerica"],
+      "multiple": false,
+      "requerido": true,
+      "titulo": { "es": "Eje X (horizontal)", "en": "X axis (horizontal)" }
+    },
+    {
+      "tipo": "variables",
+      "id": "grupo",
+      "destino": "opciones.grupo",
+      "admite": ["texto", "numerica"],
+      "multiple": false,
+      "maximo_categorias": 12,
+      "titulo": { "es": "Color por grupo (opcional)", "en": "Color by group (optional)" }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "recta",
+      "titulo": { "es": "Recta de ajuste", "en": "Fitted line" },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "recta",
+          "destino": "opciones.recta",
+          "defecto": "una",
+          "titulo": null,
+          "opciones": [
+            { "valor": "ninguna", "titulo": { "es": "Sin recta", "en": "No line" } },
+            { "valor": "una", "titulo": { "es": "Una recta para todos los casos", "en": "One line for all cases" } },
+            { "valor": "por_grupo", "titulo": { "es": "Una recta por grupo", "en": "One line per group" } }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "orden": ["ajuste"],
+    "tablas": {
+      "ajuste": {
+        "titulo": { "es": "Recta de mínimos cuadrados", "en": "Least squares line" },
+        "traducir": ["grupo"],
+        "valores": { "todos": { "es": "Todos los casos", "en": "All cases" } },
+        "columnas": {
+          "a": { "es": "Ordenada (a)", "en": "Intercept (a)" },
+          "b": { "es": "Pendiente (b)", "en": "Slope (b)" }
+        }
+      },
+      "puntos": { "ocultar": true }
+    },
+    "graficos": {
+      "dispersion": {}
+    }
+  }
+}

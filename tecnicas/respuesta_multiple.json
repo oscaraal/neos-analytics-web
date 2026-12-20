@@ -1,0 +1,209 @@
+{
+  "tecnica": "respuesta_multiple",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "maximo_categorias": 10,
+      "titulo": {
+        "es": "Opciones del conjunto (una variable por opción)",
+        "en": "Options in the set (one variable per option)"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "grupo",
+      "destino": "opciones.grupo",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "maximo_categorias": 20,
+      "titulo": {
+        "es": "Comparar por grupo (opcional)",
+        "en": "Compare by group (optional)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "categorias",
+          "id": "valor",
+          "depende_de": "variables",
+          "unico": true,
+          "destino": "opciones.valor",
+          "titulo": {
+            "es": "Valor que cuenta como marcado",
+            "en": "Value counted as checked"
+          },
+          "sin_variable": {
+            "es": "Elija primero las variables del conjunto.",
+            "en": "Choose the variables in the set first."
+          },
+          "ninguno": {
+            "es": "Detectarlo (1, Sí o Yes)",
+            "en": "Detect it (1, Sí or Yes)"
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "orden",
+          "destino": "opciones.orden",
+          "defecto": "frecuencia",
+          "titulo": {
+            "es": "Orden de las opciones",
+            "en": "Order of the options"
+          },
+          "opciones": [
+            {
+              "valor": "frecuencia",
+              "titulo": {
+                "es": "De la más a la menos marcada",
+                "en": "From most to least checked"
+              }
+            },
+            {
+              "valor": "base",
+              "titulo": {
+                "es": "Como están en la base",
+                "en": "As in the data"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "interruptor",
+          "id": "sin_marca_en_base",
+          "destino": "opciones.sin_marca_en_base",
+          "defecto": true,
+          "titulo": {
+            "es": "Contar en el % de casos a quienes no marcaron ninguna",
+            "en": "Count cases that checked none in the % of cases"
+          },
+          "ayuda": {
+            "es": "Apagado, como SPSS: el % de casos se calcula solo con quienes marcaron al menos una opción.",
+            "en": "Off, as in SPSS: the % of cases uses only those who checked at least one option."
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "barras_multiple",
+              "marcada": true,
+              "titulo": {
+                "es": "Gráfico de barras (% de casos)",
+                "en": "Bar chart (% of cases)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "respuestas": {
+        "titulo": {
+          "es": "Frecuencias de respuesta múltiple",
+          "en": "Multiple response frequencies"
+        },
+        "columnas": {
+          "opcion": {
+            "es": "Opción",
+            "en": "Option"
+          },
+          "respuestas": {
+            "es": "Respuestas",
+            "en": "Responses"
+          },
+          "porcentaje_respuestas": {
+            "es": "% de respuestas",
+            "en": "% of responses"
+          },
+          "porcentaje_casos": {
+            "es": "% de casos",
+            "en": "% of cases"
+          }
+        },
+        "nota": {
+          "es": "El % de casos suma más de 100% porque cada caso puede marcar varias opciones.",
+          "en": "The % of cases adds up to more than 100% because each case can check several options."
+        }
+      },
+      "resumen": {
+        "titulo": {
+          "es": "Resumen del conjunto",
+          "en": "Summary of the set"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      },
+      "por_grupo": {
+        "titulo": {
+          "es": "% de casos que marcó cada opción, por grupo",
+          "en": "% of cases that checked each option, by group"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "opcion": {
+            "es": "Opción",
+            "en": "Option"
+          }
+        },
+        "todo_porcentaje": true
+      },
+      "casos_por_grupo": {
+        "titulo": {
+          "es": "Casos por grupo",
+          "en": "Cases by group"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "promedio_marcadas": {
+            "es": "Promedio marcadas",
+            "en": "Average checked"
+          }
+        }
+      }
+    },
+    "graficos": {
+      "barras_multiple": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

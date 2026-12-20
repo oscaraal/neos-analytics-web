@@ -18,7 +18,8 @@ tecnica_pls <- function(p) {
   indicadores <- unlist(modelo$constructos, use.names = FALSE)
   prep <- preparar_casos(p$datos, indicadores, p$faltantes %||% "lista", numericas = TRUE)
   x <- as.matrix(prep$datos[indicadores])
-  est <- pls_estimar(x, modelo, op$tolerancia, op$iteraciones)
+  consistente <- isTRUE(op$consistente)
+  est <- pls_estimar(x, modelo, op$tolerancia, op$iteraciones, consistente = consistente)
   if (!est$convergio) detener("pls.no_convergio", iteraciones = op$iteraciones)
   n <- nrow(x)
   nombres <- names(modelo$constructos)
@@ -28,13 +29,19 @@ tecnica_pls <- function(p) {
   on.exit(if (is.null(previa)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else
     assign(".Random.seed", previa, envir = globalenv()), add = TRUE)
   set.seed(op$semilla)
-  vec <- function(e) c(e$caminos[modelo$matriz], e$cargas_vec, e$indirectos_vec, e$totales_vec)
+  especificos <- pls_caminos_especificos(modelo$matriz)
+  diferencias <- pls_pares_diferencia(modelo$matriz, est$caminos)
+  vec <- function(e) c(e$caminos[modelo$matriz], e$cargas_vec, e$indirectos_vec, e$totales_vec,
+                       vapply(especificos, function(r) prod(e$caminos[cbind(r[-length(r)], r[-1])]), numeric(1)),
+                       if (nrow(diferencias) > 0) e$caminos[cbind(diferencias$desde_1, diferencias$hacia)] -
+                         e$caminos[cbind(diferencias$desde_2, diferencias$hacia)] else numeric(0))
   original <- vec(est)
   boot <- matrix(NA_real_, op$bootstrap, length(original))
   fallos <- 0L
   for (b in seq_len(op$bootstrap)) {
     i <- sample.int(n, n, replace = TRUE)
-    eb <- tryCatch(pls_estimar(x[i, , drop = FALSE], modelo, op$tolerancia, op$iteraciones, completo = FALSE),
+    eb <- tryCatch(pls_estimar(x[i, , drop = FALSE], modelo, op$tolerancia, op$iteraciones, completo = FALSE,
+                               consistente = consistente),
                    error = function(e) NULL)
     if (is.null(eb) || !eb$convergio) { fallos <- fallos + 1L; next }
     boot[b, ] <- vec(eb)
@@ -61,19 +68,39 @@ tecnica_pls <- function(p) {
   names(cargas)[names(cargas) == "original"] <- "carga"
   indirectos <- if (ni > 0) data.frame(est$indirectos_tab[, c("desde", "hacia")], resumen_boot(np + nl + seq_len(ni)),
                                        row.names = NULL) else NULL
+  nt <- nrow(est$totales_tab); ne <- length(especificos)
   totales <- data.frame(est$totales_tab[, c("desde", "hacia")],
-                        resumen_boot(np + nl + ni + seq_len(nrow(est$totales_tab))), row.names = NULL)
+                        resumen_boot(np + nl + ni + seq_len(nt)), row.names = NULL)
+  # Efectos indirectos específicos: cada ruta de dos o más trayectorias, con
+  # el producto de sus coeficientes (Hair et al., 2022, cap. 7).
+  especificos_tab <- if (ne > 0) data.frame(
+    ruta = vapply(especificos, paste, character(1), collapse = " \u2192 "),
+    desde = vapply(especificos, `[`, character(1), 1),
+    hacia = vapply(especificos, function(r) r[length(r)], character(1)),
+    resumen_boot(np + nl + ni + nt + seq_len(ne)), row.names = NULL) else NULL
+  # Diferencias entre trayectorias que llegan al mismo constructo, con el
+  # intervalo percentil de las mismas remuestras.
+  diferencias_tab <- if (nrow(diferencias) > 0) data.frame(
+    comparacion = paste0(diferencias$desde_1, " \u2192 ", diferencias$hacia, " \u2212 ",
+                         diferencias$desde_2, " \u2192 ", diferencias$hacia),
+    diferencias, resumen_boot(np + nl + ni + nt + ne + seq_len(nrow(diferencias))), row.names = NULL) else NULL
+  if (!is.null(diferencias_tab)) names(diferencias_tab)[names(diferencias_tab) == "original"] <- "diferencia"
 
   tablas <- list(tabla("fiabilidad", est$fiabilidad), tabla("cargas", cargas), tabla("fornell_larcker", est$fornell),
                  tabla("htmt", est$htmt), tabla("trayectorias", trayectorias), tabla("r2", est$r2),
-                 tabla("efectos_totales", totales), tabla("vif_internos", est$vif_internos))
+                 tabla("efectos_totales", totales), tabla("vif_internos", est$vif_internos),
+                 tabla("cargas_cruzadas", est$cruzadas))
   if (!is.null(indirectos)) tablas <- c(tablas, list(tabla("efectos_indirectos", indirectos)))
+  if (!is.null(especificos_tab)) tablas <- c(tablas, list(tabla("indirectos_especificos", especificos_tab)))
+  if (!is.null(diferencias_tab)) tablas <- c(tablas, list(tabla("diferencias_trayectorias", diferencias_tab)))
   tablas <- c(tablas, list(tabla("bootstrap", data.frame(muestras_pedidas = op$bootstrap, muestras_validas = nrow(boot),
                                                          semilla = op$semilla, iteraciones = est$iteraciones))))
 
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
                                                                 excluidos = prep$casos$excluidos, total = prep$casos$total)))
+  if (consistente) avisos <- c(avisos, list(aviso("pls.consistente")))
+  if (consistente && isTRUE(est$fuera_rango)) avisos <- c(avisos, list(aviso("pls.consistente_fuera")))
   if (fallos > 0) avisos <- c(avisos, list(aviso("pls.bootstrap_fallos", fallos = fallos)))
   bajas <- cargas$indicador[cargas$carga < op$umbral_carga]
   if (length(bajas) > 0) avisos <- c(avisos, list(aviso("pls.carga_baja", variables = bajas, umbral = op$umbral_carga)))
@@ -126,7 +153,46 @@ modelo_sem <- function(op) {
   list(constructos = constructos, matriz = m)
 }
 
-pls_estimar <- function(x, modelo, tolerancia, iteraciones, completo = TRUE) {
+# Rutas de dos o más trayectorias entre constructos (para los efectos
+# indirectos específicos), como vectores de nombres.
+pls_caminos_especificos <- function(m) {
+  nombres <- rownames(m); rutas <- list()
+  extender <- function(r) {
+    for (s in nombres[m[r[length(r)], ]]) {
+      r2 <- c(r, s)
+      if (length(r2) >= 3) rutas[[length(rutas) + 1]] <<- r2
+      extender(r2)
+    }
+  }
+  for (a in nombres) extender(a)
+  rutas
+}
+
+# Pares de trayectorias que llegan al mismo constructo. Se ordenan para que la
+# diferencia estimada sea positiva (la mayor menos la menor).
+pls_pares_diferencia <- function(m, caminos) {
+  filas <- list()
+  for (j in colnames(m)) {
+    ante <- rownames(m)[m[, j]]
+    if (length(ante) < 2) next
+    for (par in utils::combn(ante, 2, simplify = FALSE)) {
+      if (caminos[par[2], j] > caminos[par[1], j]) par <- rev(par)
+      filas[[length(filas) + 1]] <- data.frame(desde_1 = par[1], desde_2 = par[2], hacia = j, stringsAsFactors = FALSE)
+    }
+  }
+  if (length(filas) == 0) data.frame(desde_1 = character(0), desde_2 = character(0), hacia = character(0)) else do.call(rbind, filas)
+}
+
+# rho_A de Dijkstra y Henseler (2015) para un bloque con pesos wj.
+pls_rho_a <- function(wj, s) {
+  if (length(wj) < 2) return(1)
+  ww <- wj / sqrt(drop(t(wj) %*% s %*% wj))
+  sfuera <- s; diag(sfuera) <- 0
+  wfuera <- tcrossprod(ww); diag(wfuera) <- 0
+  drop(crossprod(ww))^2 * sum(ww %*% t(ww) * sfuera) / sum(wfuera * tcrossprod(ww))
+}
+
+pls_estimar <- function(x, modelo, tolerancia, iteraciones, completo = TRUE, consistente = FALSE) {
   # Todo el algoritmo trabaja sobre la matriz de correlaciones de los
   # indicadores: las puntuaciones son combinaciones lineales de indicadores
   # estandarizados, así que sus correlaciones, las cargas y los pesos salen
@@ -161,6 +227,21 @@ pls_estimar <- function(x, modelo, tolerancia, iteraciones, completo = TRUE) {
   }
   ry <- crossprod(w, rx %*% w)
   cargas_mat <- rx %*% w
+  cruzadas <- cargas_mat
+  rho_a <- vapply(nombres, function(j) pls_rho_a(w[bloques[[j]], j], rx[bloques[[j]], bloques[[j]], drop = FALSE]), numeric(1))
+  fuera_rango <- FALSE
+  if (consistente) {
+    # PLSc (Dijkstra y Henseler, 2015): las correlaciones entre constructos
+    # se corrigen por atenuación con rho_A y las cargas son
+    # sqrt(rho_A) * w / (w'w); las trayectorias salen de la matriz corregida.
+    if (any(rho_a <= 0 | !is.finite(rho_a))) stop("rho_A no positiva")
+    ry <- ry / sqrt(tcrossprod(rho_a)); diag(ry) <- 1
+    fuera_rango <- any(abs(ry[upper.tri(ry)]) >= 1)
+    for (j in nombres) {
+      b <- bloques[[j]]; wj <- w[b, j]
+      cargas_mat[b, j] <- sqrt(rho_a[j]) * wj / sum(wj^2)
+    }
+  }
   w <- lapply(stats::setNames(nombres, nombres), function(j) stats::setNames(w[bloques[[j]], j], bloques[[j]]))
   caminos <- matrix(0, k, k, dimnames = list(nombres, nombres))
   r2 <- stats::setNames(rep(NA_real_, k), nombres)
@@ -192,7 +273,7 @@ pls_estimar <- function(x, modelo, tolerancia, iteraciones, completo = TRUE) {
   indirecto <- total - caminos
   ind_pos <- which(abs(indirecto) > 0 & !is.na(indirecto), arr.ind = TRUE)
   tot_pos <- which(abs(total) > 0, arr.ind = TRUE)
-  base <- list(convergio = convergio, iteraciones = it, caminos = caminos,
+  base <- list(convergio = convergio, iteraciones = it, caminos = caminos, fuera_rango = fuera_rango,
                cargas_vec = unlist(lapply(nombres, function(j) cargas_mat[bloques[[j]], j]), use.names = FALSE),
                indirectos_vec = indirecto[ind_pos], totales_vec = total[tot_pos])
   if (!completo) return(base)
@@ -204,22 +285,18 @@ pls_estimar <- function(x, modelo, tolerancia, iteraciones, completo = TRUE) {
   fiab <- do.call(rbind, lapply(nombres, function(j) {
     b <- bloques[[j]]; l <- cargas_tab$carga[cargas_tab$constructo == j]; q <- length(b)
     alfa <- if (q > 1) q / (q - 1) * (1 - q / sum(rx[b, b])) else 1
-    wj <- w[[j]]
-    s <- rx[b, b, drop = FALSE]
-    rho_a <- if (q > 1) {
-      ww <- wj / sqrt(drop(t(wj) %*% s %*% wj))
-      sfuera <- s; diag(sfuera) <- 0
-      wfuera <- tcrossprod(ww); diag(wfuera) <- 0
-      drop(crossprod(ww))^2 * sum(ww %*% t(ww) * sfuera) / sum(wfuera * tcrossprod(ww))
-    } else 1
-    data.frame(constructo = j, indicadores = q, alfa = alfa, rho_a = rho_a,
+    data.frame(constructo = j, indicadores = q, alfa = alfa, rho_a = unname(rho_a[j]),
                fiabilidad_compuesta = sum(l)^2 / (sum(l)^2 + sum(1 - l^2)), ave = mean(l^2))
   }))
   fornell <- data.frame(constructo = nombres, ry, check.names = FALSE, row.names = NULL)
   for (i in seq_len(k)) fornell[i, i + 1] <- sqrt(fiab$ave[i])
   htmt <- htmt_tabla(rx, bloques)
+  cruzadas_tab <- data.frame(constructo = rep(nombres, lengths(bloques)),
+                             indicador = unlist(bloques, use.names = FALSE),
+                             cruzadas[unlist(bloques, use.names = FALSE), , drop = FALSE],
+                             check.names = FALSE, row.names = NULL)
   c(base, list(
-    f2 = f2, cargas_tab = cargas_tab,
+    f2 = f2, cruzadas = cruzadas_tab, cargas_tab = cargas_tab,
     indirectos_tab = data.frame(desde = nombres[ind_pos[, 1]], hacia = nombres[ind_pos[, 2]], stringsAsFactors = FALSE),
     totales_tab = data.frame(desde = nombres[tot_pos[, 1]], hacia = nombres[tot_pos[, 2]], stringsAsFactors = FALSE),
     r2 = data.frame(constructo = endogenos, r2 = r2[endogenos],

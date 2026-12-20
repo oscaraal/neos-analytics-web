@@ -6,6 +6,9 @@ import { leerArchivo, dibujarBienvenida, activarSoltar, Rejilla } from './datos.
 import { cargarFormulario, estadoInicial, armarPeticion, loQueFalta, Formulario } from './formularios.js';
 import { dibujarResultado } from './resultados.js';
 import { iconoCinta } from './iconos.js';
+import { TIPOS_PASO, EditorPaso, barraPasos } from './pasos.js';
+import { abrirReporte, plataforma } from './reporte.js';
+import { menuExportar, ponerAcciones, exportarResultadosWord } from './exportar.js';
 
 const $ = id => document.getElementById(id);
 const NOMBRE_BASE = 'base';
@@ -18,7 +21,11 @@ const app = {
   menu: null,
   analisis: [],        // { id, tecnica, spec, estado, resultado, turno, nodo }
   activo: null,
-  siguienteId: 1
+  siguienteId: 1,
+  pasos: [],           // pasos de datos (pasos.js), en orden
+  estadosPasos: [],    // lo que dejó cada paso al aplicarse
+  auxiliares: {},      // bases abiertas para unirlas: nombre -> { archivo, bytes }
+  siguienteAuxiliar: 1
 };
 
 // ---------- Arranque ----------
@@ -38,6 +45,7 @@ async function iniciar() {
     estadoMotor(t('arranque.error', { detalle: e.message }), 'error');
     throw e;
   });
+  app.guardarProyecto = guardarProyecto;
   window.neos = app; // para las pruebas automáticas y la consola
 }
 
@@ -64,8 +72,16 @@ function traducirEstaticos() {
   document.querySelector('nav.archivo').setAttribute('aria-label', t('nav.archivo'));
   $('menu-tecnicas').setAttribute('aria-label', t('nav.analisis'));
   $('btn-guardar-proyecto').disabled = !app.base;
+  $('btn-cerrar-proyecto').disabled = !app.base;
+  $('btn-ver-datos').disabled = !app.base;
+  $('btn-exportar').disabled = !app.base;
+  const soloDatos = document.querySelector('.area').classList.contains('solo-datos');
+  $('btn-ver-datos').textContent = t(soloDatos ? 'archivo.ver_resultados' : 'archivo.ver_datos');
+  $('btn-ver-datos').setAttribute('aria-pressed', String(soloDatos));
+  $('btn-salir').hidden = plataforma().tipo !== 'escritorio';
   $('estado-base').textContent = app.base
-    ? t('base.resumen', { nombre: app.archivo.nombre, filas: entero(app.base.filas), columnas: app.base.columnas })
+    ? t(app.base.incluidas < app.base.filas ? 'base.resumen_filtro' : 'base.resumen',
+      { nombre: app.archivo.nombre, filas: entero(app.base.filas), columnas: app.base.columnas, incluidas: entero(app.base.incluidas) })
     : t('base.ninguna');
   const estado = $('estado-motor').dataset.estado;
   if (estado && estado !== 'error') estadoMotor(t(claveEstadoMotor), estado);
@@ -76,10 +92,11 @@ function traducirEstaticos() {
 function dibujarCinta() {
   const cinta = $('menu-tecnicas');
   cinta.replaceChildren();
+  cinta.append(grupoDatos());
   const disponibles = new Set(app.menu.formularios);
   for (const grupo of app.menu.grupos) {
     const activo = grupo.tecnicas.some(x => disponibles.has(x));
-    const boton = el('button', { class: 'cinta-boton' + (activo ? '' : ' inactivo'), type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
+    const boton = el('button', { class: 'cinta-boton' + (activo ? '' : ' inactivo'), type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-grupo': grupo.id },
       iconoCinta(grupo.icono), t(`grupo.${grupo.id}`));
     const menu = el('div', { class: 'cinta-menu', role: 'menu', hidden: true });
     for (const tecnica of grupo.tecnicas) {
@@ -104,10 +121,101 @@ function dibujarCinta() {
   }
 }
 
+// Primer grupo de la cinta: el manejo de datos (como el menú Datos de SPSS).
+function grupoDatos() {
+  const boton = el('button', { class: 'cinta-boton', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-grupo': 'datos' },
+    iconoCinta('tabla'), t('grupo.datos'));
+  const menu = el('div', { class: 'cinta-menu', role: 'menu', hidden: true });
+  for (const tipo of TIPOS_PASO) {
+    const item = el('button', { type: 'button', role: 'menuitem', 'data-paso': tipo }, el('span', {}, t('paso.tipo.' + tipo)));
+    item.addEventListener('click', () => { cerrarMenus(); editarPaso(tipo, null); });
+    menu.append(item);
+  }
+  boton.addEventListener('click', e => {
+    e.stopPropagation();
+    const abierto = !menu.hidden;
+    cerrarMenus();
+    if (!abierto) { menu.hidden = false; boton.setAttribute('aria-expanded', 'true'); }
+  });
+  return el('div', { class: 'cinta-grupo' }, boton, menu);
+}
+
 function cerrarMenus() {
   document.querySelectorAll('.cinta-menu').forEach(m => { m.hidden = true; });
-  document.querySelectorAll('.cinta-boton').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('.cinta-boton, .menu-barra > button').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
+
+// Menús de la barra superior (Ejemplos, Exportar): se arman al abrirlos.
+function menuBarra(boton, menu, armar) {
+  boton.addEventListener('click', async e => {
+    e.stopPropagation();
+    const abierto = !menu.hidden;
+    cerrarMenus();
+    if (abierto) return;
+    menu.replaceChildren(...await armar());
+    menu.hidden = false;
+    boton.setAttribute('aria-expanded', 'true');
+  });
+}
+
+function itemMenu(texto, alPulsar, atributos = {}) {
+  const item = el('button', { type: 'button', role: 'menuitem', ...atributos }, el('span', {}, texto));
+  item.addEventListener('click', () => { cerrarMenus(); alPulsar(); });
+  return item;
+}
+
+// ---------- Bases de ejemplo ----------
+// Bases simuladas de las materias, incluidas en el programa (ejemplos/).
+
+async function armarEjemplos() {
+  app.ejemplos = app.ejemplos || await fetch(new URL('../ejemplos/indice.json', import.meta.url)).then(r => r.json()).catch(() => ({ bases: [] }));
+  const nodos = [];
+  let grupo = null;
+  for (const b of app.ejemplos.bases) {
+    if (b.materia !== grupo) { grupo = b.materia; nodos.push(el('div', { class: 'grupo-menu' }, b.materia)); }
+    const titulo = b.titulo[idiomaActual()] || b.titulo.es;
+    nodos.push(itemMenu(titulo, () => abrirEjemplo(b), { 'data-ejemplo': b.archivo, title: b.descripcion?.[idiomaActual()] || b.descripcion?.es || '' }));
+  }
+  if (!nodos.length) nodos.push(el('div', { class: 'grupo-menu' }, t('ejemplos.ninguno')));
+  return nodos;
+}
+
+async function abrirEjemplo(b) {
+  const r = await fetch(new URL(`../ejemplos/${b.archivo}`, import.meta.url));
+  if (!r.ok) { avisoFlotante(t('datos.error_lectura', { detalle: b.archivo }), 5000); return; }
+  await abrirDatos(new File([await r.arrayBuffer()], b.archivo));
+}
+
+// ---------- Ver datos, cerrar proyecto, salir ----------
+
+// La base a toda la ventana, en cualquier momento; otra vez, de vuelta a los resultados.
+function verDatos(mostrar) {
+  if (!app.base) return;
+  const area = document.querySelector('.area');
+  const solo = mostrar ?? !area.classList.contains('solo-datos');
+  if (solo) cerrarOpciones();
+  area.classList.toggle('solo-datos', solo);
+  traducirEstaticos();
+}
+
+function cerrarProyecto() {
+  if (!app.base) return;
+  if (app.analisis.length > 0 && !window.confirm(t('proyecto.cerrar_pregunta'))) return;
+  app.analisis.forEach(a => { if (a.calculando) app.motor.detenerSiEs(a.id); });
+  app.base = null; app.archivo = null; app.analisis = []; app.activo = null;
+  app.pasos = []; app.estadosPasos = []; app.auxiliares = {};
+  app.rejilla = null; app.nodoRejilla = null; app.nodoPasos = null;
+  document.querySelector('.area').classList.remove('solo-datos');
+  cerrarOpciones();
+  dibujarPanelDatos();
+  dibujarResultados();
+  traducirEstaticos();
+  avisarOcupado();
+}
+
+// Solo en la app de escritorio: cerrar la ventana termina el programa (si
+// hay análisis, la app pregunta antes).
+function salir() { window.close(); }
 
 // ---------- Datos ----------
 
@@ -116,9 +224,83 @@ function dibujarPanelDatos() {
   if (!app.base) {
     dibujarBienvenida(vista, { alAbrir: () => $('entrada-datos').click(), alSoltar: abrirDatos });
   } else {
-    app.rejilla = app.rejilla || new Rejilla(vista, app.motor);
+    app.nodoRejilla = app.nodoRejilla || el('div', { class: 'rejilla-marco' });
+    app.nodoPasos = app.nodoPasos || el('div', { class: 'pasos-marco' });
+    app.rejilla = app.rejilla || new Rejilla(app.nodoRejilla, app.motor);
+    vista.replaceChildren(app.nodoPasos, app.nodoRejilla);
+    dibujarBarraPasos();
     app.rejilla.mostrar(app.base);
   }
+}
+
+function dibujarBarraPasos() {
+  if (!app.nodoPasos) return;
+  const barra = barraPasos(app.pasos, app.estadosPasos, {
+    alEditar: i => editarPaso(app.pasos[i].tipo, i),
+    alQuitar: i => cambiarPasos(app.pasos.filter((_, j) => j !== i)),
+    alSubir: i => { const p = app.pasos.slice(); [p[i - 1], p[i]] = [p[i], p[i - 1]]; cambiarPasos(p); }
+  });
+  app.nodoPasos.replaceChildren(...(barra ? [barra] : []));
+}
+
+// ---------- Pasos de datos ----------
+
+function editarPaso(tipo, indice) {
+  if (!app.base) { avisoFlotante(t('menu.sin_datos')); return; }
+  document.querySelector('.area').classList.remove('solo-datos');
+  app.activo = null;
+  document.querySelectorAll('.analisis.activo').forEach(n => n.classList.remove('activo'));
+  ajustarAnchos();
+  $('vista-datos').hidden = true;
+  $('vista-opciones').hidden = false;
+  const editor = new EditorPaso($('vista-opciones'), {
+    motor: app.motor,
+    nombreBase: NOMBRE_BASE,
+    alCancelar: cerrarOpciones,
+    cargarAuxiliar: cargarAuxiliar,
+    alAplicar: async paso => {
+      const nuevos = app.pasos.slice();
+      if (indice === null) nuevos.push(paso); else nuevos[indice] = paso;
+      const problema = await cambiarPasos(nuevos);
+      if (!problema) cerrarOpciones();
+      return problema;
+    }
+  });
+  editor.mostrar(tipo, indice === null ? null : app.pasos[indice], app.base);
+  app.editorPaso = editor;
+}
+
+async function cargarAuxiliar(archivo) {
+  await app.motorListo;
+  const { bytes } = await leerArchivo(archivo);
+  const nombre = `aux_${app.siguienteAuxiliar++}`;
+  const r = await app.motor.cargarArchivo(nombre, archivo.name, bytes);
+  if (r.estado !== 'ok') throw new Error(r.avisos.map(mensaje).join(' '));
+  app.auxiliares[nombre] = { archivo: archivo.name, bytes };
+  return { nombre, descripcion: r.valor };
+}
+
+// Rehace la base con la lista nueva de pasos. Si un paso falla, la lista
+// queda como estaba y se devuelve el error para mostrarlo en el formulario.
+async function cambiarPasos(nuevos, { recalcular = true } = {}) {
+  await app.motorListo;
+  const r = await app.motor.aplicarPasos(NOMBRE_BASE, nuevos);
+  if (r.estado !== 'ok') return r.avisos.map(mensaje).join(' ');
+  const estados = [].concat(r.valor.pasos ?? []);
+  const fallo = estados.findIndex(x => x.estado !== 'ok');
+  if (fallo >= 0) {
+    const problema = estados[fallo].avisos.map(mensaje).join(' ');
+    if (nuevos !== app.pasos) await cambiarPasos(app.pasos, { recalcular: false });
+    return problema;
+  }
+  app.pasos = nuevos;
+  app.estadosPasos = estados;
+  ponerBase(r.valor.base);
+  dibujarPanelDatos();
+  // Las variables que habían guardado los análisis se vuelven a agregar al recalcular.
+  app.analisis.forEach(a => { a.guardadas = []; });
+  if (recalcular) for (const a of app.analisis) await calcular(a);
+  return null;
 }
 
 async function abrirDatos(archivo) {
@@ -129,6 +311,7 @@ async function abrirDatos(archivo) {
   try {
     await app.motorListo;
     const { bytes, recodificado } = await leerArchivo(archivo);
+    app.pasos = []; app.estadosPasos = []; app.auxiliares = {};
     await cargarBase(archivo.name, bytes);
     app.analisis = [];
     app.activo = null;
@@ -154,7 +337,8 @@ async function cargarBase(nombreArchivo, bytes) {
 
 function ponerBase(descripcion) {
   // Con jsonlite un vector de un solo elemento llega sin corchetes.
-  descripcion.variables.forEach(v => { v.categorias = [].concat(v.categorias ?? []); });
+  descripcion.variables = [].concat(descripcion.variables ?? []);
+  descripcion.variables.forEach(v => { v.categorias = [].concat(v.categorias ?? []); v.etiquetas = [].concat(v.etiquetas ?? []); });
   app.base = descripcion;
   traducirEstaticos();
 }
@@ -200,6 +384,7 @@ async function nuevoAnalisis(tecnica) {
 function editar(id) {
   const a = app.analisis.find(x => x.id === id);
   if (!a) return;
+  if (document.querySelector('.area').classList.contains('solo-datos')) verDatos(false);
   app.activo = id;
   ajustarAnchos();
   $('vista-datos').hidden = true;
@@ -309,6 +494,8 @@ function pintarAnalisis(a) {
   titulo.addEventListener('click', () => editar(a.id));
   const botonEditar = el('button', { class: 'accion', type: 'button' }, t('resultados.editar'));
   botonEditar.addEventListener('click', () => editar(a.id));
+  const botonWord = el('button', { class: 'accion', type: 'button', 'data-exportar': 'analisis-word', title: t('exportar.analisis_word_ayuda'), disabled: !a.resultado || a.resultado.estado !== 'ok' }, t('exportar.analisis_word'));
+  botonWord.addEventListener('click', () => exportarResultadosWord(app, a.id));
   const botonQuitar = el('button', { class: 'accion', type: 'button', 'aria-label': t('resultados.quitar'), title: t('resultados.quitar') }, '✕');
   botonQuitar.addEventListener('click', () => quitarAnalisis(a.id));
   const cuerpo = el('div', { class: 'analisis-cuerpo' + (a.calculando && a.resultado ? ' actualizando' : '') });
@@ -322,7 +509,8 @@ function pintarAnalisis(a) {
     cuerpo.append(el('p', { class: 'pendiente' }, falta.variables.length || !falta.opciones.length
       ? t('resultados.falta_variables') : t('resultados.falta_opciones', { lista: falta.opciones.join(', ') })));
   }
-  a.nodo.replaceChildren(el('div', { class: 'analisis-cabecera' }, titulo, el('div', { class: 'analisis-acciones' }, botonEditar, botonQuitar)), cuerpo);
+  if (a.resultado?.estado === 'ok') ponerAcciones(cuerpo);
+  a.nodo.replaceChildren(el('div', { class: 'analisis-cabecera' }, titulo, el('div', { class: 'analisis-acciones' }, botonEditar, botonWord, botonQuitar)), cuerpo);
 }
 
 // ---------- Proyecto (.neos) ----------
@@ -345,10 +533,15 @@ function guardarProyecto() {
   if (!app.base) return;
   const proyecto = {
     formato: 'neos-analytics-proyecto',
-    version: 1,
+    version: 2,
     guardado: new Date().toISOString(),
     idioma: idiomaActual(),
     base: { archivo: app.archivo.nombre, contenido: aBase64(app.archivo.bytes) },
+    // Bases abiertas para unirlas, solo las que usa algún paso.
+    auxiliares: Object.fromEntries(Object.entries(app.auxiliares)
+      .filter(([nombre]) => app.pasos.some(p => p.base === nombre))
+      .map(([nombre, a]) => [nombre, { archivo: a.archivo, contenido: aBase64(a.bytes) }])),
+    pasos: app.pasos,
     analisis: app.analisis.map(a => ({ tecnica: a.tecnica, estado: a.estado }))
   };
   const blob = new Blob([JSON.stringify(proyecto)], { type: 'application/json' });
@@ -370,7 +563,19 @@ async function abrirProyecto(archivo) {
   }
   try {
     await app.motorListo;
+    app.pasos = []; app.estadosPasos = []; app.auxiliares = {};
     await cargarBase(proyecto.base.archivo, deBase64(proyecto.base.contenido));
+    for (const [nombre, a] of Object.entries(proyecto.auxiliares || {})) {
+      const bytes = deBase64(a.contenido);
+      const r = await app.motor.cargarArchivo(nombre, a.archivo, bytes);
+      if (r.estado !== 'ok') throw new Error(r.avisos.map(mensaje).join(' '));
+      app.auxiliares[nombre] = { archivo: a.archivo, bytes };
+      app.siguienteAuxiliar = Math.max(app.siguienteAuxiliar, Number(nombre.replace('aux_', '')) + 1 || 1);
+    }
+    if ((proyecto.pasos || []).length) {
+      const problema = await cambiarPasos(proyecto.pasos, { recalcular: false });
+      if (problema) avisoFlotante(problema, 8000);
+    }
   } catch (e) {
     avisoFlotante(t('datos.error_lectura', { detalle: e.message }), 6000);
     return;
@@ -396,6 +601,12 @@ function conectarEventos() {
   $('btn-abrir-proyecto').addEventListener('click', () => $('entrada-proyecto').click());
   $('entrada-proyecto').addEventListener('change', e => { abrirProyecto(e.target.files[0]); e.target.value = ''; });
   $('btn-guardar-proyecto').addEventListener('click', guardarProyecto);
+  $('btn-cerrar-proyecto').addEventListener('click', cerrarProyecto);
+  $('btn-ver-datos').addEventListener('click', () => verDatos());
+  $('btn-salir').addEventListener('click', salir);
+  $('btn-reportar').addEventListener('click', () => abrirReporte(app));
+  menuBarra($('btn-ejemplos'), $('menu-ejemplos'), armarEjemplos);
+  menuBarra($('btn-exportar'), $('menu-exportar'), () => menuExportar(app, itemMenu));
   document.addEventListener('click', cerrarMenus);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenus(); });
   document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', async () => {

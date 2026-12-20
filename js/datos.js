@@ -83,9 +83,13 @@ export class Rejilla {
       const v = r.valor;
       const columnas = this.base.variables.map(x => v.columnas[x.nombre]);
       const tipos = this.base.variables.map(x => x.tipo);
+      // Filas que el filtro deja fuera de los análisis: se ven en gris.
+      const fuera = new Set([].concat(v.excluidas ?? []));
       const fragmento = document.createDocumentFragment();
       for (let i = 0; i <= v.hasta - v.desde; i++) {
-        const fila = el('tr', {}, el('td', { class: 'fila-num' }, String(v.desde + i)));
+        const excluida = fuera.has(v.desde + i);
+        const fila = el('tr', { class: excluida ? 'excluida' : null, title: excluida ? t('datos.fila_excluida') : null },
+          el('td', { class: 'fila-num' }, String(v.desde + i)));
         columnas.forEach((col, j) => {
           const valor = Array.isArray(col) ? col[i] : col;
           const vacio = valor === null || valor === undefined;
@@ -97,6 +101,9 @@ export class Rejilla {
       this.cuerpo.append(fragmento);
       this.cargadas = v.hasta;
       this.pie.replaceChildren();
+      if (this.base.incluidas !== undefined && this.base.incluidas < this.base.filas) {
+        this.pie.append(el('p', { class: 'rejilla-filtro' }, t('datos.filtro_resumen', { incluidas: this.base.incluidas.toLocaleString('en-US'), filas: this.base.filas.toLocaleString('en-US') })));
+      }
       if (this.cargadas < this.base.filas) {
         const mas = el('button', { class: 'boton-secundario', type: 'button' },
           t('datos.mas_filas', { mostradas: this.cargadas, total: this.base.filas }));

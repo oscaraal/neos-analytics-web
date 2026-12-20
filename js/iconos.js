@@ -2,6 +2,7 @@
 import { svg } from './util.js';
 
 const TRAZOS = {
+  tabla: [['rect', { x: 3, y: 4, width: 18, height: 16, rx: 1.5 }], ['line', { x1: 3, y1: 9, x2: 21, y2: 9 }], ['line', { x1: 3, y1: 14.5, x2: 21, y2: 14.5 }], ['line', { x1: 9, y1: 4, x2: 9, y2: 20 }], ['line', { x1: 15, y1: 4, x2: 15, y2: 20 }]],
   barras: [['rect', { x: 3, y: 12, width: 4, height: 9, rx: 1 }], ['rect', { x: 10, y: 6, width: 4, height: 15, rx: 1 }], ['rect', { x: 17, y: 9, width: 4, height: 12, rx: 1 }]],
   lupa: [['circle', { cx: 10, cy: 10, r: 6 }], ['line', { x1: 14.5, y1: 14.5, x2: 21, y2: 21 }]],
   balanza: [['line', { x1: 12, y1: 3, x2: 12, y2: 21 }], ['line', { x1: 4, y1: 7, x2: 20, y2: 7 }], ['path', { d: 'M4 7 L1.5 13 H6.5 Z' }], ['path', { d: 'M20 7 L17.5 13 H22.5 Z' }], ['line', { x1: 8, y1: 21, x2: 16, y2: 21 }]],

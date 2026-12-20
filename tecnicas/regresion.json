@@ -136,6 +136,95 @@
       ]
     },
     {
+      "id": "metodo",
+      "titulo": {
+        "es": "Método",
+        "en": "Method"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "metodo",
+          "destino": "opciones.metodo",
+          "defecto": "introducir",
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "introducir",
+              "titulo": {
+                "es": "Introducir (todas a la vez)",
+                "en": "Enter (all at once)"
+              }
+            },
+            {
+              "valor": "pasos_sucesivos",
+              "titulo": {
+                "es": "Pasos sucesivos",
+                "en": "Stepwise"
+              }
+            },
+            {
+              "valor": "hacia_adelante",
+              "titulo": {
+                "es": "Hacia adelante",
+                "en": "Forward"
+              }
+            },
+            {
+              "valor": "hacia_atras",
+              "titulo": {
+                "es": "Hacia atrás",
+                "en": "Backward"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "p_entrada",
+          "destino": "opciones.p_entrada",
+          "defecto": 0.05,
+          "minimo": 0.0001,
+          "maximo": 0.5,
+          "visible_si": [
+            "metodo",
+            [
+              "pasos_sucesivos",
+              "hacia_adelante"
+            ]
+          ],
+          "titulo": {
+            "es": "Probabilidad de F para entrar",
+            "en": "Probability of F to enter"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "p_salida",
+          "destino": "opciones.p_salida",
+          "defecto": 0.1,
+          "minimo": 0.0001,
+          "maximo": 0.5,
+          "visible_si": [
+            "metodo",
+            [
+              "pasos_sucesivos",
+              "hacia_atras"
+            ]
+          ],
+          "titulo": {
+            "es": "Probabilidad de F para salir",
+            "en": "Probability of F to remove"
+          },
+          "ayuda": {
+            "es": "Criterios de SPSS: entra con p < .05 y sale con p > .10.",
+            "en": "SPSS criteria: enters with p < .05 and leaves with p > .10."
+          }
+        }
+      ]
+    },
+    {
       "id": "referencias",
       "titulo": {
         "es": "Categorías de referencia",
@@ -215,6 +304,48 @@
       ]
     },
     {
+      "id": "pronosticos",
+      "titulo": {
+        "es": "Pronósticos",
+        "en": "Predictions"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casos_nuevos",
+          "id": "pronosticar",
+          "depende_de": "predictoras",
+          "destino": "opciones.pronosticar",
+          "titulo": {
+            "es": "Casos nuevos",
+            "en": "New cases"
+          },
+          "sin_variable": {
+            "es": "Elija primero las predictoras.",
+            "en": "Choose the predictors first."
+          },
+          "ayuda": {
+            "es": "Escriba los valores de las predictoras de cada caso; el resultado da su pronóstico con intervalo de confianza y de predicción.",
+            "en": "Type the predictor values of each case; the output gives its prediction with confidence and prediction intervals."
+          }
+        },
+        {
+          "tipo": "interruptor",
+          "id": "pronosticar_faltantes",
+          "destino": "opciones.pronosticar_faltantes",
+          "defecto": false,
+          "titulo": {
+            "es": "Pronosticar los casos de la base sin valor en la dependiente",
+            "en": "Predict the cases in the data with no value in the dependent variable"
+          },
+          "ayuda": {
+            "es": "Como agregar los casos en SPSS: deje vacía la dependiente y llene las predictoras.",
+            "en": "As when adding cases in SPSS: leave the dependent empty and fill in the predictors."
+          }
+        }
+      ]
+    },
+    {
       "id": "guardar",
       "titulo": {
         "es": "Guardar",
@@ -259,6 +390,14 @@
                 "es": "Residuos contra pronósticos",
                 "en": "Residuals vs. predicted"
               }
+            },
+            {
+              "valor": "qq_residuos",
+              "marcada": false,
+              "titulo": {
+                "es": "Gráfico Q-Q de los residuos",
+                "en": "Q-Q plot of the residuals"
+              }
             }
           ]
         }
@@ -267,6 +406,20 @@
   ],
   "resultados": {
     "tablas": {
+      "pasos": {
+        "titulo": {
+          "es": "Pasos de la selección de predictoras",
+          "en": "Predictor selection steps"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "accion"
+        ],
+        "nota": {
+          "es": "Cada paso compara el modelo con el del paso anterior (F de cambio).",
+          "en": "Each step compares the model with the previous one (F change)."
+        }
+      },
       "resumen": {
         "titulo": {
           "es": "Resumen del modelo",
@@ -330,8 +483,8 @@
           "supuestos"
         ],
         "nota": {
-          "es": "Normalidad: Shapiro-Wilk, Lilliefors y Jarque-Bera. Varianza constante: Breusch-Pagan y White. Independencia: Breusch-Godfrey.",
-          "en": "Normality: Shapiro-Wilk, Lilliefors and Jarque-Bera. Constant variance: Breusch-Pagan and White. Independence: Breusch-Godfrey."
+          "es": "Normalidad: Shapiro-Wilk, Lilliefors y Jarque-Bera. Varianza constante: Breusch-Pagan y White. Linealidad: RESET de Ramsey. Independencia: Breusch-Godfrey.",
+          "en": "Normality: Shapiro-Wilk, Lilliefors and Jarque-Bera. Constant variance: Breusch-Pagan and White. Linearity: Ramsey's RESET. Independence: Breusch-Godfrey."
         }
       },
       "casos": {
@@ -361,14 +514,42 @@
           "es": "Pronósticos",
           "en": "Predictions"
         },
-        "sin_nota_casos": true
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Intervalos al nivel de confianza elegido: de confianza para la media y de predicción para un caso.",
+          "en": "Intervals at the chosen confidence level: confidence for the mean and prediction for a single case."
+        }
       },
       "residuos": {
+        "ocultar": true
+      },
+      "pronosticos_casos": {
+        "titulo": {
+          "es": "Pronósticos de los casos sin dependiente",
+          "en": "Predictions for cases without the dependent"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Intervalos al nivel de confianza elegido: de confianza para la media y de predicción para un caso.",
+          "en": "Intervals at the chosen confidence level: confidence for the mean and prediction for a single case."
+        },
+        "vacia": {
+          "es": "Ningún caso de la base tiene vacía la dependiente y completas las predictoras.",
+          "en": "No case in the data has an empty dependent and complete predictors."
+        }
+      },
+      "qq_residuos": {
+        "ocultar": true
+      },
+      "qq_residuos_rectas": {
         "ocultar": true
       }
     },
     "graficos": {
       "residuos_pronosticos": {
+        "mostrar_segun": "graficos"
+      },
+      "qq_residuos": {
         "mostrar_segun": "graficos"
       }
     }

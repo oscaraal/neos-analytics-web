@@ -69,6 +69,23 @@
             "es": "Calcular la silueta",
             "en": "Compute silhouette"
           }
+        },
+        {
+          "tipo": "numero",
+          "id": "estabilidad",
+          "destino": "opciones.estabilidad",
+          "defecto": 0,
+          "minimo": 0,
+          "maximo": 100,
+          "entero": true,
+          "titulo": {
+            "es": "Estabilidad por mitades (repeticiones)",
+            "en": "Split-half stability (repetitions)"
+          },
+          "ayuda": {
+            "es": "Parte la base al azar en dos mitades, agrupa cada una y compara con el índice de Rand ajustado; más de .65 es aceptable. El cuaderno del curso usa 10. Con 0 no se calcula.",
+            "en": "Splits the data at random into two halves, clusters each and compares them with the adjusted Rand index; above .65 is acceptable. The course notebook uses 10. With 0 it is not computed."
+          }
         }
       ]
     },
@@ -241,10 +258,31 @@
       },
       "codo": {
         "titulo": {
-          "es": "Codo, BIC y silueta por número de grupos",
-          "en": "Elbow, BIC and silhouette by number of clusters"
+          "es": "Codo, BIC, silueta y estabilidad por número de grupos",
+          "en": "Elbow, BIC, silhouette and stability by number of clusters"
         },
-        "sin_nota_casos": true
+        "sin_nota_casos": true,
+        "columnas": {
+          "estabilidad": {
+            "es": "Estabilidad (ARI por mitades)",
+            "en": "Stability (split-half ARI)"
+          }
+        },
+        "nota": {
+          "es": "La estabilidad es el promedio del índice de Rand ajustado entre las dos mitades en cada repetición; más de .65 es aceptable.",
+          "en": "Stability is the mean adjusted Rand index between the two halves over the repetitions; above .65 is acceptable."
+        },
+        "segun_opcion": [
+          {
+            "opcion": "estabilidad",
+            "valor": 0,
+            "titulo": {
+              "es": "Codo, BIC y silueta por número de grupos",
+              "en": "Elbow, BIC and silhouette by number of clusters"
+            },
+            "nota": null
+          }
+        ]
       },
       "tamanos": {
         "titulo": {

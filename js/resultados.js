@@ -6,7 +6,7 @@ import { DIBUJOS } from './graficos.js';
 
 const ENTEROS = new Set(['validos', 'perdidos', 'frecuencia', 'n', 'casos', 'gl', 'gl1', 'gl2', 'gl_ji2', 'grupos', 'eventos',
   'fila', 'extremos', 'patron', 'patrones', 'variables_perdidas', 'afirmaciones', 'factores_sugeridos', 'objetos',
-  'aciertos', 'coincidencias', 'codificados', 'pliegues', 'vocabulario', 'veces', 'textos', 'palabras', 'palabras_distintas']);
+  'aciertos', 'respuestas', 'coincidencias', 'codificados', 'pliegues', 'vocabulario', 'veces', 'textos', 'palabras', 'palabras_distintas']);
 // Símbolos estadísticos que APA escribe en cursiva.
 const CURSIVAS = /^(p|F|M|W|D|z|t|r|n|N|gl|gl1|gl2|df|df1|df2|χ²|D²|R²)$/;
 
@@ -97,7 +97,7 @@ function traducirValor(v, propios = {}) {
   return texto === `valor.${v}` ? v : texto;
 }
 
-function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null }) {
+function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false }) {
   if (filas.length === 0) {
     return el('div', { class: 'tabla-apa' }, titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
       el('p', { class: 'tabla-vacia' }, vacia || t('tabla.vacia')));
@@ -107,7 +107,12 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
   const visibles = columnas.map((c, i) => ({ c, i })).filter(({ c }) => !ocultas.has(c));
   // Tablas de dos columnas (medida o parámetro, valor): formato por fila.
   const iMedida = columnas.indexOf('medida') >= 0 ? columnas.indexOf('medida') : columnas.indexOf('parametro');
-  const formatos = visibles.map(({ c, i }) => formatoDe(c, filas.map(f => f[i])));
+  // todo_porcentaje: tablas cuyas columnas numéricas son todas proporciones
+  // aunque se llamen como los grupos (respuesta múltiple por grupo).
+  const formatos = visibles.map(({ c, i }) => {
+    const f = formatoDe(c, filas.map(fila => fila[i]));
+    return todoPorcentaje && f !== 'texto' ? 'porcentaje' : f;
+  });
   const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, encabezado(tituloColumna(c, propios)))));
   const cuerpo = el('tbody');
   let anterior = null;
@@ -118,7 +123,7 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
     const tr = el('tr', { class: clases || null });
     visibles.forEach(({ c, i }, k) => {
       let v = traducir.includes(c) ? traducirValor(f[i], valores) : f[i];
-      const porFila = c === 'valor' && iMedida >= 0;
+      const porFila = (c === 'valor' || c === 'prueba') && iMedida >= 0;
       let texto = formatear(v, porFila ? formatoMedida(f[iMedida], v) : formatos[k]);
       if (repetidos.includes(c) && !nuevoBloque) texto = '';
       if (enBlanco && enBlanco(c, v)) texto = '';
@@ -278,19 +283,26 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
   const enOrden = [...tablas.values()].sort((a, b) =>
     (orden.indexOf(a.id) + 1 || 999) - (orden.indexOf(b.id) + 1 || 999));
   for (const tb of enOrden) {
-    const p = presentacion.tablas?.[tb.id] || {};
+    let p = presentacion.tablas?.[tb.id] || {};
     if (p.ocultar || !tablaVisible(p, vista)) continue;
     if (p.unir) unirColumnas(tb, p.unir);
     if (p.triangular) soloTrianguloInferior(tb);
     const ocultas = columnasOcultas(spec, vista, p, tb.columnas);
     (p.ocultar_columnas || []).forEach(c => ocultas.add(c));
     // segun_opcion: con cierto valor de una opción (Spearman) cambian los
-    // títulos de columna o se ocultan columnas (el intervalo de r).
+    // títulos de columna, el título y la nota de la tabla, o se ocultan
+    // columnas (el intervalo de r). distinto_de: la regla vale para
+    // cualquier otro valor (grupos de ganancias que no son deciles ni
+    // quintiles).
     let columnasPropias = p.columnas;
     for (const regla of p.segun_opcion || []) {
-      if (contexto.peticion?.opciones?.[regla.opcion] !== regla.valor) continue;
+      const v = contexto.peticion?.opciones?.[regla.opcion];
+      if (regla.distinto_de ? regla.distinto_de.includes(v) : v !== regla.valor) continue;
       (regla.ocultar_columnas || []).forEach(c => ocultas.add(c));
       if (regla.columnas) columnasPropias = { ...(columnasPropias || {}), ...regla.columnas };
+      // "nota": null quita la nota de la tabla.
+      if ('titulo' in regla) p = { ...p, titulo: regla.titulo };
+      if ('nota' in regla) p = { ...p, nota: regla.nota };
     }
     if (p.terminos) {
       tb.filas = terminosLegibles(tb);
@@ -320,11 +332,11 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
         conHueco ? local(p.sin_dato.nota) : null,
         p.nota_referencias ? notaReferencias(contexto.peticion, contexto.base) : null].filter(Boolean).join(' ');
       nodos.push(dibujarTabla({
-        titulo: local(p.titulo) || tituloColumna(tb.id), columnas: tb.columnas, filas: tb.filas, ocultas,
+        titulo: notaConOpciones(local(p.titulo), contexto.peticion) || tituloColumna(tb.id), columnas: tb.columnas, filas: tb.filas, ocultas,
         repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
         nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
         traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,
-        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null
+        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje
       }));
       if (p.sin_nota_casos) continue;
     }
@@ -343,7 +355,15 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
     const tabla = paraGraficos.get(g.tabla);
     if (!dibujo || !tabla) continue;
     // La presentación puede completar el gráfico (agregar: { futuro: 'pronosticos' }).
-    const nodo = dibujo(p.agregar ? { ...g, ...p.agregar } : g, tabla, paraGraficos, contexto);
+    let datos = p.agregar ? { ...g, ...p.agregar } : g;
+    // Un gráfico puede seguir lo elegido en la tabla (la tabla cruzada con el
+    // porcentaje de la columna grafica ese porcentaje, con los ejes cambiados).
+    const alt = p.alternativa;
+    if (alt && (vista[alt.si[0]] || []).includes(alt.si[1])) {
+      datos = { ...datos, y: alt.y };
+      if (alt.intercambiar) datos = { ...datos, x: datos.color, color: datos.x };
+    }
+    const nodo = dibujo(datos, tabla, paraGraficos, contexto);
     if (nodo) graficos.push(nodo);
   }
   // El diagrama del modelo va antes que las tablas, como en SmartPLS.

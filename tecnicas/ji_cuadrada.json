@@ -163,7 +163,15 @@
     },
     "graficos": {
       "barras_agrupadas": {
-        "mostrar_segun": "graficos"
+        "mostrar_segun": "graficos",
+        "alternativa": {
+          "si": [
+            "celdas",
+            "porcentaje_columna"
+          ],
+          "y": "porcentaje_columna",
+          "intercambiar": true
+        }
       }
     }
   }

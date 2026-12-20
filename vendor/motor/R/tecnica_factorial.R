@@ -22,6 +22,10 @@
 #   SRMR: raíz de la media de los residuos al cuadrado en el triángulo
 #     inferior con la diagonal, como lavaan y JASP.
 #   CFI de Bentler (1990) contra el modelo nulo de independencia.
+#   Puntuaciones factoriales (opción guardar): por regresión (Thurstone, 1935;
+#     la de SPSS y JASP por omisión), W = R⁻¹ L Φ, o de Bartlett (1937),
+#     W = Ψ⁻¹ L (L' Ψ⁻¹ L)⁻¹, sobre las variables estandarizadas. Con
+#     componentes principales, las de regresión son las exactas.
 
 METODOS_FACTORIAL <- c(maxima_verosimilitud = "ml", ejes_principales = "pa", minimos_residuos = "minres",
                        componentes_principales = "pc")
@@ -202,6 +206,29 @@ tecnica_factorial <- function(p) {
                                                          check.names = FALSE))))
   op$factores <- nf
 
+  variables_nuevas <- list()
+  if (isTRUE(op$guardar)) {
+    metodo_p <- op$puntuaciones %||% "regresion"
+    if (!metodo_p %in% c("regresion", "bartlett")) detener("contrato.valor_invalido", opcion = "puntuaciones", valor = metodo_p)
+    if (metodo == "pc") metodo_p <- "regresion"
+    w <- if (metodo_p == "regresion") {
+      solve(r, L %*% phi)
+    } else {
+      psi_inv <- diag(1 / pmax(1 - comunalidad, 1e-6), k)
+      psi_inv %*% L %*% solve(t(L) %*% psi_inv %*% L)
+    }
+    dimnames(w) <- list(colnames(x), nombres_f)
+    z <- scale(x)
+    punt <- z %*% w
+    prefijo <- nombre_variable_valido(op$nombre_puntuaciones %||% "factor")
+    variables_nuevas <- lapply(seq_len(nf), function(j) list(nombre = paste0(prefijo, "_", nombres_f[j]),
+                                                             filas = prep$filas, valores = unname(punt[, j])))
+    tablas <- c(tablas, list(tabla("coeficientes_puntuaciones",
+                                   data.frame(variable = colnames(x), w, row.names = NULL, check.names = FALSE))))
+    interpretacion <- c(interpretacion, list(aviso(if (metodo_p == "regresion") "factorial.puntuaciones_regresion" else "factorial.puntuaciones_bartlett",
+                                                   variables = vapply(variables_nuevas, `[[`, "", "nombre"))))
+  }
+
   list(
     casos = prep$casos,
     opciones = op,
@@ -211,7 +238,7 @@ tecnica_factorial <- function(p) {
               y = c("valor_propio", "aleatorio_media"), referencia = 1),
       grafico("cargas", "mapa_calor", "cargas", x = nombres_f, y = "variable", umbral = op$umbral_carga)
     ),
-    variables_nuevas = list(),
+    variables_nuevas = variables_nuevas,
     avisos = avisos,
     interpretacion = interpretacion
   )

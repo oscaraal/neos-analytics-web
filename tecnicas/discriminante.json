@@ -31,6 +31,22 @@
         "es": "Independientes",
         "en": "Independents"
       }
+    },
+    {
+      "tipo": "variables",
+      "id": "muestra",
+      "destino": "opciones.muestra.variable",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "maximo_categorias": 10,
+      "titulo": {
+        "es": "Muestra de validación (opcional)",
+        "en": "Validation sample (optional)"
+      }
     }
   ],
   "secciones": [
@@ -120,6 +136,70 @@
             "en": "Minimum cases per group"
           },
           "entero": true
+        }
+      ]
+    },
+    {
+      "id": "validacion",
+      "titulo": {
+        "es": "Validación",
+        "en": "Validation"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "categorias",
+          "id": "estimacion",
+          "depende_de": "muestra",
+          "unico": true,
+          "destino": "opciones.muestra.estimacion",
+          "titulo": {
+            "es": "Casos de la muestra de análisis",
+            "en": "Cases in the analysis sample"
+          },
+          "sin_variable": {
+            "es": "Ponga una variable en Muestra de validación, o pida una retención al azar.",
+            "en": "Put a variable in Validation sample, or ask for a random holdout."
+          },
+          "ayuda": {
+            "es": "La función se estima con esos casos y clasifica a los demás, como la variable de selección de SPSS.",
+            "en": "The function is estimated with these cases and classifies the rest, as SPSS's selection variable does."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "retencion",
+          "destino": "opciones.retencion",
+          "defecto": 0,
+          "minimo": 0,
+          "maximo": 90,
+          "escala": 0.01,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Retención al azar",
+            "en": "Random holdout"
+          },
+          "ayuda": {
+            "es": "Sin variable de muestra: aparta al azar ese porcentaje de cada grupo para probar la función (Hair et al., 2019, sugieren de 25% a 50%). Con 0 no se aparta ninguno.",
+            "en": "Without a sample variable: sets aside that percentage of each group at random to test the function (Hair et al., 2019, suggest 25% to 50%). With 0 none is set aside."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "semilla",
+          "destino": "opciones.semilla",
+          "defecto": 25,
+          "minimo": 1,
+          "maximo": 2147483647,
+          "entero": true,
+          "titulo": {
+            "es": "Semilla",
+            "en": "Seed"
+          },
+          "ayuda": {
+            "es": "La misma semilla aparta los mismos casos cada vez.",
+            "en": "The same seed sets aside the same cases every time."
+          }
         }
       ]
     },

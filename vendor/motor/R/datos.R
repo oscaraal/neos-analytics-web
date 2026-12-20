@@ -5,6 +5,9 @@
 
 .neos <- new.env(parent = emptyenv())
 .neos$datos <- list()
+.neos$originales <- list()  # base tal como se abrió y sus metadatos (datos_pasos.R)
+.neos$filtros <- list()     # casos que entran a los análisis, si hay filtro
+.neos$meta <- list()        # orden de categorías y etiquetas de valor por variable
 
 #' Carga una base en la sesión del motor.
 #' @param nombre Nombre con el que las peticiones se refieren a la base.
@@ -44,15 +47,35 @@ cargar_datos <- function(nombre, ruta, formato = NULL) {
     },
     detener("datos.formato_no_soportado", formato = formato)
   )
+  meta <- etiquetas_spss(df)
   df <- as.data.frame(lapply(df, columna_simple), stringsAsFactors = FALSE, check.names = FALSE,
                       optional = TRUE)
   .neos$datos[[nombre]] <- df
+  .neos$originales[[nombre]] <- list(datos = df, meta = meta)
+  .neos$filtros[[nombre]] <- NULL
+  .neos$meta[[nombre]] <- meta
   invisible(list(nombre = nombre, filas = nrow(df), columnas = ncol(df)))
+}
+
+# Las etiquetas de valor de SPSS (haven_labelled): por variable, código ->
+# etiqueta, y el orden de los códigos. La columna conserva los códigos (las
+# medias se calculan con ellos) y las tablas muestran las etiquetas.
+etiquetas_spss <- function(df) {
+  meta <- list()
+  for (v in names(df)) {
+    et <- attr(df[[v]], "labels", exact = TRUE)
+    if (is.null(et) || length(et) == 0) next
+    codigos <- as.vector(unclass(et))
+    orden <- order(codigos)
+    meta[[v]] <- list(orden = as.list(codigos[orden]),
+                      etiquetas = stats::setNames(as.list(names(et)[orden]), as.character(codigos[orden])))
+  }
+  meta
 }
 
 # Cada columna queda como número o texto de R base. SPSS trae etiquetas de
 # valor (haven_labelled) y Excel fechas: se guardan los códigos numéricos y
-# las fechas como texto ISO. Las etiquetas de valor aún no se usan.
+# las fechas como texto ISO.
 columna_simple <- function(x) {
   if (inherits(x, c("Date", "POSIXt"))) return(format(x))
   if (is.factor(x) || is.logical(x)) return(as.character(x))
@@ -65,12 +88,15 @@ columna_simple <- function(x) {
 #' filas de la base a las que corresponde; las demás quedan como faltantes.
 #' Si ya existe una variable con ese nombre, se reemplaza.
 incorporar_variables <- function(nombre, variables_nuevas) {
-  df <- obtener_datos(nombre)
+  df <- datos_completos(nombre)
+  # Las filas que da un análisis cuentan solo los casos que pasan el filtro.
+  filtro <- filtro_de(nombre)
+  reales <- if (is.null(filtro)) seq_len(nrow(df)) else which(filtro)
   for (v in variables_nuevas) {
     # Desde JSON un faltante llega como null: se vuelve NA para no correr las filas.
     valores <- unlist(lapply(v$valores, function(x) if (is.null(x)) NA else x))
     columna <- if (is.numeric(valores)) rep(NA_real_, nrow(df)) else rep(NA_character_, nrow(df))
-    columna[unlist(v$filas)] <- valores
+    columna[reales[unlist(v$filas)]] <- valores
     df[[v$nombre]] <- columna
   }
   .neos$datos[[nombre]] <- df
@@ -80,7 +106,7 @@ incorporar_variables <- function(nombre, variables_nuevas) {
 #' Quita de una base las variables que un análisis había agregado (cuando el
 #' usuario apaga "guardar" o quita el análisis). Las que no existen se ignoran.
 quitar_variables <- function(nombre, variables) {
-  df <- obtener_datos(nombre)
+  df <- datos_completos(nombre)
   df <- df[setdiff(names(df), unlist(variables))]
   .neos$datos[[nombre]] <- df
   invisible(list(nombre = nombre, filas = nrow(df), columnas = ncol(df)))
@@ -89,26 +115,62 @@ quitar_variables <- function(nombre, variables) {
 #' Para la interfaz: las variables de una base con su tipo, sus valores
 #' válidos y, si tiene pocas, sus categorías.
 describir_base <- function(nombre, maximo_categorias = 50L) {
-  df <- obtener_datos(nombre)
+  df <- datos_completos(nombre)
+  filtro <- filtro_de(nombre)
   variables <- lapply(names(df), function(v) {
     x <- df[[v]]
     validos <- x[!is.na(x)]
     distintos <- length(unique(validos))
+    pocas <- distintos <= maximo_categorias
+    niveles <- if (pocas) niveles_variable(validos, v, nombre) else NULL
+    m <- meta_variable(nombre, v)
     list(nombre = v, tipo = if (is.numeric(x)) "numerica" else "texto", validos = length(validos),
          ausentes = sum(is.na(x)), distintos = distintos,
-         categorias = if (distintos <= maximo_categorias) as.character(sort(unique(validos))) else list())
+         categorias = if (pocas) as.character(niveles) else list(),
+         etiquetas = if (pocas && length(m$etiquetas)) etiquetas_valores(niveles, v, nombre) else list(),
+         orden_fijado = length(m$orden) > 0)
   })
-  list(nombre = nombre, filas = nrow(df), columnas = ncol(df), variables = variables)
+  list(nombre = nombre, filas = nrow(df), columnas = ncol(df), variables = variables,
+       incluidas = if (is.null(filtro)) nrow(df) else sum(filtro))
 }
 
 #' Para la interfaz: un tramo de filas de la base, por columnas.
 vista_datos <- function(nombre, desde = 1L, cuantas = 200L) {
-  df <- obtener_datos(nombre)
+  df <- datos_completos(nombre)
+  filtro <- filtro_de(nombre)
   desde <- max(1L, as.integer(desde))
   hasta <- min(nrow(df), desde + as.integer(cuantas) - 1L)
   filas <- if (hasta >= desde) desde:hasta else integer(0)
   list(desde = desde, hasta = hasta, total = nrow(df),
+       excluidas = if (is.null(filtro)) list() else as.list(filas[!filtro[filas]]),
        columnas = lapply(df[filas, , drop = FALSE], function(x) if (is.numeric(x)) x else as.character(x)))
+}
+
+#' Para exportar: la base con los pasos aplicados, solo los casos que pasan
+#' el filtro, y su libro de códigos (tipo, válidos, faltantes, rango y
+#' etiquetas de cada variable).
+exportar_base <- function(nombre) {
+  df <- obtener_datos(nombre)
+  total <- nrow(datos_completos(nombre))
+  libro <- lapply(names(df), function(v) {
+    x <- df[[v]]
+    validos <- x[!is.na(x)]
+    m <- meta_variable(nombre, v)
+    niveles <- if (length(unique(validos)) <= 50) niveles_variable(validos, v, nombre) else NULL
+    etiquetas <- if (length(m$etiquetas) && length(niveles)) {
+      textos <- etiquetas_valores(niveles, v, nombre)
+      paste(ifelse(textos == as.character(niveles), as.character(niveles), paste0(niveles, " = ", textos)), collapse = "; ")
+    } else if (!is.numeric(x) && length(niveles)) paste(as.character(niveles), collapse = "; ") else ""
+    list(variable = v, tipo = if (is.numeric(x)) "numerica" else "texto", validos = length(validos),
+         ausentes = sum(is.na(x)), distintos = length(unique(validos)),
+         minimo = if (is.numeric(x) && length(validos)) min(validos) else NULL,
+         maximo = if (is.numeric(x) && length(validos)) max(validos) else NULL,
+         categorias = etiquetas)
+  })
+  list(nombres = names(df), filas = nrow(df), total = total,
+       tipos = vapply(df, function(x) if (is.numeric(x)) "numerica" else "texto", character(1), USE.NAMES = FALSE),
+       columnas = unname(lapply(df, function(x) if (is.numeric(x)) x else as.character(x))),
+       libro = libro)
 }
 
 #' Lista las bases cargadas con su número de filas y columnas.
@@ -116,11 +178,14 @@ datos_cargados <- function() {
   lapply(.neos$datos, function(d) list(filas = nrow(d), columnas = ncol(d)))
 }
 
+# La base para los análisis: solo los casos que pasan el filtro.
 obtener_datos <- function(nombre) {
-  if (is.null(nombre) || is.null(.neos$datos[[nombre]])) {
-    detener("datos.base_no_cargada", base = nombre %||% "")
-  }
-  .neos$datos[[nombre]]
+  df <- datos_completos(nombre)
+  filtro <- filtro_de(nombre)
+  if (is.null(filtro)) return(df)
+  df <- df[filtro, , drop = FALSE]
+  rownames(df) <- NULL
+  df
 }
 
 # Toma las variables pedidas, comprueba que existan y sean numéricas, y aplica

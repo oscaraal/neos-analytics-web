@@ -51,7 +51,7 @@ tecnica_prueba_t <- function(p) {
   } else if (tipo == "independientes") {
     if (is.null(op$grupo)) detener("contrato.falta_opcion", opcion = "grupo")
     g <- base[[op$grupo]]
-    niveles <- if (!is.null(op$niveles)) unlist(op$niveles) else sort(unique(g[!is.na(g)]))
+    niveles <- if (!is.null(op$niveles)) unlist(op$niveles) else niveles_variable(g, op$grupo, p$datos)
     if (length(niveles) != 2) detener("prueba_t.grupo_no_dicotomico", grupo = op$grupo, niveles = length(niveles))
     sin_grupo <- sum(is.na(g))
     if (sin_grupo > 0) avisos <- c(avisos, list(aviso("datos.sin_grupo", casos = sin_grupo, grupo = op$grupo)))
@@ -62,7 +62,7 @@ tecnica_prueba_t <- function(p) {
       x2 <- base[[v]][usar & g == niveles[2]]
       n1 <- length(x1); n2 <- length(x2)
       if (n1 < 2 || n2 < 2) detener("datos.pocos_casos", casos = min(n1, n2))
-      desc[[v]] <- data.frame(variable = v, grupo = as.character(niveles), casos = c(n1, n2),
+      desc[[v]] <- data.frame(variable = v, grupo = etiquetas_valores(niveles, op$grupo, p$datos), casos = c(n1, n2),
                               media = c(mean(x1), mean(x2)), de = c(stats::sd(x1), stats::sd(x2)),
                               error_estandar = c(stats::sd(x1) / sqrt(n1), stats::sd(x2) / sqrt(n2)))
       desc[[v]] <- intervalo_media(desc[[v]], conf)

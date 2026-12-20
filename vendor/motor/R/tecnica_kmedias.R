@@ -55,6 +55,14 @@ tecnica_kmedias <- function(p) {
     bic = scd + log(n) * rango * pv,
     silueta = sil
   )
+  # Estabilidad por mitades: en cada repetición se parte la base al azar en
+  # dos mitades, se agrupa cada una y se compara, con el índice de Rand
+  # ajustado, cómo asignan a la segunda mitad los centros de la primera y los
+  # de la segunda (cuaderno 4 del curso; más de .65 es aceptable).
+  if (op$estabilidad > 0) {
+    codo$estabilidad <- vapply(rango, function(g) if (g < 2 || g > floor(n / 2) - 1) NA_real_ else
+      estabilidad_mitades(z, g, op$estabilidad, op$semilla, min(op$inicios, 20L), op$iteraciones, op$algoritmo), numeric(1))
+  }
 
   # Qué dice cada criterio.
   sugerido_codo <- NA_integer_
@@ -81,6 +89,7 @@ tecnica_kmedias <- function(p) {
     valor = c(n, pv, k, fila_k$r2, fila_k$aic, fila_k$bic, fila_k$silueta,
               if (k == 1) 0 else km$iter)
   )
+  if (op$estabilidad > 0) resumen <- rbind(resumen, data.frame(medida = "estabilidad", valor = fila_k$estabilidad))
 
   # Avisos.
   avisos <- avisos_codo
@@ -93,6 +102,10 @@ tecnica_kmedias <- function(p) {
   }
   if (sugerido_bic == max(rango)) {
     avisos <- c(avisos, list(aviso("kmedias.bic_en_limite", hasta = max(rango))))
+  }
+  if (op$estabilidad > 0 && k > 1 && !is.na(fila_k$estabilidad) && fila_k$estabilidad < op$umbral_estabilidad) {
+    avisos <- c(avisos, list(aviso("kmedias.inestable", grupos = k, ari = round(fila_k$estabilidad, 2),
+                                   umbral = op$umbral_estabilidad)))
   }
   if (k > 1 && km$ifault != 0) {
     avisos <- c(avisos, list(aviso("kmedias.no_convergio", iteraciones = op$iteraciones)))
@@ -124,4 +137,30 @@ tecnica_kmedias <- function(p) {
     avisos = avisos,
     interpretacion = interpretacion
   )
+}
+
+# Índice de Rand ajustado (Hubert y Arabie, 1985).
+rand_ajustado <- function(a, b) {
+  t <- table(a, b)
+  comb <- function(x) sum(x * (x - 1) / 2)
+  n <- sum(t)
+  indice <- comb(t); filas <- comb(rowSums(t)); cols <- comb(colSums(t))
+  esperado <- filas * cols / (n * (n - 1) / 2)
+  maximo <- (filas + cols) / 2
+  if (maximo == esperado) return(1)
+  (indice - esperado) / (maximo - esperado)
+}
+
+estabilidad_mitades <- function(z, g, repeticiones, semilla, inicios, iteraciones, algoritmo) {
+  n <- nrow(z)
+  vapply(seq_len(repeticiones), function(r) {
+    set.seed(semilla + r)
+    o <- sample.int(n); a <- o[seq_len(n %/% 2)]; b <- o[-seq_len(n %/% 2)]
+    ka <- stats::kmeans(z[a, , drop = FALSE], centers = g, nstart = inicios, iter.max = iteraciones, algorithm = algoritmo)
+    kb <- stats::kmeans(z[b, , drop = FALSE], centers = g, nstart = inicios, iter.max = iteraciones, algorithm = algoritmo)
+    # Centro más cercano de la primera mitad para cada caso de la segunda.
+    d2 <- vapply(seq_len(g), function(j) colSums((t(z[b, , drop = FALSE]) - ka$centers[j, ])^2), numeric(length(b)))
+    if (length(b) == 1) d2 <- matrix(d2, nrow = 1)
+    rand_ajustado(max.col(-d2, ties.method = "first"), kb$cluster)
+  }, numeric(1)) |> mean()
 }

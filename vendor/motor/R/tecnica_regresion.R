@@ -35,6 +35,18 @@ tecnica_regresion <- function(p) {
     d[[v]] <- stats::relevel(factor(d[[v]], levels = niveles), ref = ref)
   }
   y <- d[[op$dependiente]]
+  # Selección de predictoras (pasos sucesivos, hacia adelante o hacia atrás),
+  # con los criterios de probabilidad de F de SPSS. Una predictora de texto
+  # entra o sale con todas sus ficticias.
+  pasos_tab <- NULL
+  if (!identical(op$metodo, "introducir")) {
+    sel <- seleccionar_predictoras(d, op$dependiente, predictoras, op$metodo, op$p_entrada, op$p_salida)
+    pasos_tab <- sel$pasos
+    if (length(sel$elegidas) == 0) detener("regresion.ninguna_entra", p = op$p_entrada)
+    excluidas_sel <- setdiff(predictoras, sel$elegidas)
+    predictoras <- sel$elegidas
+    categoricas <- intersect(categoricas, predictoras)
+  }
   f <- stats::reformulate(paste0("`", predictoras, "`"), response = paste0("`", op$dependiente, "`"))
   m <- stats::lm(f, data = d)
   x <- stats::model.matrix(m)
@@ -49,10 +61,12 @@ tecnica_regresion <- function(p) {
   gl_reg <- k; gl_res <- n - k - 1
   f_val <- (sc_reg / gl_reg) / (sc_res / gl_res)
   dw <- sum(diff(e)^2) / sc_res
+  # Autocorrelación de primer orden de los residuos (en el orden de la base).
+  r1 <- sum(e[-1] * e[-n]) / sc_res
   resumen <- data.frame(
-    medida = c("r", "r2", "r2_ajustada", "error_estandar", "f", "gl1", "gl2", "p", "durbin_watson", "casos"),
+    medida = c("r", "r2", "r2_ajustada", "error_estandar", "f", "gl1", "gl2", "p", "durbin_watson", "r1_residuos", "casos"),
     valor = c(sqrt(s$r.squared), s$r.squared, s$adj.r.squared, s$sigma, f_val, gl_reg, gl_res,
-              stats::pf(f_val, gl_reg, gl_res, lower.tail = FALSE), dw, n)
+              stats::pf(f_val, gl_reg, gl_res, lower.tail = FALSE), dw, r1, n)
   )
   anova <- data.frame(fuente = c("regresion", "residuo", "total"), suma_cuadrados = c(sc_reg, sc_res, sc_tot),
                       gl = c(gl_reg, gl_res, n - 1), cuadrado_medio = c(sc_reg / gl_reg, sc_res / gl_res, NA),
@@ -100,12 +114,13 @@ tecnica_regresion <- function(p) {
   bp <- n * bp_r2
   white <- prueba_white(e, xs1)
   bg <- breusch_godfrey(e, x)
+  rs <- prueba_reset(m, x, y)
   diagnosticos <- data.frame(
-    prueba = c("shapiro_wilk", "lilliefors", "jarque_bera", "breusch_pagan", "white", "breusch_godfrey"),
-    estadistico = c(if (is.null(sw)) NA else unname(sw$statistic), ks$d, jb, bp, white$ji2, bg$ji2),
-    gl = c(NA, NA, 2, k, white$gl, 1),
+    prueba = c("shapiro_wilk", "lilliefors", "jarque_bera", "breusch_pagan", "white", "reset", "breusch_godfrey"),
+    estadistico = c(if (is.null(sw)) NA else unname(sw$statistic), ks$d, jb, bp, white$ji2, rs$f, bg$ji2),
+    gl = c(NA, NA, 2, k, white$gl, rs$gl1, 1),
     p = c(if (is.null(sw)) NA else sw$p.value, ks$p, stats::pchisq(jb, 2, lower.tail = FALSE),
-          stats::pchisq(bp, k, lower.tail = FALSE), white$p, bg$p)
+          stats::pchisq(bp, k, lower.tail = FALSE), white$p, rs$p, bg$p)
   )
 
   # Casos atípicos (residuo tipificado) e influyentes (Cook).
@@ -144,10 +159,40 @@ tecnica_regresion <- function(p) {
                                                        ip_inferior = pp[, 2], ip_superior = pp[, 3]))))
   }
 
+  # Casos de la base sin valor en la dependiente pero con todas las
+  # predictoras: se pronostican (como agregar casos en SPSS y guardar el
+  # pronóstico con sus intervalos).
+  faltantes_y <- integer(0)
+  pron_falt <- NULL
+  if (isTRUE(op$pronosticar_faltantes)) {
+    completos_x <- stats::complete.cases(base[predictoras])
+    faltantes_y <- which(is.na(base[[op$dependiente]]) & completos_x)
+    if (length(faltantes_y) == 0) {
+      tablas <- c(tablas, list(tabla("pronosticos_casos", data.frame(caso = character(), pronostico = numeric()))))
+    } else {
+      nuevos <- base[faltantes_y, predictoras, drop = FALSE]
+      for (v in categoricas) nuevos[[v]] <- factor(nuevos[[v]], levels = levels(d[[v]]))
+      if (any(is.na(nuevos[categoricas]))) detener("regresion.categoria_nueva")
+      pc <- stats::predict(m, nuevos, interval = "confidence", level = op$confianza)
+      pp <- stats::predict(m, nuevos, interval = "prediction", level = op$confianza)
+      id_f <- if (!is.null(op$identificador)) as.character(base[[op$identificador]][faltantes_y]) else as.character(faltantes_y)
+      pron_falt <- pc[, 1]
+      tablas <- c(tablas, list(tabla("pronosticos_casos", data.frame(
+        caso = id_f, base[faltantes_y, predictoras, drop = FALSE], pronostico = pc[, 1],
+        ic_inferior = pc[, 2], ic_superior = pc[, 3], ip_inferior = pp[, 2], ip_superior = pp[, 3],
+        check.names = FALSE, row.names = NULL, stringsAsFactors = FALSE))))
+    }
+  }
+  if (!is.null(pasos_tab)) tablas <- c(list(tabla("pasos", pasos_tab)), tablas)
+
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
                                                                 excluidos = prep$casos$excluidos, total = prep$casos$total)))
   if (length(constantes) > 0) avisos <- c(avisos, list(aviso("regresion.sin_variacion", variables = constantes)))
+  if (!is.null(pasos_tab) && length(excluidas_sel) > 0) {
+    avisos <- c(avisos, list(aviso("regresion.no_entraron", variables = excluidas_sel)))
+  }
+  if (rs$p < op$alfa) avisos <- c(avisos, list(aviso("regresion.no_lineal")))
   if (is.null(sw)) avisos <- c(avisos, list(aviso("regresion.shapiro_no_aplica", casos = n)))
   if (recortados > 0) avisos <- c(avisos, list(aviso("regresion.casos_recortados", mostrados = nrow(casos_tab),
                                                      total = nrow(casos_tab) + recortados)))
@@ -181,14 +226,109 @@ tecnica_regresion <- function(p) {
   variables_nuevas <- list()
   if (isTRUE(op$guardar)) {
     variables_nuevas <- list(
-      list(nombre = paste0(op$dependiente, "_pronostico"), filas = prep$filas, valores = unname(stats::fitted(m))),
+      list(nombre = paste0(op$dependiente, "_pronostico"), filas = c(prep$filas, faltantes_y),
+           valores = c(unname(stats::fitted(m)), unname(pron_falt))),
       list(nombre = paste0(op$dependiente, "_residuo"), filas = prep$filas, valores = unname(e)))
   }
 
+  # Q-Q de los residuos tipificados.
+  qq <- tabla_qq("residuo_tipificado", residuos_tab$residuo_tipificado)
+  if (!is.null(qq$puntos)) tablas <- c(tablas, list(tabla("qq_residuos", qq$puntos), tabla("qq_residuos_rectas", qq$recta)))
   list(casos = prep$casos, opciones = op, tablas = tablas,
        graficos = list(grafico("residuos_pronosticos", "dispersion", "residuos", x = "pronosticado",
-                               y = "residuo_tipificado", umbral = op$umbral_residuo, etiqueta = "caso")),
+                               y = "residuo_tipificado", umbral = op$umbral_residuo, etiqueta = "caso"),
+                       grafico("qq_residuos", "dispersion", "qq_residuos", x = "teorico", y = "observado",
+                               rectas = "qq_residuos_rectas")),
        variables_nuevas = variables_nuevas, avisos = avisos, interpretacion = interpretacion)
+}
+
+# Prueba RESET de Ramsey: agrega el pronóstico al cuadrado y al cubo y
+# compara con F (linear_reset de statsmodels con power = 3).
+prueba_reset <- function(m, x, y) {
+  ajuste <- stats::fitted(m)
+  x2 <- cbind(x, ajuste^2, ajuste^3)
+  m2 <- stats::lm.fit(x2, y)
+  if (m2$rank < ncol(x2)) return(list(f = NA_real_, gl1 = NA_real_, p = NA_real_))
+  sc1 <- sum(stats::residuals(m)^2); sc2 <- sum(m2$residuals^2)
+  gl1 <- 2; gl2 <- length(y) - ncol(x2)
+  f <- ((sc1 - sc2) / gl1) / (sc2 / gl2)
+  list(f = f, gl1 = gl1, p = stats::pf(f, gl1, gl2, lower.tail = FALSE))
+}
+
+# Selección de predictoras como en SPSS. Pasos sucesivos: en cada paso entra
+# la de menor p si es menor que p_entrada y luego sale la de mayor p si es
+# mayor que p_salida. Hacia adelante: solo entran. Hacia atrás: parte de
+# todas y sale una por paso mientras su p sea mayor que p_salida. La p de
+# una predictora es la de F parcial de su bloque de términos (la t al
+# cuadrado si es numérica).
+seleccionar_predictoras <- function(d, dependiente, candidatas, metodo, p_entrada, p_salida) {
+  if (!metodo %in% c("pasos_sucesivos", "hacia_adelante", "hacia_atras")) {
+    detener("contrato.valor_invalido", opcion = "metodo", valor = metodo)
+  }
+  if (p_entrada >= p_salida && metodo == "pasos_sucesivos") detener("regresion.criterios_invalidos")
+  ajustar <- function(vs) {
+    f <- if (length(vs)) stats::reformulate(paste0("`", vs, "`"), response = paste0("`", dependiente, "`"))
+         else stats::as.formula(paste0("`", dependiente, "` ~ 1"))
+    stats::lm(f, data = d)
+  }
+  p_de <- function(con, sin) {
+    a <- stats::anova(ajustar(sin), ajustar(con))
+    c(f = a$F[2], gl1 = a$Df[2], gl2 = a$Res.Df[2], p = a$`Pr(>F)`[2])
+  }
+  r2 <- function(vs) { s <- summary(ajustar(vs)); c(s$r.squared, s$adj.r.squared) }
+  sel <- if (metodo == "hacia_atras") candidatas else character(0)
+  pasos <- list()
+  anotar <- function(accion, variable, prueba) {
+    actual <- if (length(sel)) r2(sel) else c(0, 0)
+    anterior <- if (length(pasos)) pasos[[length(pasos)]]$r2 else if (metodo == "hacia_atras") r2(candidatas)[1] else 0
+    pasos[[length(pasos) + 1]] <<- list(paso = length(pasos) + 1, accion = accion, variable = variable,
+                                        r2 = actual[1], r2_ajustada = actual[2], cambio_r2 = actual[1] - anterior,
+                                        f_cambio = unname(prueba["f"]), gl1 = unname(prueba["gl1"]),
+                                        gl2 = unname(prueba["gl2"]), p_cambio = unname(prueba["p"]),
+                                        predictoras = length(sel))
+  }
+  if (metodo == "hacia_atras") {
+    repeat {
+      if (length(sel) == 0) break
+      ps <- vapply(sel, function(v) p_de(sel, setdiff(sel, v))["p"], numeric(1))
+      if (max(ps) <= p_salida) break
+      sale <- sel[which.max(ps)]
+      prueba <- p_de(sel, setdiff(sel, sale))
+      sel <- setdiff(sel, sale)
+      anotar("sale", sale, prueba)
+    }
+  } else {
+    for (vuelta in seq_len(2 * length(candidatas) + 2)) {
+      cambio <- FALSE
+      resto <- setdiff(candidatas, sel)
+      if (length(resto)) {
+        ps <- vapply(resto, function(v) p_de(c(sel, v), sel)["p"], numeric(1))
+        if (min(ps) < p_entrada) {
+          entra <- resto[which.min(ps)]
+          prueba <- p_de(c(sel, entra), sel)
+          sel <- c(sel, entra)
+          anotar("entra", entra, prueba)
+          cambio <- TRUE
+        }
+      }
+      if (metodo == "pasos_sucesivos" && length(sel) > 1) {
+        ps <- vapply(sel, function(v) p_de(sel, setdiff(sel, v))["p"], numeric(1))
+        if (max(ps) > p_salida) {
+          sale <- sel[which.max(ps)]
+          prueba <- p_de(sel, setdiff(sel, sale))
+          sel <- setdiff(sel, sale)
+          anotar("sale", sale, prueba)
+          cambio <- TRUE
+        }
+      }
+      if (!cambio) break
+    }
+  }
+  tab <- if (length(pasos)) do.call(rbind, lapply(pasos, function(x) data.frame(x[setdiff(names(x), "r2")],
+                                                                             r2 = x$r2, stringsAsFactors = FALSE)))
+         else data.frame(paso = integer(), accion = character(), variable = character(), r2 = numeric())
+  if (nrow(tab)) tab <- tab[c("paso", "accion", "variable", "r2", "r2_ajustada", "cambio_r2", "f_cambio", "gl1", "gl2", "p_cambio")]
+  list(elegidas = sel, pasos = tab)
 }
 
 forma_sesgo <- function(e) { d <- e - mean(e); mean(d^3) / mean(d^2)^1.5 }

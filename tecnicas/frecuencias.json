@@ -40,6 +40,14 @@
                 "es": "Gráfico de barras",
                 "en": "Bar chart"
               }
+            },
+            {
+              "valor": "porcentaje",
+              "marcada": false,
+              "titulo": {
+                "es": "Barras en porcentaje de los válidos",
+                "en": "Bars as percent of valid cases"
+              }
             }
           ]
         }
@@ -59,7 +67,14 @@
     },
     "graficos": {
       "barras": {
-        "mostrar_segun": "graficos"
+        "mostrar_segun": "graficos",
+        "alternativa": {
+          "si": [
+            "graficos",
+            "porcentaje"
+          ],
+          "y": "porcentaje_valido"
+        }
       }
     }
   }

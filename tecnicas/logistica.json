@@ -152,7 +152,7 @@
             "en": "Cases used to estimate the model"
           },
           "sin_variable": {
-            "es": "Pon una variable en Muestra de validación.",
+            "es": "Ponga una variable en Muestra de validación.",
             "en": "Put a variable in Validation sample."
           },
           "ayuda": {
@@ -409,7 +409,142 @@
         "nota": {
           "es": "Deciles ordenados de mayor a menor probabilidad.",
           "en": "Deciles sorted from highest to lowest probability."
-        }
+        },
+        "segun_opcion": [
+          {
+            "opcion": "grupos_ganancias",
+            "valor": 5,
+            "titulo": {
+              "es": "Ganancias por quintil",
+              "en": "Gains by quintile"
+            },
+            "columnas": {
+              "decil": {
+                "es": "Quintil",
+                "en": "Quintile"
+              }
+            },
+            "nota": {
+              "es": "Quintiles ordenados de mayor a menor probabilidad.",
+              "en": "Quintiles sorted from highest to lowest probability."
+            }
+          },
+          {
+            "opcion": "grupos_ganancias",
+            "valor": 4,
+            "titulo": {
+              "es": "Ganancias por cuartil",
+              "en": "Gains by quartile"
+            },
+            "columnas": {
+              "decil": {
+                "es": "Cuartil",
+                "en": "Quartile"
+              }
+            },
+            "nota": {
+              "es": "Cuartiles ordenados de mayor a menor probabilidad.",
+              "en": "Quartiles sorted from highest to lowest probability."
+            }
+          },
+          {
+            "opcion": "grupos_ganancias",
+            "distinto_de": [
+              10,
+              5,
+              4
+            ],
+            "titulo": {
+              "es": "Ganancias por grupo ({opcion:grupos_ganancias} grupos)",
+              "en": "Gains by group ({opcion:grupos_ganancias} groups)"
+            },
+            "columnas": {
+              "decil": {
+                "es": "Grupo",
+                "en": "Group"
+              }
+            },
+            "nota": {
+              "es": "Grupos de igual tamaño ordenados de mayor a menor probabilidad.",
+              "en": "Equal-sized groups sorted from highest to lowest probability."
+            }
+          }
+        ]
+      },
+      "ganancias_validacion": {
+        "titulo": {
+          "es": "Ganancias por decil en la muestra de validación",
+          "en": "Gains by decile in the validation sample"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "tablas",
+          "ganancias"
+        ],
+        "nota": {
+          "es": "Deciles de los casos que no se usaron para estimar, ordenados de mayor a menor probabilidad.",
+          "en": "Deciles of the cases not used for estimation, sorted from highest to lowest probability."
+        },
+        "segun_opcion": [
+          {
+            "opcion": "grupos_ganancias",
+            "valor": 5,
+            "titulo": {
+              "es": "Ganancias por quintil en la muestra de validación",
+              "en": "Gains by quintile in the validation sample"
+            },
+            "columnas": {
+              "decil": {
+                "es": "Quintil",
+                "en": "Quintile"
+              }
+            },
+            "nota": {
+              "es": "Quintiles de los casos que no se usaron para estimar, ordenados de mayor a menor probabilidad.",
+              "en": "Quintiles of the cases not used for estimation, sorted from highest to lowest probability."
+            }
+          },
+          {
+            "opcion": "grupos_ganancias",
+            "valor": 4,
+            "titulo": {
+              "es": "Ganancias por cuartil en la muestra de validación",
+              "en": "Gains by quartile in the validation sample"
+            },
+            "columnas": {
+              "decil": {
+                "es": "Cuartil",
+                "en": "Quartile"
+              }
+            },
+            "nota": {
+              "es": "Cuartiles de los casos que no se usaron para estimar, ordenados de mayor a menor probabilidad.",
+              "en": "Quartiles of the cases not used for estimation, sorted from highest to lowest probability."
+            }
+          },
+          {
+            "opcion": "grupos_ganancias",
+            "distinto_de": [
+              10,
+              5,
+              4
+            ],
+            "titulo": {
+              "es": "Ganancias por grupo ({opcion:grupos_ganancias} grupos) en la muestra de validación",
+              "en": "Gains by group ({opcion:grupos_ganancias} groups) in the validation sample"
+            },
+            "columnas": {
+              "decil": {
+                "es": "Grupo",
+                "en": "Group"
+              }
+            },
+            "nota": {
+              "es": "Grupos de igual tamaño con los casos que no se usaron para estimar, ordenados de mayor a menor probabilidad.",
+              "en": "Equal-sized groups of the cases not used for estimation, sorted from highest to lowest probability."
+            }
+          }
+        ]
       }
     },
     "graficos": {

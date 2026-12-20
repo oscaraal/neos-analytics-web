@@ -299,6 +299,62 @@
           ]
         }
       ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "destino": "opciones.guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar las puntuaciones factoriales a la base",
+            "en": "Add the factor scores to the data"
+          },
+          "ayuda": {
+            "es": "Una variable por factor (factor_F1, factor_F2...), para usarlas en regresión o conglomerados.",
+            "en": "One variable per factor (factor_F1, factor_F2...), to use them in regression or clustering."
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "puntuaciones",
+          "destino": "opciones.puntuaciones",
+          "defecto": "regresion",
+          "visible_si": [
+            "guardar",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Método",
+            "en": "Method"
+          },
+          "opciones": [
+            {
+              "valor": "regresion",
+              "titulo": {
+                "es": "Regresión (como SPSS y JASP)",
+                "en": "Regression (as in SPSS and JASP)"
+              }
+            },
+            {
+              "valor": "bartlett",
+              "titulo": {
+                "es": "Bartlett",
+                "en": "Bartlett"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "resultados": {
@@ -391,6 +447,13 @@
         "traducir": [
           "medida"
         ]
+      },
+      "coeficientes_puntuaciones": {
+        "titulo": {
+          "es": "Coeficientes de las puntuaciones factoriales",
+          "en": "Factor score coefficients"
+        },
+        "sin_nota_casos": true
       }
     },
     "graficos": {

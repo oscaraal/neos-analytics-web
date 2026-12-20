@@ -1,10 +1,11 @@
 {
   "webr": "0.6.1",
-  "motor": "0.2.0",
+  "motor": "1.0.0",
   "archivosR": [
     "avisos.R",
     "contrato.R",
     "datos.R",
+    "datos_pasos.R",
     "grupos.R",
     "opciones.R",
     "tablas.R",
@@ -13,6 +14,7 @@
     "tecnica_correlacion.R",
     "tecnica_descriptivos.R",
     "tecnica_discriminante.R",
+    "tecnica_dispersion.R",
     "tecnica_factorial.R",
     "tecnica_fiabilidad.R",
     "tecnica_jerarquico.R",
@@ -23,11 +25,12 @@
     "tecnica_pls.R",
     "tecnica_prueba_t.R",
     "tecnica_regresion.R",
+    "tecnica_respuesta_multiple.R",
     "tecnica_sem.R",
     "tecnica_series.R",
     "tecnica_texto.R",
     "tecnica_valor_vida.R",
     "texto_listas.R"
   ],
-  "preparado": "2026-12-20T07:31:15.630Z"
+  "preparado": "2026-12-20T20:01:36.557Z"
 }

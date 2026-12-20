@@ -19,7 +19,7 @@ tecnica_frecuencias <- function(p) {
       avisos <- c(avisos, list(aviso("datos.variable_vacia", variables = v)))
       next
     }
-    niveles <- sort(unique(validos))
+    niveles <- niveles_variable(validos, v, p$datos)
     if (length(niveles) > op$maximo_categorias) {
       avisos <- c(avisos, list(aviso("frecuencias.demasiadas_categorias", variable = v,
                                      categorias = length(niveles), maximo = op$maximo_categorias)))
@@ -27,7 +27,7 @@ tecnica_frecuencias <- function(p) {
     }
     f <- as.vector(table(factor(validos, levels = niveles)))
     filas[[length(filas) + 1]] <- data.frame(
-      variable = v, valor = as.character(niveles), frecuencia = f,
+      variable = v, valor = etiquetas_valores(niveles, v, p$datos), frecuencia = f,
       porcentaje = f / n, porcentaje_valido = f / length(validos),
       porcentaje_acumulado = cumsum(f) / length(validos), stringsAsFactors = FALSE
     )
@@ -61,8 +61,8 @@ tecnica_descriptivos <- function(p) {
   if (!is.null(op$grupo)) {
     g <- obtener_datos(p$datos)[[op$grupo]] %||%
       detener("datos.variable_no_existe", variables = op$grupo)
-    niveles <- sort(unique(g[!is.na(g)]))
-    grupos <- stats::setNames(lapply(niveles, function(l) !is.na(g) & g == l), as.character(niveles))
+    niveles <- niveles_variable(g, op$grupo, p$datos)
+    grupos <- stats::setNames(lapply(niveles, function(l) !is.na(g) & g == l), etiquetas_valores(niveles, op$grupo, p$datos))
   }
   filas <- list()
   for (v in names(prep$datos)) {

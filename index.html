@@ -15,15 +15,28 @@
     <div class="marca"><img class="marca-logo" src="imagenes/neos_logo_64.png" alt="" width="26" height="26">NEOS Analytics</div>
     <nav class="archivo" aria-label="Archivo">
       <button id="btn-abrir" type="button" data-t="archivo.abrir_datos"></button>
+      <div class="menu-barra">
+        <button id="btn-ejemplos" type="button" data-t="archivo.ejemplos" aria-haspopup="menu" aria-expanded="false"></button>
+        <div id="menu-ejemplos" class="cinta-menu menu-ejemplos" role="menu" hidden></div>
+      </div>
       <button id="btn-abrir-proyecto" type="button" data-t="archivo.abrir_proyecto"></button>
       <button id="btn-guardar-proyecto" type="button" data-t="archivo.guardar_proyecto" disabled></button>
+      <button id="btn-cerrar-proyecto" type="button" data-t="archivo.cerrar_proyecto" disabled></button>
+      <span class="separador-barra" aria-hidden="true"></span>
+      <button id="btn-ver-datos" type="button" data-t="archivo.ver_datos" aria-pressed="false" disabled></button>
+      <div class="menu-barra">
+        <button id="btn-exportar" type="button" data-t="archivo.exportar" aria-haspopup="menu" aria-expanded="false" disabled></button>
+        <div id="menu-exportar" class="cinta-menu" role="menu" hidden></div>
+      </div>
       <input id="entrada-datos" type="file" accept=".csv,.xlsx,.xls,.sav" hidden>
       <input id="entrada-proyecto" type="file" accept=".neos,.json" hidden>
     </nav>
+    <button id="btn-reportar" class="boton-barra" type="button" data-t="archivo.reportar"></button>
     <div class="idioma" role="group" aria-label="Idioma / Language">
       <button type="button" data-idioma="es">ES</button>
       <button type="button" data-idioma="en">EN</button>
     </div>
+    <button id="btn-salir" class="boton-barra" type="button" data-t="archivo.salir" hidden></button>
   </header>
 
   <nav id="menu-tecnicas" class="cinta" aria-label="Análisis"></nav>

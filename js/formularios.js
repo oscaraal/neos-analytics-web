@@ -32,6 +32,8 @@ export function estadoInicial(spec) {
         estado.valores[c.id] = [];
       } else if (c.tipo === 'referencias' || c.tipo === 'agrupar') {
         estado.valores[c.id] = {};
+      } else if (c.tipo === 'casos_nuevos') {
+        estado.valores[c.id] = [];
       } else {
         estado.valores[c.id] = structuredClone(c.defecto ?? null);
       }
@@ -161,6 +163,18 @@ export function armarPeticion(spec, estado, base) {
       for (const [cat, nombre] of Object.entries(v)) if (nombre) (grupos[nombre] ??= []).push(cat);
       if (Object.keys(grupos).length === 0) continue;
       v = grupos;
+    }
+    if (c.tipo === 'casos_nuevos') {
+      // Filas escritas por el usuario → {predictora: [valores]}; solo las filas
+      // completas de las predictoras que siguen en el análisis.
+      const vars = (estado.campos[c.depende_de] || []).map(n => base.variables.find(x => x.nombre === n)).filter(Boolean);
+      const completas = v.filter(f => vars.every(x => String(f[x.nombre] ?? '').trim() !== ''));
+      if (!vars.length || !completas.length) continue;
+      v = Object.fromEntries(vars.map(x => [x.nombre, completas.map(f => {
+        const texto = String(f[x.nombre]).trim();
+        return x.tipo === 'numerica' ? Number(texto.replace(',', '.')) : texto;
+      })]));
+      if (Object.values(v).some(col => col.some(x => typeof x === 'number' && !Number.isFinite(x)))) continue;
     }
     if (c.tipo === 'palabras' && v.length === 0) continue;
     if (c.tipo === 'lista_numeros') v = v.map(x => +(x * (c.escala ?? 1)).toPrecision(12));
@@ -387,6 +401,7 @@ export class Formulario {
     for (const { c, caja } of this.dependientes || []) {
       if (c.tipo === 'referencias') { this.dibujarReferencias(c, caja); continue; }
       if (c.tipo === 'agrupar') { this.dibujarAgrupar(c, caja); continue; }
+      if (c.tipo === 'casos_nuevos') { this.dibujarCasosNuevos(c, caja); continue; }
       const variable = this.estado.campos[c.depende_de]?.[0];
       const categorias = variable ? this.porNombre.get(variable).categorias : [];
       this.estado.valores[c.id] = (this.estado.valores[c.id] || []).filter(x => categorias.includes(x));
@@ -456,6 +471,37 @@ export class Formulario {
       return el('label', { class: 'fila-referencia' }, el('span', {}, v.nombre), lista);
     });
     caja.replaceChildren(...[titulo, ...filas, c.ayuda ? el('div', { class: 'ayuda-campo' }, local(c.ayuda)) : null].filter(Boolean));
+  }
+
+  // Casos nuevos para pronosticar: una fila por caso y una columna por
+  // predictora. Una fila incompleta no se manda.
+  dibujarCasosNuevos(c, caja) {
+    const vars = (this.estado.campos[c.depende_de] || []).map(n => this.porNombre.get(n)).filter(Boolean);
+    const filas = this.estado.valores[c.id] ??= [];
+    const titulo = c.titulo ? el('div', { class: 'campo-titulo' }, local(c.titulo)) : null;
+    if (vars.length === 0) {
+      caja.replaceChildren(...[titulo, el('div', { class: 'ayuda-campo' }, local(c.sin_variable))].filter(Boolean));
+      return;
+    }
+    const cuerpo = el('tbody');
+    const dibujarFilas = () => {
+      cuerpo.replaceChildren(...filas.map((f, i) => {
+        const quitar = el('button', { type: 'button', class: 'accion', 'aria-label': t('opciones.quitar_fila'), title: t('opciones.quitar_fila') }, '✕');
+        quitar.addEventListener('click', () => { filas.splice(i, 1); dibujarFilas(); this.alCambiar({ recalcular: true }); });
+        return el('tr', {}, ...vars.map(v => {
+          const entrada = v.tipo === 'texto' && v.categorias.length
+            ? el('select', { 'data-variable': v.nombre }, el('option', { value: '' }, ''), ...v.categorias.map(cat => el('option', { value: cat, selected: f[v.nombre] === cat }, cat)))
+            : el('input', { type: 'text', inputmode: v.tipo === 'numerica' ? 'decimal' : 'text', value: f[v.nombre] ?? '', 'data-variable': v.nombre });
+          entrada.addEventListener('change', () => { f[v.nombre] = entrada.value; this.alCambiar({ recalcular: true }); });
+          return el('td', {}, entrada);
+        }), el('td', {}, quitar));
+      }));
+    };
+    const agregar = el('button', { type: 'button', class: 'boton-secundario boton-chico', 'data-accion': 'agregar-caso' }, t('opciones.agregar_caso'));
+    agregar.addEventListener('click', () => { filas.push({}); dibujarFilas(); });
+    dibujarFilas();
+    const tabla = el('table', { class: 'tabla-casos-nuevos' }, el('thead', {}, el('tr', {}, ...vars.map(v => el('th', {}, v.nombre)), el('th'))), cuerpo);
+    caja.replaceChildren(...[titulo, el('div', { class: 'casos-nuevos-marco' }, tabla), agregar, c.ayuda ? el('div', { class: 'ayuda-campo' }, local(c.ayuda)) : null].filter(Boolean));
   }
 
   // Un nombre de grupo por cada valor de la variable de grupo: los valores con
@@ -570,6 +616,7 @@ export class Formulario {
       const entrada = el('input', { type: 'checkbox', checked: !!this.estado.valores[c.id] });
       entrada.addEventListener('change', () => {
         this.estado.valores[c.id] = entrada.checked;
+        this.actualizarVisibles();
         this.alCambiar({ recalcular: true });
       });
       caja.replaceChildren(el('label', { class: 'casilla' }, entrada, local(c.titulo)));
@@ -609,7 +656,7 @@ export class Formulario {
       });
       contar();
       caja.append(area, el('div', { class: 'fila-palabras' }, cuenta, restaurar));
-    } else if (c.tipo === 'agrupar') {
+    } else if (c.tipo === 'agrupar' || c.tipo === 'casos_nuevos') {
       this.dependientes.push({ c, caja });
       return caja;
     } else if (c.tipo === 'categorias' || c.tipo === 'referencias') {

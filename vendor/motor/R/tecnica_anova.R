@@ -14,7 +14,7 @@ tecnica_anova <- function(p) {
   prep <- preparar_casos(p$datos, c(variables, op$grupo), p$faltantes %||% "lista", numericas = FALSE)
   y <- prep$datos[[1]]
   if (!is.numeric(y)) detener("datos.variable_no_numerica", variables = variables)
-  g <- factor(prep$datos[[2]], levels = sort(unique(prep$datos[[2]])))
+  g <- droplevels(factor_ordenado(prep$datos[[2]], op$grupo, p$datos))
   k <- nlevels(g); n <- length(y)
   if (k < 2) detener("anova.pocos_grupos", grupos = k)
   ns <- as.vector(table(g))

@@ -15,7 +15,7 @@ tecnica_correspondencias <- function(p) {
   if (length(variables) != 2) detener("ji_cuadrada.dos_variables", variables = length(variables))
   prep <- preparar_casos(p$datos, variables, p$faltantes %||% "lista", numericas = FALSE)
   fv <- prep$datos[[1]]; cv <- prep$datos[[2]]
-  nt <- table(factor(fv, levels = sort(unique(fv))), factor(cv, levels = sort(unique(cv))))
+  nt <- table(factor_ordenado(fv, variables[1], p$datos), factor_ordenado(cv, variables[2], p$datos))
   if (nrow(nt) < 2 || ncol(nt) < 2) detener("ji_cuadrada.una_categoria")
   n <- sum(nt); pm <- nt / n
   rm <- rowSums(pm); cm <- colSums(pm)

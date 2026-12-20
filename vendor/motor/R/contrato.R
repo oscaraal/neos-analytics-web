@@ -4,7 +4,7 @@
 # R llega como mensaje de R: se captura y se devuelve como clave.
 
 VERSION_CONTRATO <- "1.0"
-VERSION_MOTOR <- "0.2.0"
+VERSION_MOTOR <- "1.0.0"
 
 tecnicas_disponibles <- function() {
   list(
@@ -34,7 +34,9 @@ tecnicas_disponibles <- function() {
     valor_vida = tecnica_valor_vida,
     texto_frecuencias = tecnica_texto_frecuencias,
     texto_tono = tecnica_texto_tono,
-    texto_clasificador = tecnica_texto_clasificador
+    texto_clasificador = tecnica_texto_clasificador,
+    respuesta_multiple = tecnica_respuesta_multiple,
+    dispersion = tecnica_dispersion
   )
 }
 
@@ -54,7 +56,14 @@ ejecutar <- function(peticion) {
       tecnica <- p$tecnica
       validar_peticion(p)
       funcion <- tecnicas_disponibles()[[p$tecnica]]
+      .neos$base_activa <- p$datos
       salida <- funcion(p)
+      # Con un filtro puesto, el resultado dice cuántos casos de la base entraron.
+      filtro <- filtro_de(p$datos)
+      if (!is.null(filtro) && !all(filtro)) {
+        salida$avisos <- c(list(aviso("datos.filtro_activo", incluidos = sum(filtro), total = length(filtro))),
+                           salida$avisos)
+      }
       c(list(contrato = VERSION_CONTRATO, tecnica = p$tecnica, estado = "ok"), salida)
     },
     neos_error = function(e) {
@@ -82,7 +91,7 @@ ejecutar_json <- function(peticion_json) {
 #' errores llegan como claves, igual que en ejecutar().
 sesion_json <- function(funcion, ...) {
   permitidas <- c("cargar_datos", "describir_base", "vista_datos", "datos_cargados", "incorporar_variables",
-                  "quitar_variables")
+                  "quitar_variables", "aplicar_pasos", "probar_expresion", "quitar_base", "exportar_base")
   salida <- tryCatch({
     if (!funcion %in% permitidas) detener("contrato.peticion_invalida")
     valor <- do.call(funcion, list(...))

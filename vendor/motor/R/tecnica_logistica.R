@@ -113,6 +113,11 @@ tecnica_logistica <- function(p) {
                  "verdaderos_positivos", "falsos_positivos", "falsos_negativos", "verdaderos_negativos"),
       valor = c(length(yp), sum(yp), auc(yp, pp), mean(predp == yp), vp / (vp + fn), vn / (vn + fp),
                 if (vp + fp > 0) vp / (vp + fp) else NA, vp, fp, fn, vn)))))
+    # Ganancias en la muestra de validación: lo que se usa para decidir a
+    # quién dirigir una acción (por ejemplo, quintiles de propensión).
+    if (length(yp) >= op$grupos_ganancias && sum(yp) > 0) {
+      tablas <- c(tablas, list(tabla("ganancias_validacion", tabla_ganancias(yp, pp, op$grupos_ganancias))))
+    }
   }
 
   avisos <- list()

@@ -13,7 +13,7 @@ tecnica_ji_cuadrada <- function(p) {
   if (length(variables) != 2) detener("ji_cuadrada.dos_variables", variables = length(variables))
   prep <- preparar_casos(p$datos, variables, p$faltantes %||% "lista", numericas = FALSE)
   fv <- prep$datos[[1]]; cv <- prep$datos[[2]]
-  obs <- table(factor(fv, levels = sort(unique(fv))), factor(cv, levels = sort(unique(cv))))
+  obs <- table(factor_ordenado(fv, variables[1], p$datos), factor_ordenado(cv, variables[2], p$datos))
   if (nrow(obs) < 2 || ncol(obs) < 2) detener("ji_cuadrada.una_categoria")
   n <- sum(obs)
   esp <- outer(rowSums(obs), colSums(obs)) / n

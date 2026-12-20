@@ -11,16 +11,29 @@
 #     proporcional y la Q de Press.
 # Probabilidades previas iguales por defecto, como SPSS (opción previas:
 # "iguales" o "tamanos").
+# Muestra de retención (Hair et al., 2019): con una variable de selección
+# (muestra = list(variable, estimacion), como en la logística y como
+# "Seleccionar" de SPSS) o al azar por
+# estratos de grupo (retencion = proporción, con semilla), la función se
+# estima con la muestra de análisis y clasifica a los casos retenidos.
 
 tecnica_discriminante <- function(p) {
   op <- combinar_opciones("discriminante", p$opciones)
   if (is.null(op$grupo)) detener("contrato.falta_opcion", opcion = "grupo")
   variables <- unlist(p$variables)
   if (length(variables) == 0) detener("datos.sin_variables")
-  prep <- preparar_casos(p$datos, c(variables, op$grupo), p$faltantes %||% "lista", numericas = FALSE)
-  x <- as.matrix(prep$datos[variables])
-  if (!is.numeric(x)) detener("datos.variable_no_numerica", variables = variables[!vapply(prep$datos[variables], is.numeric, logical(1))])
-  g <- factor(prep$datos[[op$grupo]], levels = sort(unique(prep$datos[[op$grupo]])))
+  con_variable <- !is.null(op$muestra)
+  if (con_variable && (is.null(op$muestra$variable) || is.null(op$muestra$estimacion))) {
+    detener("contrato.valor_invalido", opcion = "muestra", valor = "")
+  }
+  prep <- preparar_casos(p$datos, c(variables, op$grupo, op$muestra$variable), p$faltantes %||% "lista", numericas = FALSE)
+  x_todos <- as.matrix(prep$datos[variables])
+  if (!is.numeric(x_todos)) detener("datos.variable_no_numerica", variables = variables[!vapply(prep$datos[variables], is.numeric, logical(1))])
+  g_todos <- prep$datos[[op$grupo]]
+  analisis <- muestra_analisis(prep$datos, g_todos, op, con_variable)
+  x <- x_todos[analisis, , drop = FALSE]
+  g <- factor(g_todos[analisis], levels = niveles_variable(g_todos[analisis], op$grupo))
+  retenidos <- which(!analisis & as.character(g_todos) %in% levels(g))
   niveles <- levels(g); kg <- length(niveles); n <- nrow(x); pv <- ncol(x)
   if (kg < 2) detener("anova.pocos_grupos", grupos = kg)
   ng <- as.vector(table(g))
@@ -107,11 +120,27 @@ tecnica_discriminante <- function(p) {
   clasificacion <- rbind(tabla_clas(pred, "original"), tabla_clas(pred_cv, "validacion_cruzada"))
   acierto <- mean(pred == g); acierto_cv <- mean(pred_cv == g)
   azar <- sum((ng / n)^2)
-  q_press <- function(correctos) (n - correctos * kg)^2 / (n * (kg - 1))
+  q_press <- function(correctos, nn = n) (nn - correctos * kg)^2 / (nn * (kg - 1))
   precision <- data.frame(medida = c("acierto_original", "acierto_validacion_cruzada", "azar_proporcional",
                                      "azar_proporcional_125", "azar_maximo", "q_press", "q_press_p"),
                           valor = c(acierto, acierto_cv, azar, 1.25 * azar, max(ng) / n, q_press(sum(pred_cv == g)),
                                     stats::pchisq(q_press(sum(pred_cv == g)), 1, lower.tail = FALSE)))
+  # Muestra de retención: se clasifica con las funciones de la de análisis y
+  # el azar se calcula con las proporciones de la retención (Hair et al., 2019).
+  nh <- length(retenidos)
+  if (nh > 0) {
+    gh <- factor(g_todos[retenidos], levels = niveles)
+    pred_h <- factor(asignar(x_todos[retenidos, , drop = FALSE], cf, cc), levels = niveles)
+    th <- table(gh, pred_h)
+    clasificacion <- rbind(clasificacion, data.frame(tipo = "retencion", observado = niveles,
+                                                     matrix(as.vector(th), kg, dimnames = list(NULL, niveles)),
+                                                     porcentaje_correcto = diag(th) / rowSums(th), check.names = FALSE, row.names = NULL))
+    acierto_h <- mean(pred_h == gh); nhg <- as.vector(table(gh))
+    azar_h <- sum((nhg / nh)^2); qh <- q_press(sum(pred_h == gh), nh)
+    precision <- rbind(precision, data.frame(
+      medida = c("acierto_retencion", "azar_proporcional_retencion", "azar_maximo_retencion", "q_press_retencion", "q_press_retencion_p"),
+      valor = c(acierto_h, azar_h, max(nhg) / nh, qh, stats::pchisq(qh, 1, lower.tail = FALSE))))
+  }
   tablas <- list(tabla("grupos", grupos), tabla("igualdad_medias", igualdad), tabla("autovalores", autovalores),
                  tabla("lambda_wilks", wilks), tabla("coeficientes_estandarizados", est),
                  tabla("estructura", estructura), tabla("coeficientes_no_estandarizados", no_est),
@@ -127,6 +156,7 @@ tecnica_discriminante <- function(p) {
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
                                                                 excluidos = prep$casos$excluidos, total = prep$casos$total)))
+  if (nh > 0) avisos <- c(avisos, list(aviso("discriminante.retencion", analisis = n, retencion = nh)))
   if (min(ng) < op$casos_por_grupo) avisos <- c(avisos, list(aviso("discriminante.grupo_pequeno", minimo = min(ng),
                                                                    recomendado = op$casos_por_grupo)))
   if (!is.null(bm) && bm$p < op$alfa_box) avisos <- c(avisos, list(aviso("homocedasticidad.box_distintas",
@@ -136,6 +166,9 @@ tecnica_discriminante <- function(p) {
           funciones = sum(wilks$p < op$alfa), lambda = round(wilks$lambda_wilks[1], 3), p = wilks$p[1]),
     aviso(if (acierto_cv > 1.25 * azar) "discriminante.clasifica_mejor_que_azar" else "discriminante.clasifica_como_azar",
           acierto = acierto_cv, azar = 1.25 * azar))
+  if (nh > 0) interpretacion <- c(interpretacion, list(
+    aviso(if (acierto_h > 1.25 * azar_h) "discriminante.retencion_mejor_que_azar" else "discriminante.retencion_como_azar",
+          acierto = acierto_h, azar = 1.25 * azar_h, q = round(qh, 1), p = stats::pchisq(qh, 1, lower.tail = FALSE))))
   carga <- estructura[order(-abs(estructura$funcion_1)), ]
   altas <- carga$variable[abs(carga$funcion_1) >= op$umbral_carga]
   # Solo si la primera función separa a los grupos tiene sentido decir qué
@@ -146,12 +179,41 @@ tecnica_discriminante <- function(p) {
   }
   variables_nuevas <- list()
   if (isTRUE(op$guardar)) {
-    variables_nuevas <- c(list(list(nombre = paste0(op$grupo, "_pronosticado"), filas = prep$filas, valores = as.character(pred))),
+    # Pronóstico y puntuaciones para todos los casos completos, también los
+    # retenidos.
+    punt_todos <- sweep(x_todos %*% v, 2, const, "+")
+    variables_nuevas <- c(list(list(nombre = paste0(op$grupo, "_pronosticado"), filas = prep$filas,
+                                    valores = asignar(x_todos, cf, cc))),
                           lapply(seq_len(r), function(j) list(nombre = paste0("discriminante_", j), filas = prep$filas,
-                                                              valores = unname(puntuaciones[, j]))))
+                                                              valores = unname(punt_todos[, j]))))
   }
   list(casos = prep$casos, opciones = op, tablas = tablas,
        graficos = list(grafico("centroides", "dispersion", "puntuaciones", x = "funcion_1",
                                y = if (r > 1) "funcion_2" else NULL, grupo = "grupo", centros = "centroides")),
        variables_nuevas = variables_nuevas, avisos = avisos, interpretacion = interpretacion)
+}
+
+# Casos de la muestra de análisis (TRUE) y de retención (FALSE).
+muestra_analisis <- function(datos, g, op, con_variable) {
+  n <- length(g)
+  if (con_variable) {
+    en <- mismo_texto(datos[[op$muestra$variable]], op$muestra$estimacion)
+    if (!any(en)) detener("discriminante.muestra_vacia", valor = op$muestra$estimacion, variable = op$muestra$variable)
+    return(en)
+  }
+  prop <- op$retencion %||% 0
+  if (prop <= 0) return(rep(TRUE, n))
+  if (prop >= 1) detener("discriminante.retencion_invalida")
+  previa <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
+  on.exit(if (is.null(previa)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else
+    assign(".Random.seed", previa, envir = globalenv()), add = TRUE)
+  set.seed(op$semilla)
+  analisis <- rep(TRUE, n)
+  # Por estratos: cada grupo aporta la misma proporción a la retención.
+  for (l in sort(unique(g))) {
+    i <- which(g == l)
+    k <- round(length(i) * prop)
+    if (k > 0) analisis[i[sample.int(length(i), k)]] <- FALSE
+  }
+  analisis
 }

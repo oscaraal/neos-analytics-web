@@ -41,6 +41,32 @@
       "abierta": true,
       "campos": [
         {
+          "tipo": "radio",
+          "id": "regla",
+          "destino": "opciones.regla",
+          "defecto": "z",
+          "titulo": {
+            "es": "Regla univariada",
+            "en": "Univariate rule"
+          },
+          "opciones": [
+            {
+              "valor": "z",
+              "titulo": {
+                "es": "Puntuaciones z",
+                "en": "z scores"
+              }
+            },
+            {
+              "valor": "ric",
+              "titulo": {
+                "es": "Rango intercuartílico (Tukey)",
+                "en": "Interquartile range (Tukey)"
+              }
+            }
+          ]
+        },
+        {
           "tipo": "numero",
           "id": "umbral_z",
           "destino": "opciones.umbral_z",
@@ -58,7 +84,71 @@
           "ayuda": {
             "es": "Automático: 2.5 con 80 casos o menos y 4 con más (Hair et al., 2019).",
             "en": "Automatic: 2.5 with 80 cases or fewer, 4 with more (Hair et al., 2019)."
-          }
+          },
+          "visible_si": [
+            "regla",
+            [
+              "z"
+            ]
+          ]
+        },
+        {
+          "tipo": "radio",
+          "id": "ric_k",
+          "destino": "opciones.ric_k",
+          "defecto": 1.5,
+          "titulo": {
+            "es": "Distancia desde los cuartiles",
+            "en": "Distance from the quartiles"
+          },
+          "opciones": [
+            {
+              "valor": 1.5,
+              "titulo": {
+                "es": "1.5 RIC (extremos)",
+                "en": "1.5 IQR (outliers)"
+              }
+            },
+            {
+              "valor": 3,
+              "titulo": {
+                "es": "3 RIC (muy extremos)",
+                "en": "3 IQR (far outliers)"
+              }
+            }
+          ],
+          "visible_si": [
+            "regla",
+            [
+              "ric"
+            ]
+          ]
+        },
+        {
+          "tipo": "radio",
+          "id": "escala",
+          "destino": "opciones.escala",
+          "defecto": "original",
+          "titulo": {
+            "es": "Escala",
+            "en": "Scale"
+          },
+          "opciones": [
+            {
+              "valor": "original",
+              "titulo": {
+                "es": "La variable tal cual",
+                "en": "The variable as is"
+              }
+            },
+            {
+              "valor": "logaritmo",
+              "titulo": {
+                "es": "Su logaritmo natural (montos sesgados)",
+                "en": "Its natural log (skewed amounts)"
+              }
+            }
+          ]
         },
         {
           "tipo": "numero",
@@ -107,7 +197,29 @@
         "titulo": {
           "es": "Extremos univariados: resumen",
           "en": "Univariate outliers: summary"
-        }
+        },
+        "segun_opcion": [
+          {
+            "opcion": "regla",
+            "distinto_de": [
+              "ric"
+            ],
+            "ocultar_columnas": [
+              "limite_inferior",
+              "limite_superior"
+            ]
+          },
+          {
+            "opcion": "regla",
+            "valor": "ric",
+            "columnas": {
+              "umbral": {
+                "es": "k (RIC)",
+                "en": "k (IQR)"
+              }
+            }
+          }
+        ]
       },
       "univariados": {
         "titulo": {

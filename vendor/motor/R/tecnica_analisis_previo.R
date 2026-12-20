@@ -131,20 +131,40 @@ tecnica_extremos <- function(p) {
   # Una variable sin variación no tiene puntuaciones z: queda en blanco y
   # fuera de la distancia de Mahalanobis, con un aviso.
   constantes <- names(x)[vapply(x, function(z) { z <- z[!is.na(z)]; length(z) > 1 && stats::sd(z) == 0 }, logical(1))]
+  # Escala: la variable tal cual o su logaritmo natural (para montos sesgados;
+  # con ceros o negativos se usa ln(1 + x), con un aviso).
+  logaritmo <- identical(op$escala, "logaritmo")
+  con_uno <- character()
+  if (logaritmo) {
+    for (v in names(x)) {
+      xv <- x[[v]]
+      if (any(xv <= -1, na.rm = TRUE)) detener("extremos.log_negativos", variable = v)
+      if (any(xv <= 0, na.rm = TRUE)) { x[[v]] <- log1p(xv); con_uno <- c(con_uno, v) } else x[[v]] <- log(xv)
+    }
+  }
+  ric <- identical(op$regla, "ric")
   for (v in names(x)) {
     xv <- x[[v]]; ok <- !is.na(xv); n <- sum(ok)
-    umbral <- op$umbral_z %||% if (n <= 80) 2.5 else 4
+    original <- prep$datos[[v]]
+    umbral <- if (ric) op$ric_k else op$umbral_z %||% if (n <= 80) 2.5 else 4
     if (v %in% constantes) {
       resumen[[v]] <- data.frame(variable = v, casos = n, umbral = umbral, extremos = NA_integer_,
-                                 z_minimo = NA_real_, z_maximo = NA_real_)
+                                 z_minimo = NA_real_, z_maximo = NA_real_, limite_inferior = NA_real_, limite_superior = NA_real_)
       next
     }
     z <- (xv - mean(xv, na.rm = TRUE)) / stats::sd(xv, na.rm = TRUE)
-    marcados <- which(ok & abs(z) > umbral)
+    # Regla del rango intercuartílico (Tukey): fuera de Q1 - k RIC y Q3 + k RIC,
+    # con los cuartiles de R (tipo 7, los de pandas y Excel).
+    q <- stats::quantile(xv, c(0.25, 0.75), na.rm = TRUE, names = FALSE, type = 7)
+    lim <- if (ric) c(q[1] - umbral * diff(q), q[2] + umbral * diff(q)) else c(NA_real_, NA_real_)
+    marcados <- if (ric) which(ok & (xv < lim[1] | xv > lim[2])) else which(ok & abs(z) > umbral)
+    # Los límites se informan en la escala de la variable.
+    lim_orig <- if (!logaritmo || !ric) lim else if (v %in% con_uno) expm1(lim) else exp(lim)
     resumen[[v]] <- data.frame(variable = v, casos = n, umbral = umbral, extremos = length(marcados),
-                               z_minimo = min(z, na.rm = TRUE), z_maximo = max(z, na.rm = TRUE))
+                               z_minimo = min(z, na.rm = TRUE), z_maximo = max(z, na.rm = TRUE),
+                               limite_inferior = lim_orig[1], limite_superior = lim_orig[2])
     if (length(marcados) > 0) {
-      filas[[v]] <- data.frame(variable = v, caso = ids[marcados], fila = marcados, valor = xv[marcados],
+      filas[[v]] <- data.frame(variable = v, caso = ids[marcados], fila = marcados, valor = original[marcados],
                                z = z[marcados], stringsAsFactors = FALSE)
     }
   }
@@ -153,7 +173,10 @@ tecnica_extremos <- function(p) {
   tablas <- list(tabla("resumen_univariado", do.call(rbind, resumen)), tabla("univariados", univariados))
   avisos <- list(); interpretacion <- list()
   if (length(constantes) > 0) avisos <- c(avisos, list(aviso("extremos.sin_variacion", variables = constantes)))
-  xm <- x[setdiff(names(x), constantes)]
+  if (logaritmo) avisos <- c(avisos, list(aviso("extremos.escala_log")))
+  if (length(con_uno) > 0) avisos <- c(avisos, list(aviso("extremos.log_con_uno", variables = con_uno)))
+  if (ric) avisos <- c(avisos, list(aviso("extremos.regla_ric", k = op$ric_k)))
+  xm <- prep$datos[setdiff(names(x), constantes)]
   completos <- stats::complete.cases(xm)
   if (ncol(xm) >= 2 && sum(completos) > ncol(xm) + 1) {
     xc <- as.matrix(xm[completos, , drop = FALSE])
@@ -219,10 +242,39 @@ tecnica_normalidad <- function(p) {
   grandes <- tab$variable[tab$casos > 5000]
   if (length(grandes) > 0) avisos <- c(avisos, list(aviso("normalidad.shapiro_no_aplica", variables = grandes)))
   if (any(tab$casos > 200)) avisos <- c(avisos, list(aviso("normalidad.muestra_grande")))
-  list(casos = prep$casos, opciones = op, tablas = list(tabla("normalidad", tab), tabla("histograma", histograma)),
+  list(casos = prep$casos, opciones = op,
+       tablas = c(list(tabla("normalidad", tab), tabla("histograma", histograma)), tablas_qq(prep$datos)),
        graficos = list(grafico("histogramas", "histograma", "histograma", x = "desde", y = "casos",
-                               hasta = "hasta", normal = "normal", panel = "variable")),
+                               hasta = "hasta", normal = "normal", panel = "variable"),
+                       grafico("qq", "dispersion", "qq", x = "teorico", y = "observado", panel = "variable",
+                               rectas = "qq_rectas")),
        variables_nuevas = list(), avisos = avisos, interpretacion = interpretacion)
+}
+
+# Gráfico de probabilidad normal (Q-Q): los valores ordenados contra los
+# cuantiles de una normal estándar (puntos de ppoints, como qqnorm) y la recta
+# de mínimos cuadrados entre ambos, como stats.probplot de SciPy. Con más de
+# 2,000 casos se grafican 2,000 cuantiles repartidos a lo largo de la serie.
+tabla_qq <- function(v, x) {
+  x <- sort(x[!is.na(x)]); n <- length(x)
+  if (n < 3 || stats::sd(x) == 0) return(list(puntos = NULL, recta = NULL))
+  teorico <- stats::qnorm(stats::ppoints(n))
+  ajuste <- stats::lm.fit(cbind(1, teorico), x)$coefficients
+  r <- stats::cor(teorico, x)
+  i <- if (n > 2000) unique(round(seq(1, n, length.out = 2000))) else seq_len(n)
+  list(puntos = data.frame(variable = v, teorico = teorico[i], observado = x[i], stringsAsFactors = FALSE),
+       recta = data.frame(variable = v, a = unname(ajuste[1]), b = unname(ajuste[2]), r = r, stringsAsFactors = FALSE))
+}
+
+tablas_qq <- function(datos, nombre = "qq") {
+  partes <- lapply(names(datos), function(v) tabla_qq(v, datos[[v]]))
+  puntos <- do.call(rbind, lapply(partes, `[[`, "puntos"))
+  rectas <- do.call(rbind, lapply(partes, `[[`, "recta"))
+  if (is.null(puntos)) {
+    puntos <- data.frame(variable = character(), teorico = numeric(), observado = numeric())
+    rectas <- data.frame(variable = character(), a = numeric(), b = numeric(), r = numeric())
+  }
+  list(tabla(nombre, puntos), tabla(paste0(nombre, "_rectas"), rectas))
 }
 
 # Intervalos del histograma (regla de Sturges, la de hist(), o uno por valor

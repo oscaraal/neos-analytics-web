@@ -9,6 +9,30 @@
   "campos": [],
   "secciones": [
     {
+      "id": "metodo",
+      "titulo": {
+        "es": "Estimación",
+        "en": "Estimation"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "consistente",
+          "destino": "opciones.consistente",
+          "defecto": false,
+          "titulo": {
+            "es": "PLS consistente (PLSc), con corrección por atenuación",
+            "en": "Consistent PLS (PLSc), with correction for attenuation"
+          },
+          "ayuda": {
+            "es": "Corrige las correlaciones entre constructos con ρ_A (Dijkstra y Henseler, 2015), como la opción de SmartPLS y JASP. Conviene cuando los constructos son reflectivos.",
+            "en": "Corrects the correlations between constructs with ρ_A (Dijkstra and Henseler, 2015), as the SmartPLS and JASP option does. Use it when the constructs are reflective."
+          }
+        }
+      ]
+    },
+    {
       "id": "bootstrap",
       "titulo": {
         "es": "Bootstrap",
@@ -142,12 +166,39 @@
               }
             },
             {
+              "valor": "cruzadas",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Cargas cruzadas",
+                "en": "Cross-loadings"
+              }
+            },
+            {
               "valor": "efectos",
               "marcada": false,
               "columnas": [],
               "titulo": {
                 "es": "Efectos indirectos y totales",
                 "en": "Indirect and total effects"
+              }
+            },
+            {
+              "valor": "especificos",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Efectos indirectos específicos",
+                "en": "Specific indirect effects"
+              }
+            },
+            {
+              "valor": "diferencias",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Diferencias entre trayectorias",
+                "en": "Differences between paths"
               }
             },
             {
@@ -349,6 +400,21 @@
           "en": "Values below {opcion:umbral_htmt} indicate discriminant validity (Henseler et al., 2015)."
         }
       },
+      "cargas_cruzadas": {
+        "titulo": {
+          "es": "Cargas cruzadas",
+          "en": "Cross-loadings"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "cruzadas"
+        ],
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Correlación de cada indicador con las puntuaciones de cada constructo. Cada indicador debe cargar más en su propio constructo que en los demás.",
+          "en": "Correlation of each indicator with the scores of each construct. Each indicator should load higher on its own construct than on the others."
+        }
+      },
       "efectos_indirectos": {
         "titulo": {
           "es": "Efectos indirectos",
@@ -387,6 +453,89 @@
             "es": "IC superior",
             "en": "CI upper"
           }
+        }
+      },
+      "indirectos_especificos": {
+        "titulo": {
+          "es": "Efectos indirectos específicos",
+          "en": "Specific indirect effects"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "especificos"
+        ],
+        "sin_nota_casos": true,
+        "ocultar_columnas": [
+          "desde",
+          "hacia"
+        ],
+        "columnas": {
+          "original": {
+            "es": "Efecto",
+            "en": "Effect"
+          },
+          "media_bootstrap": {
+            "es": "Media bootstrap",
+            "en": "Bootstrap mean"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          }
+        },
+        "nota": {
+          "es": "Cada efecto es el producto de los coeficientes de su ruta; el intervalo sale del mismo bootstrap.",
+          "en": "Each effect is the product of the coefficients along its route; the interval comes from the same bootstrap."
+        }
+      },
+      "diferencias_trayectorias": {
+        "titulo": {
+          "es": "Diferencias entre trayectorias",
+          "en": "Differences between paths"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "diferencias"
+        ],
+        "sin_nota_casos": true,
+        "ocultar_columnas": [
+          "desde_1",
+          "desde_2",
+          "hacia"
+        ],
+        "columnas": {
+          "diferencia": {
+            "es": "Diferencia",
+            "en": "Difference"
+          },
+          "media_bootstrap": {
+            "es": "Media bootstrap",
+            "en": "Bootstrap mean"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          }
+        },
+        "nota": {
+          "es": "Trayectorias que llegan al mismo constructo. Si el intervalo incluye el cero, los datos no establecen que una pese más que la otra.",
+          "en": "Paths into the same construct. If the interval includes zero, the data do not establish that one weighs more than the other."
         }
       },
       "efectos_totales": {

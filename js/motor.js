@@ -76,6 +76,17 @@ export class Motor {
     });
   }
 
+  // Rehace la base desde el archivo abierto con los pasos de datos. Van sin
+  // simplificar: cada paso es una lista con sus reglas y etiquetas.
+  aplicarPasos(nombreBase, pasos) {
+    return this.enCola(async () => {
+      const json = await this.webR.evalRString(
+        'as.character(neos$sesion_json("aplicar_pasos", n, jsonlite::fromJSON(v, simplifyVector = FALSE)))',
+        { env: { n: nombreBase, v: JSON.stringify(pasos) } });
+      return JSON.parse(json);
+    });
+  }
+
   quitar(nombreBase, nombres) {
     return this.sesion('quitar_variables', { nombre: nombreBase, variables: nombres });
   }

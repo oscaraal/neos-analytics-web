@@ -1,0 +1,29 @@
+{
+  "_nota": "Bases simuladas de las materias que se incluyen en NEOS Analytics como ejemplos. Ninguna tiene datos de personas reales. Para agregar una: copiar el archivo a esta carpeta y sumarlo aquí.",
+  "bases": [
+    {
+      "materia": "LMK4022",
+      "archivo": "LMK4022_serie_semanal_s4022.csv",
+      "titulo": { "es": "Playeras de la tienda T03, 156 semanas (serie 4022)", "en": "T-shirts at store T03, 156 weeks (series 4022)" },
+      "descripcion": { "es": "Ventas semanales con quincena, promoción y semana festiva", "en": "Weekly sales with payday, promotion and holiday week" }
+    },
+    {
+      "materia": "MKE5034",
+      "archivo": "MKE5034_encuesta_en_linea_depurada.csv",
+      "titulo": { "es": "Encuesta en línea depurada (884 respuestas)", "en": "Cleaned online survey (884 responses)" },
+      "descripcion": { "es": "Servicio en línea, confianza, satisfacción y lealtad", "en": "Online service, trust, satisfaction and loyalty" }
+    },
+    {
+      "materia": "MKE5034",
+      "archivo": "MKE5034_usuarios_app.csv",
+      "titulo": { "es": "Usuarios de la app (800)", "en": "App users (800)" },
+      "descripcion": { "es": "Pedidos al mes, ticket medio, uso de cupones y antigüedad", "en": "Orders per month, average ticket, coupon use and tenure" }
+    },
+    {
+      "materia": "MKE5034",
+      "archivo": "MKE5034_cuentas_surtido.csv",
+      "titulo": { "es": "Cuentas y surtido (3,823)", "en": "Accounts and assortment (3,823)" },
+      "descripcion": { "es": "Participación de cada departamento en las compras de cada cuenta", "en": "Share of each department in each account's purchases" }
+    }
+  ]
+}

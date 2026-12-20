@@ -547,14 +547,30 @@ export function dibujarMapaCalor(grafico, tabla) {
 // del cero y los umbrales) y para el mapa del discriminante (un color por
 // grupo y sus centroides). Con una sola función, cada grupo va en su franja.
 export function dibujarDispersion(grafico, tabla, tablas) {
+  // Un gráfico por panel (el Q-Q de cada variable).
+  if (grafico.panel) {
+    const iPanel = tabla.columnas.indexOf(grafico.panel);
+    const paneles = [...new Set(tabla.filas.map(f => f[iPanel]))];
+    const contenedor = el('div');
+    for (const v of paneles) {
+      const nodo = dibujarDispersion({ ...grafico, panel: null, panelValor: v },
+        { ...tabla, filas: tabla.filas.filter(f => f[iPanel] === v) }, tablas);
+      if (nodo) contenedor.append(nodo);
+    }
+    return contenedor.children.length ? contenedor : null;
+  }
   const filas = filasComoObjetos(tabla).filter(f => typeof f[grafico.x] === 'number');
   if (!filas.length) return null;
+  // Rectas de ajuste (a + b x): una, una por grupo o la de cada panel.
+  const rectas = grafico.rectas && tablas?.get(grafico.rectas) ? filasComoObjetos(tablas.get(grafico.rectas))
+    .filter(r => typeof r.a === 'number' && typeof r.b === 'number')
+    .filter(r => grafico.panelValor === undefined || r.variable === grafico.panelValor) : [];
   const unEje = !grafico.y;
   const grupos = grafico.grupo ? [...new Set(filas.map(f => String(f[grafico.grupo])))].sort() : [];
   const color = g => (grupos.indexOf(g) < CATEGORICOS.length ? CATEGORICOS[grupos.indexOf(g)] : '#999999');
   const umbral = typeof grafico.umbral === 'number' ? grafico.umbral : null;
   const centros = grafico.centros && tablas?.get(grafico.centros) ? filasComoObjetos(tablas.get(grafico.centros)) : [];
-  const titulo = t(`grafico.${grafico.id}`);
+  const titulo = t(`grafico.${grafico.id}`, { grupo: grafico.panelValor ?? '', x: grafico.x, y: grafico.y });
   const caja = el('div', { class: 'grafico' }, el('h3', {}, titulo));
   const ayuda = globo(caja);
   const ancho = 560, alto = unEje ? Math.max(160, 70 + grupos.length * 46) : 380;
@@ -569,7 +585,9 @@ export function dibujarDispersion(grafico, tabla, tablas) {
     // puntos no se encimen y el gráfico salga igual cada vez.
     Y = (f, i) => m.arr + banda * (grupos.indexOf(String(f[grafico.grupo])) + 0.5) + (((i * 0.618034) % 1) - 0.5) * banda * 0.6;
   } else {
-    const ys = [...filas.map(f => f[grafico.y]), ...centros.map(f => f[grafico.y]), ...(umbral !== null ? [umbral, -umbral] : [])];
+    const xMin = Math.min(...filas.map(f => f[grafico.x])), xMax = Math.max(...filas.map(f => f[grafico.x]));
+    const ys = [...filas.map(f => f[grafico.y]), ...centros.map(f => f[grafico.y]), ...(umbral !== null ? [umbral, -umbral] : []),
+      ...rectas.flatMap(r => [r.a + r.b * xMin, r.a + r.b * xMax])];
     ey = marcas(Math.min(...ys), Math.max(...ys), 6);
     const y0 = ey.lista[0], y1 = ey.lista[ey.lista.length - 1];
     Y = f => m.arr + (alto - m.arr - m.aba) * (1 - ((typeof f === 'number' ? f : f[grafico.y]) - y0) / (y1 - y0));
@@ -598,6 +616,17 @@ export function dibujarDispersion(grafico, tabla, tablas) {
   }
   const FUERA = CATEGORICOS[1];
   const capa = svg('g', {});
+  // Rectas, debajo de los puntos, en el tramo de x de sus casos.
+  if (ey) {
+    for (const r of rectas) {
+      const propios = grafico.rectas_por ? filas.filter(f => String(f[grafico.rectas_por]) === String(r.grupo)) : filas;
+      if (!propios.length) continue;
+      const x1 = Math.min(...propios.map(f => f[grafico.x])), x2 = Math.max(...propios.map(f => f[grafico.x]));
+      const trazo = grafico.rectas_por ? color(String(r.grupo)) : '#1f2937';
+      const linea = svg('line', { x1: X(x1), x2: X(x2), y1: Y(r.a + r.b * x1), y2: Y(r.a + r.b * x2), stroke: trazo, 'stroke-width': 2, 'stroke-opacity': 0.9 });
+      capa.append(linea);
+    }
+  }
   filas.forEach((f, i) => {
     const fuera = umbral !== null && Math.abs(f[grafico.y]) > umbral;
     const relleno = grafico.grupo ? color(String(f[grafico.grupo])) : (fuera ? FUERA : SERIE);

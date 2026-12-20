@@ -13,7 +13,9 @@ OPCIONES <- list(
     iteraciones = 50L,
     semilla = 25L,
     codo = list(desde = 1L, hasta = 10L),
-    silueta = TRUE
+    silueta = TRUE,
+    estabilidad = 0L,             # repeticiones de la estabilidad por mitades (0: no se calcula)
+    umbral_estabilidad = 0.65     # índice de Rand ajustado aceptable (cuaderno 4)
   ),
   jerarquico = list(
     grupos = NULL,                # opcional: si se da, se forman los grupos
@@ -36,10 +38,19 @@ OPCIONES <- list(
     semilla = 25L,
     umbral_kmo = 0.60,
     umbral_carga = 0.40,
-    umbral_cruzada = 0.30
+    umbral_cruzada = 0.30,
+    guardar = FALSE,              # agregar las puntuaciones factoriales a la base
+    puntuaciones = "regresion",   # o "bartlett"
+    nombre_puntuaciones = "factor" # las variables se llaman factor_F1, factor_F2...
   ),
   frecuencias = list(
     maximo_categorias = 50L       # más categorías: se pide agrupar o usar descriptivos
+  ),
+  respuesta_multiple = list(
+    valor = NULL,                 # lo que cuenta como marcado; sin valor: 1, Sí o Yes
+    grupo = NULL,                 # porcentajes de casos por grupo
+    orden = "frecuencia",         # "frecuencia" (de más a menos) o "base" (orden de las variables)
+    sin_marca_en_base = TRUE      # los casos sin ninguna marca cuentan en el % de casos
   ),
   descriptivos = list(
     grupo = NULL,                 # variable para separar los descriptivos por grupo
@@ -70,8 +81,16 @@ OPCIONES <- list(
   ),
   extremos = list(
     umbral_z = NULL,              # NULL: 2.5 con 80 casos o menos, 4 con más (Hair et al., 2019)
+    regla = "z",                  # "z" (puntuaciones z) o "ric" (rango intercuartílico de Tukey)
+    ric_k = 1.5,                  # 1.5 (extremos) o 3 (muy extremos)
+    escala = "original",          # "original" o "logaritmo"
     alfa_mahalanobis = 0.001,
     identificador = NULL          # variable que nombra cada caso (por ejemplo, el folio)
+  ),
+  dispersion = list(
+    grupo = NULL,                 # variable que colorea los puntos
+    recta = "una",                # "ninguna", "una" (todos los casos) o "por_grupo"
+    eje_x = NULL
   ),
   normalidad = list(
     umbral_z = 2.58               # asimetría y curtosis, al .01
@@ -91,6 +110,10 @@ OPCIONES <- list(
     casos_por_predictora = 15,    # Hair et al. (2019): 15 a 20 casos por predictora
     identificador = NULL,
     pronosticar = NULL,           # lista de valores de las predictoras
+    pronosticar_faltantes = FALSE, # pronostica los casos de la base sin valor en la dependiente
+    metodo = "introducir",        # introducir, pasos_sucesivos, hacia_adelante, hacia_atras (SPSS)
+    p_entrada = 0.05,             # criterios de SPSS para la selección de predictoras
+    p_salida = 0.10,
     guardar = FALSE               # devuelve pronósticos y residuos como variables nuevas
   ),
   logistica = list(
@@ -113,7 +136,10 @@ OPCIONES <- list(
     alfa_box = 0.001,
     umbral_carga = 0.40,          # Hair et al. (2019), matriz de estructura
     casos_por_grupo = 20,         # Hair et al. (2019)
-    guardar = FALSE
+    guardar = FALSE,
+    muestra = NULL,               # list(variable, estimacion), como en la logística
+    retencion = 0,                # o proporción retenida al azar por grupo
+    semilla = 25L
   ),
   correspondencias = list(
     dimensiones = 2L,
@@ -139,7 +165,12 @@ OPCIONES <- list(
     delta = NULL,
     estacionalidad = NULL,        # periodos por ciclo (12 meses, 4 trimestres)
     tipo_estacional = "multiplicativo",
-    combinar = NULL               # lista de {metodo, peso}
+    combinar = NULL,              # lista de {metodo, peso}
+    inicio = "minitab",           # valores iniciales: minitab o primer_valor (el libro, pandas ewm)
+    evaluar_desde = NULL,         # ventana de evaluación (periodos); NULL: toda la serie
+    evaluar_hasta = NULL,
+    prueba = 0L,                  # últimos periodos que se guardan para la prueba fuera de la muestra
+    guardar = FALSE               # agregar a la base el pronóstico y el error de cada periodo
   ),
   pls = list(
     constructos = NULL,           # obligatorio
@@ -150,7 +181,8 @@ OPCIONES <- list(
     tolerancia = 1e-7,
     iteraciones = 300L,
     umbral_carga = 0.708,         # Hair et al. (2022)
-    umbral_htmt = 0.90
+    umbral_htmt = 0.90,
+    consistente = FALSE           # PLSc (Dijkstra y Henseler, 2015)
   ),
   sem = list(
     constructos = NULL,           # obligatorio, como en el PLS-SEM

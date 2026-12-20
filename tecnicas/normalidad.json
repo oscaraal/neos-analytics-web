@@ -65,6 +65,14 @@
                 "es": "Histogramas con la curva normal",
                 "en": "Histograms with the normal curve"
               }
+            },
+            {
+              "valor": "qq",
+              "marcada": false,
+              "titulo": {
+                "es": "Gráfico Q-Q normal",
+                "en": "Normal Q-Q plot"
+              }
             }
           ]
         }
@@ -81,10 +89,19 @@
       },
       "histograma": {
         "ocultar": true
+      },
+      "qq": {
+        "ocultar": true
+      },
+      "qq_rectas": {
+        "ocultar": true
       }
     },
     "graficos": {
       "histogramas": {
+        "mostrar_segun": "graficos"
+      },
+      "qq": {
         "mostrar_segun": "graficos"
       }
     }

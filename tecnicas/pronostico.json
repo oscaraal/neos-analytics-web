@@ -44,6 +44,13 @@
               }
             },
             {
+              "valor": "ingenuo_estacional",
+              "titulo": {
+                "es": "Ingenuo estacional (el mismo periodo del ciclo anterior)",
+                "en": "Seasonal naive (same period of the previous cycle)"
+              }
+            },
+            {
               "valor": "promedio",
               "titulo": {
                 "es": "Promedio de toda la serie",
@@ -148,6 +155,7 @@
           "visible_si": [
             "metodo",
             [
+              "ingenuo_estacional",
               "winters",
               "descomposicion",
               "regresion_tendencia"
@@ -287,6 +295,125 @@
       ]
     },
     {
+      "id": "evaluacion",
+      "titulo": {
+        "es": "Evaluación",
+        "en": "Evaluation"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "evaluar_desde",
+          "destino": "opciones.evaluar_desde",
+          "defecto": null,
+          "minimo": 1,
+          "maximo": 100000,
+          "entero": true,
+          "titulo": {
+            "es": "Evaluar desde el periodo",
+            "en": "Evaluate from period"
+          },
+          "vacio": {
+            "es": "El primero",
+            "en": "The first"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "evaluar_hasta",
+          "destino": "opciones.evaluar_hasta",
+          "defecto": null,
+          "minimo": 1,
+          "maximo": 100000,
+          "entero": true,
+          "titulo": {
+            "es": "Evaluar hasta el periodo",
+            "en": "Evaluate up to period"
+          },
+          "vacio": {
+            "es": "El último",
+            "en": "The last"
+          },
+          "ayuda": {
+            "es": "Los errores y las constantes óptimas se calculan solo en esos periodos; así varios métodos compiten en la misma ventana.",
+            "en": "Errors and optimal constants use only those periods, so several methods compete on the same window."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "prueba",
+          "destino": "opciones.prueba",
+          "defecto": 0,
+          "minimo": 0,
+          "maximo": 10000,
+          "entero": true,
+          "titulo": {
+            "es": "Periodos de prueba al final",
+            "en": "Test periods at the end"
+          },
+          "ayuda": {
+            "es": "El método se ajusta sin esos periodos y sus pronósticos se comparan con lo que pasó (prueba fuera de la muestra).",
+            "en": "The method is fitted without those periods and its forecasts are compared with what happened (out-of-sample test)."
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "inicio",
+          "destino": "opciones.inicio",
+          "defecto": "minitab",
+          "visible_si": [
+            "metodo",
+            [
+              "suavizacion_simple",
+              "holt",
+              "winters"
+            ]
+          ],
+          "titulo": {
+            "es": "Valores iniciales",
+            "en": "Initial values"
+          },
+          "opciones": [
+            {
+              "valor": "minitab",
+              "titulo": {
+                "es": "Como Minitab (promedio de los primeros datos o recta de tendencia)",
+                "en": "As in Minitab (mean of the first data or trend line)"
+              }
+            },
+            {
+              "valor": "primer_valor",
+              "titulo": {
+                "es": "Como el libro (el primer pronóstico es el primer dato; Winters, el primer ciclo)",
+                "en": "As in the textbook (first forecast is the first value; Winters, the first cycle)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "destino": "opciones.guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar el pronóstico y el error de cada periodo a la base",
+            "en": "Add each period's forecast and error to the data"
+          }
+        }
+      ]
+    },
+    {
       "id": "mostrar",
       "titulo": {
         "es": "Tablas y gráficos",
@@ -307,6 +434,15 @@
               "titulo": {
                 "es": "Ajuste periodo por periodo",
                 "en": "Period-by-period fit"
+              }
+            },
+            {
+              "valor": "pesos",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Pesos de la suavización exponencial",
+                "en": "Exponential smoothing weights"
               }
             }
           ]
@@ -341,8 +477,18 @@
           "medida"
         ],
         "nota": {
-          "es": "Medidas de Minitab: MAPE en porcentaje; MAD y MSD en las unidades de la serie.",
-          "en": "Minitab measures: MAPE in percent; MAD and MSD in the units of the series."
+          "es": "MAPE y MPE en porcentaje; MAD, MSD y RMSE en las unidades de la serie; MASE sin unidades (menos de 1: mejor que el ingenuo). El error es lo real menos el pronóstico.",
+          "en": "MAPE and MPE in percent; MAD, MSD and RMSE in the units of the series; MASE has no units (below 1: better than naive). The error is actual minus forecast."
+        },
+        "columnas": {
+          "valor": {
+            "es": "Ajuste",
+            "en": "Fit"
+          },
+          "prueba": {
+            "es": "Prueba",
+            "en": "Test"
+          }
         }
       },
       "parametros": {
@@ -428,7 +574,60 @@
         "mostrar_si": [
           "mostrar",
           "serie"
-        ]
+        ],
+        "ocultar_columnas": [
+          "en_ventana"
+        ],
+        "columnas": {
+          "error_absoluto": {
+            "es": "|Error|",
+            "en": "|Error|"
+          },
+          "error_cuadrado": {
+            "es": "Error²",
+            "en": "Error²"
+          },
+          "error_porcentual": {
+            "es": "Error %",
+            "en": "Error %"
+          }
+        }
+      },
+      "prueba": {
+        "titulo": {
+          "es": "Prueba fuera de la muestra",
+          "en": "Out-of-sample test"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Pronósticos hechos desde el último periodo de ajuste, sin ver los periodos de prueba.",
+          "en": "Forecasts made from the last fitting period, without seeing the test periods."
+        }
+      },
+      "pesos": {
+        "titulo": {
+          "es": "Pesos de cada dato pasado",
+          "en": "Weight of each past value"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "mostrar",
+          "pesos"
+        ],
+        "columnas": {
+          "retraso": {
+            "es": "Periodos atrás",
+            "en": "Periods back"
+          },
+          "peso": {
+            "es": "Peso",
+            "en": "Weight"
+          },
+          "peso_acumulado": {
+            "es": "Peso acumulado",
+            "en": "Cumulative weight"
+          }
+        }
       }
     },
     "graficos": {
