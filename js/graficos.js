@@ -22,8 +22,14 @@ function marcas(min, max, cuantas = 5) {
   return { lista, paso };
 }
 
+// Los decimales que necesita el paso del eje para que cada rótulo diga su
+// valor exacto: 2.5 → 1 (0, 2.5, 5.0, 7.5), 0.25 → 2, 20 → 0.
 function decimalesDe(paso) {
-  return Math.max(0, -Math.floor(Math.log10(paso) + 1e-9));
+  for (let d = 0; d < 8; d++) {
+    const x = paso * 10 ** d;
+    if (Math.abs(x - Math.round(x)) < 1e-6 * Math.max(1, x)) return d;
+  }
+  return 8;
 }
 
 // Globo de ayuda al pasar el ratón: uno por gráfico.
@@ -616,21 +622,25 @@ export function dibujarDispersion(grafico, tabla, tablas) {
   }
   const FUERA = CATEGORICOS[1];
   const capa = svg('g', {});
-  // Rectas, debajo de los puntos, en el tramo de x de sus casos.
+  const capaRectas = svg('g', { 'pointer-events': 'none' });
+  // Rectas (la diagonal del Q-Q, las de ajuste) encima de los puntos, con un
+  // borde blanco para que se vean aun donde los puntos se juntan.
   if (ey) {
     for (const r of rectas) {
       const propios = grafico.rectas_por ? filas.filter(f => String(f[grafico.rectas_por]) === String(r.grupo)) : filas;
       if (!propios.length) continue;
       const x1 = Math.min(...propios.map(f => f[grafico.x])), x2 = Math.max(...propios.map(f => f[grafico.x]));
       const trazo = grafico.rectas_por ? color(String(r.grupo)) : '#1f2937';
-      const linea = svg('line', { x1: X(x1), x2: X(x2), y1: Y(r.a + r.b * x1), y2: Y(r.a + r.b * x2), stroke: trazo, 'stroke-width': 2, 'stroke-opacity': 0.9 });
-      capa.append(linea);
+      const extremos = { x1: X(x1), x2: X(x2), y1: Y(r.a + r.b * x1), y2: Y(r.a + r.b * x2) };
+      capaRectas.append(svg('line', { ...extremos, stroke: '#ffffff', 'stroke-width': 5, 'stroke-opacity': 0.85, 'stroke-linecap': 'round' }),
+        svg('line', { ...extremos, stroke: trazo, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
     }
   }
   filas.forEach((f, i) => {
     const fuera = umbral !== null && Math.abs(f[grafico.y]) > umbral;
     const relleno = grafico.grupo ? color(String(f[grafico.grupo])) : (fuera ? FUERA : SERIE);
-    const punto = svg('circle', { cx: X(f[grafico.x]), cy: Y(f, i), r: 4, fill: relleno, 'fill-opacity': 0.6, stroke: '#fff', 'stroke-width': 1 });
+    // Sin borde blanco: donde se juntan muchos puntos, el borde tapaba a los vecinos.
+    const punto = svg('circle', { cx: X(f[grafico.x]), cy: Y(f, i), r: filas.length > 300 ? 3 : 4, fill: relleno, 'fill-opacity': 0.55, stroke: relleno, 'stroke-opacity': 0.9, 'stroke-width': 0.6 });
     punto.addEventListener('mousemove', e => ayuda.mostrar(e, [
       grafico.etiqueta ? `${t('col.caso')} ${f[grafico.etiqueta]}` : (grafico.grupo ? String(f[grafico.grupo]) : ''),
       grafico.grupo && grafico.etiqueta ? String(f[grafico.grupo]) : '',
@@ -638,7 +648,7 @@ export function dibujarDispersion(grafico, tabla, tablas) {
     punto.addEventListener('mouseleave', () => ayuda.ocultar());
     capa.append(punto);
   });
-  s.append(capa);
+  s.append(capa, capaRectas);
   // Centroides: marca más grande con anillo y su nombre. Los nombres se
   // separan si quedarían encimados.
   const ubicados = centros.map(f => {

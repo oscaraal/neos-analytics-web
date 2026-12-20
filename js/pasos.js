@@ -60,7 +60,11 @@ export function resumenPaso(p, r) {
     case 'imputar': return t('paso.res.imputar', { imputados: entero(s.imputados) });
     case 'unir': return p.forma === 'casos' ? t('paso.res.unir_casos', { agregados: entero(s.agregados) })
       : t('paso.res.unir', { emparejados: entero(s.emparejados), sin_pareja: entero(s.sin_pareja) });
-    case 'agregar': return t('paso.res.agregar', { antes: entero(s.antes), despues: entero(s.despues) });
+    case 'agregar': {
+      const incompletos = [].concat(s.incompletos ?? []);
+      return t('paso.res.agregar', { antes: entero(s.antes), despues: entero(s.despues) }) +
+        (incompletos.length ? ' ' + t('paso.res.agregar_incompletos', { periodos: incompletos.join(', ') }) : '');
+    }
     default: return '';
   }
 }

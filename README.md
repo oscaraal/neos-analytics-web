@@ -1,4 +1,4 @@
-# NEOS Analytics 1.0, versión web
+# NEOS Analytics 1.0.1, versión web
 
 Sitio armado de NEOS Analytics, el programa de análisis estadístico para marketing del Dr. Óscar Anaya López (UDLAP). R corre dentro del navegador con webR; nada sale de la computadora del usuario.
 

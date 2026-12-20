@@ -200,7 +200,7 @@ function verDatos(mostrar) {
 
 function cerrarProyecto() {
   if (!app.base) return;
-  if (app.analisis.length > 0 && !window.confirm(t('proyecto.cerrar_pregunta'))) return;
+  if ((app.analisis.length > 0 || app.pasos.length > 0) && !window.confirm(t('proyecto.cerrar_pregunta'))) return;
   app.analisis.forEach(a => { if (a.calculando) app.motor.detenerSiEs(a.id); });
   app.base = null; app.archivo = null; app.analisis = []; app.activo = null;
   app.pasos = []; app.estadosPasos = []; app.auxiliares = {};
@@ -305,7 +305,7 @@ async function cambiarPasos(nuevos, { recalcular = true } = {}) {
 
 async function abrirDatos(archivo) {
   if (!archivo) return;
-  if (app.analisis.length > 0 && !window.confirm(t('datos.reemplazar'))) return;
+  if ((app.analisis.length > 0 || app.pasos.length > 0) && !window.confirm(t('datos.reemplazar'))) return;
   const vista = $('vista-datos');
   vista.replaceChildren(el('div', { class: 'bienvenida' }, el('p', { class: 'calculando' }, t('datos.cargando', { archivo: archivo.name }))));
   try {

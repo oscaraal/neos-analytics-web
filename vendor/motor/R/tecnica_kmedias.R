@@ -132,7 +132,9 @@ tecnica_kmedias <- function(p) {
       grafico("perfiles", "perfil", "centros_estandarizados", x = "grupo", y = I(colnames(x)))
     ),
     variables_nuevas = list(
-      list(nombre = "grupo_kmedias", filas = prep$filas, valores = grupo)
+      # Como texto: el grupo es una categoría (en regresión entra con ficticias),
+      # no un número.
+      list(nombre = "grupo_kmedias", filas = prep$filas, valores = as.character(grupo))
     ),
     avisos = avisos,
     interpretacion = interpretacion

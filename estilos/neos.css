@@ -55,6 +55,13 @@ button { font: inherit; color: inherit; }
 .idioma { display: flex; gap: 2px; }
 .menu-barra { position: relative; }
 .menu-barra .cinta-menu { color: var(--texto); z-index: 60; }
+/* Las opciones de los menús de la barra oscura llevan el color normal del texto
+   (antes heredaban el gris claro de los botones de la barra y parecían desactivadas). */
+.archivo .cinta-menu button { color: var(--texto); border: 0; padding: 7px 10px; }
+.archivo .cinta-menu button:hover:not(:disabled) { background: var(--acento-suave); }
+.archivo .cinta-menu button small, .archivo .cinta-menu .descripcion-menu { color: var(--texto-suave); }
+.archivo button { white-space: nowrap; }
+@media (max-width: 1320px) { .archivo button, .idioma button { padding: 4px 6px; } .archivo { margin-left: 6px; gap: 2px; } }
 .menu-barra .cinta-menu .grupo-menu { font-size: 11px; color: var(--texto-suave); padding: 6px 10px 2px; text-transform: uppercase; letter-spacing: .4px; }
 .separador-barra { width: 1px; background: rgba(255,255,255,.18); margin: 4px 6px; }
 .archivo button[aria-pressed="true"] { border-color: #5fc8e8; color: #fff; }
@@ -189,7 +196,7 @@ button { font: inherit; color: inherit; }
 .entrada-texto.invalida { border-color: var(--error); background: var(--error-fondo); }
 .mensaje-campo { color: var(--error); font-size: 11px; margin-top: 3px; }
 .aviso-flotante {
-  position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 50;
+  position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 200;
   background: #1b2230; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.2);
 }
 
@@ -339,7 +346,7 @@ button { font: inherit; color: inherit; }
 .paso-previa { font-size: 12px; color: var(--texto-suave); min-height: 16px; margin-top: 4px; }
 .paso-previa.con-error, .paso-error { color: #b42318; }
 .paso-error { margin: 4px 14px; font-size: 12px; }
-.paso-fichas { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow: auto; }
+.paso-fichas { display: flex; flex-wrap: wrap; gap: 4px; max-height: 220px; overflow-y: scroll; padding: 4px; border: 1px solid var(--borde, #e3e6ea); border-radius: 4px; resize: vertical; }
 .ficha { font: inherit; font-size: 12px; border: 1px solid var(--borde); background: var(--panel); border-radius: 12px; padding: 2px 8px; cursor: pointer; }
 .ficha:hover, .funcion:hover { background: var(--acento-suave); }
 .ficha.operador { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-width: 26px; }
@@ -372,7 +379,7 @@ button { font: inherit; color: inherit; }
 .paso-faltante-marco { display: flex; align-items: center; gap: 4px; color: var(--texto-suave); }
 
 /* ---------- Exportar ---------- */
-.exportar-acciones { display: flex; gap: 4px; margin-top: 4px; opacity: .25; transition: opacity .15s; }
+.exportar-acciones { display: flex; gap: 4px; margin-top: 4px; opacity: .75; transition: opacity .15s; }
 .tabla-apa:hover > .exportar-acciones, .grafico:hover > .exportar-acciones, .exportar-acciones:focus-within { opacity: 1; }
 .exportar-acciones .accion { font-size: 11px; padding: 2px 8px; }
 

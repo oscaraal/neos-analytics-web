@@ -19,7 +19,7 @@
   "datos.mas_filas": "Mostrar más filas ({mostradas} de {total})",
   "datos.error_lectura": "No se pudo leer el archivo: {detalle}",
   "datos.recodificado": "El archivo no estaba en UTF-8; se leyó como Windows-1252 (Excel en Windows).",
-  "datos.reemplazar": "Abrir otra base cierra los análisis de la base actual. ¿Continuar?",
+  "datos.reemplazar": "Abrir otra base cierra los análisis y los pasos de datos de la base actual (guarde antes el proyecto si los quiere conservar). ¿Continuar?",
   "datos.tipo.numerica": "Numérica",
   "datos.tipo.texto": "Texto",
   "datos.ausentes": "{n} ausentes",
@@ -646,7 +646,7 @@
   "funcion.centrar": "resta la media",
   "funcion.grupos_cuantil": "grupos por cuantil: 1 el más bajo (5 = quintiles)",
   "funcion.duplicado": "verdadero desde la segunda vez que se repite (sin variables: el caso entero)",
-  "funcion.linea_recta": "verdadero si todas las respuestas son iguales",
+  "funcion.linea_recta": "verdadero si todas las respuestas contestadas son iguales (los vacíos no cuentan)",
   "funcion.en": "verdadero si el valor está en la lista",
   "funcion.fila": "número de fila",
   "funcion.rezago": "el valor de k filas antes",
@@ -802,5 +802,9 @@
   "paso.funcion.primero": "primer valor",
   "paso.funcion.ultimo": "último valor",
   "paso.funcion.moda": "moda",
-  "paso.funcion.dias_desde_ultima": "días desde la última fecha (recencia)"
+  "paso.funcion.dias_desde_ultima": "días desde la última fecha (recencia)",
+  "funcion.NA": "valor faltante (vacío)",
+  "paso.res.agregar_incompletos": "⚠ Periodo incompleto (menos días con datos que los demás): {periodos}. Considere quitarlo con un filtro.",
+  "reporte.tecnica_ninguna": "Ninguna en particular",
+  "reporte.falta_texto": "Escriba al menos qué hizo y qué pasó."
 }

@@ -19,7 +19,7 @@
   "datos.mas_filas": "Show more rows ({mostradas} of {total})",
   "datos.error_lectura": "The file could not be read: {detalle}",
   "datos.recodificado": "The file was not UTF-8; it was read as Windows-1252 (Excel on Windows).",
-  "datos.reemplazar": "Opening another data file closes the analyses of the current one. Continue?",
+  "datos.reemplazar": "Opening another data file closes the analyses and data steps of the current one (save the project first to keep them). Continue?",
   "datos.tipo.numerica": "Numeric",
   "datos.tipo.texto": "Text",
   "datos.ausentes": "{n} missing",
@@ -646,7 +646,7 @@
   "funcion.centrar": "subtracts the mean",
   "funcion.grupos_cuantil": "quantile groups: 1 is the lowest (5 = quintiles)",
   "funcion.duplicado": "true from the second time it repeats (no variables: the whole case)",
-  "funcion.linea_recta": "true if all answers are the same",
+  "funcion.linea_recta": "true if all answered items are the same (blanks do not count)",
   "funcion.en": "true if the value is in the list",
   "funcion.fila": "row number",
   "funcion.rezago": "the value k rows before",
@@ -802,5 +802,9 @@
   "paso.funcion.primero": "first value",
   "paso.funcion.ultimo": "last value",
   "paso.funcion.moda": "mode",
-  "paso.funcion.dias_desde_ultima": "days since the last date (recency)"
+  "paso.funcion.dias_desde_ultima": "days since the last date (recency)",
+  "funcion.NA": "missing value (blank)",
+  "paso.res.agregar_incompletos": "⚠ Incomplete period (fewer days with data than the rest): {periodos}. Consider removing it with a filter.",
+  "reporte.tecnica_ninguna": "None in particular",
+  "reporte.falta_texto": "Write at least what you did and what happened."
 }

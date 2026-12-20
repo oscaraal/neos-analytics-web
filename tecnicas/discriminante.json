@@ -366,6 +366,33 @@
       },
       "puntuaciones": {
         "ocultar": true
+      },
+      "punto_corte": {
+        "titulo": {
+          "es": "Punto de corte (dos grupos)",
+          "en": "Cutting score (two groups)"
+        },
+        "sin_nota_casos": true,
+        "valores": {
+          "mayor": {
+            "es": "Por encima del corte",
+            "en": "Above the cut"
+          },
+          "menor": {
+            "es": "Por debajo del corte",
+            "en": "Below the cut"
+          }
+        },
+        "columnas": {
+          "punto_corte": {
+            "es": "Punto de corte",
+            "en": "Cutting score"
+          },
+          "lado": {
+            "es": "Lado",
+            "en": "Side"
+          }
+        }
       }
     },
     "graficos": {

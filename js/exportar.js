@@ -61,10 +61,8 @@ function leerAnalisis(articulo) {
     for (const h of nodo.children) {
       if (h.classList.contains('tabla-apa')) bloques.push({ tipo: 'tabla', nodo: h, ...leerTabla(h) });
       else if (h.classList.contains('grafico')) {
-        for (const s of h.querySelectorAll(':scope svg')) {
-          if (s.closest('.grafico') !== h || s.closest('button')) continue;
-          bloques.push({ tipo: 'grafico', nodo: h, svg: s, titulo: h.querySelector('h3')?.textContent || '' });
-        }
+        const svgs = svgsDe(h);
+        if (svgs.length) bloques.push({ tipo: 'grafico', nodo: h, svgs, titulo: h.querySelector('h3')?.textContent || '' });
       } else if (h.classList.contains('avisos') || h.classList.contains('interpretacion')) {
         bloques.push({ tipo: 'lista', titulo: h.querySelector('h3')?.textContent || '', elementos: [...h.querySelectorAll('li')].map(li => li.textContent) });
       } else if (h.classList.contains('pendiente')) bloques.push({ tipo: 'parrafo', texto: h.textContent });
@@ -77,25 +75,34 @@ function leerAnalisis(articulo) {
 
 // ---------- Copiar una tabla (Word, Excel, Google Docs) ----------
 
-function tablaHtml(tb) {
+// Cada párrafo lleva su formato completo (sangría 0, interlineado sencillo,
+// sin espacio antes ni después): si no, Word le pone el estilo Normal del
+// documento, que en una plantilla APA tiene doble espacio y sangría, y las
+// columnas se angostan hasta partir las palabras.
+const PARRAFO_FIJO = 'margin:0;text-indent:0;line-height:normal;mso-line-height-rule:at-least;mso-pagination:none';
+
+function tablaHtml(tb, numero = null) {
   anchosColumnas(tb);
   const borde = '1px solid #000';
   const celda = (c, k, ultimaFila, encabezado, primeraFila) => {
     const estilos = [`font-family:'${FUENTE}'`, 'font-size:11pt', 'padding:2pt 6pt', 'vertical-align:top',
+      `width:${(c.ancho / 20).toFixed(1)}pt`, 'white-space:nowrap',
       `text-align:${c.centrado ? 'center' : c.derecha ? 'right' : 'left'}`];
     if (encabezado && primeraFila) estilos.push(`border-top:${borde}`);
     if (encabezado && ultimaFila) estilos.push(`border-bottom:${borde}`);
     if (!encabezado && ultimaFila) estilos.push(`border-bottom:${borde}`);
     const contenido = c.trozos.map(x => x.cursiva ? `<i>${escaparHtml(x.texto)}</i>` : escaparHtml(x.texto)).join('');
     const etiqueta = encabezado ? 'th' : 'td';
-    return `<${etiqueta}${c.abarca > 1 ? ` colspan="${c.abarca}"` : ''} style="${estilos.join(';')};font-weight:normal">${contenido}</${etiqueta}>`;
+    const alinear = `text-align:${c.centrado ? 'center' : c.derecha ? 'right' : 'left'}`;
+    return `<${etiqueta}${c.abarca > 1 ? ` colspan="${c.abarca}"` : ''} width="${Math.round(c.ancho / 15)}" style="${estilos.join(';')};font-weight:normal"><p class="MsoNormal" style="${PARRAFO_FIJO};${alinear};font-family:'${FUENTE}';font-size:11pt">${contenido}</p></${etiqueta}>`;
   };
   const cab = tb.encabezados.map((f, i) => `<tr>${f.map((c, k) => celda(c, k, i === tb.encabezados.length - 1, true, i === 0)).join('')}</tr>`).join('');
   const cuerpo = tb.filas.map((f, i) => `<tr>${f.celdas.map((c, k) => celda(c, k, i === tb.filas.length - 1, false, false)).join('')}</tr>`).join('');
-  const p = (texto, extra = '') => `<p style="font-family:'${FUENTE}';font-size:12pt;margin:0 0 4pt;${extra}">${texto}</p>`;
+  const p = (texto, extra = '') => `<p class="MsoNormal" style="${PARRAFO_FIJO};font-family:'${FUENTE}';font-size:12pt;margin:0 0 4pt;${extra}">${texto}</p>`;
   return [
+    numero ? p(`<b>${escaparHtml(t('exportar.tabla_n', { n: numero }))}</b>`, 'margin-bottom:0') : '',
     tb.titulo ? p(`<i>${escaparHtml(tb.titulo)}</i>`) : '',
-    `<table style="border-collapse:collapse;border:none">${cab}${cuerpo}</table>`,
+    `<table class="MsoNormalTable" border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none;mso-table-layout-alt:fixed">${cab}${cuerpo}</table>`,
     tb.nota ? p(notaHtml(tb.nota), 'margin-top:4pt;font-size:11pt') : ''
   ].join('');
 }
@@ -108,6 +115,7 @@ function notaHtml(nota) {
 
 function tablaTexto(tb) {
   const lineas = [];
+  if (tb.numero) lineas.push(t('exportar.tabla_n', { n: tb.numero }));
   if (tb.titulo) lineas.push(tb.titulo);
   for (const f of tb.encabezados) lineas.push(f.flatMap(c => [c.texto, ...Array(c.abarca - 1).fill('')]).join('\t'));
   for (const f of tb.filas) lineas.push(f.celdas.flatMap(c => [c.texto, ...Array(c.abarca - 1).fill('')]).join('\t'));
@@ -115,9 +123,17 @@ function tablaTexto(tb) {
   return lineas.join('\n');
 }
 
+// Número de la tabla dentro de su análisis (Tabla 1, Tabla 2...), el mismo que
+// lleva en el Word del análisis.
+function numeroTabla(nodo) {
+  const analisis = nodo.closest('.analisis') || document;
+  return [...analisis.querySelectorAll('.tabla-apa')].filter(x => x.querySelector('table')).indexOf(nodo) + 1 || null;
+}
+
 export async function copiarTabla(nodo) {
   const tb = leerTabla(nodo);
-  const html = `<html><body>${tablaHtml(tb)}</body></html>`;
+  tb.numero = numeroTabla(nodo);
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${tablaHtml(tb, tb.numero)}</body></html>`;
   try {
     if (window.ClipboardItem && navigator.clipboard?.write) {
       await navigator.clipboard.write([new ClipboardItem({
@@ -126,7 +142,7 @@ export async function copiarTabla(nodo) {
     } else {
       // Sin ClipboardItem: copiar la selección de una tabla armada fuera de la vista.
       const marco = el('div', { style: 'position:fixed;left:-10000px;top:0' });
-      marco.innerHTML = tablaHtml(tb); // texto ya escapado arriba
+      marco.innerHTML = tablaHtml(tb, tb.numero); // texto ya escapado arriba
       document.body.append(marco);
       const rango = document.createRange(); rango.selectNodeContents(marco);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rango);
@@ -145,9 +161,8 @@ export async function copiarTabla(nodo) {
 const PROPIEDADES = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'opacity',
   'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline'];
 
-// Copia del SVG con los estilos de la hoja escritos en cada elemento y la
-// leyenda (que en pantalla es HTML) dibujada debajo.
-function svgCompleto(svgVivo, caja) {
+// Copia de un SVG con los estilos de la hoja escritos en cada elemento.
+function svgConEstilos(svgVivo) {
   const copia = svgVivo.cloneNode(true);
   const vivos = [svgVivo, ...svgVivo.querySelectorAll('*')];
   const copias = [copia, ...copia.querySelectorAll('*')];
@@ -157,50 +172,94 @@ function svgCompleto(svgVivo, caja) {
     copias[i].setAttribute('style', estilos.map(([p, x]) => `${p}:${x}`).join(';'));
   });
   const caja0 = svgVivo.viewBox?.baseVal;
-  let ancho = caja0?.width || svgVivo.clientWidth || 600;
-  let alto = caja0?.height || svgVivo.clientHeight || 300;
-  const x0 = caja0?.x || 0, y0 = caja0?.y || 0;
+  const ancho = caja0?.width || svgVivo.clientWidth || 600;
+  const alto = caja0?.height || svgVivo.clientHeight || 300;
+  copia.setAttribute('viewBox', `${caja0?.x || 0} ${caja0?.y || 0} ${ancho} ${alto}`);
+  copia.removeAttribute('class');
+  return { copia, ancho, alto };
+}
+
+// Los SVG de un gráfico (uno, o uno por panel, como el correlograma de la serie
+// original y de su primera diferencia).
+export function svgsDe(caja) {
+  return [...caja.querySelectorAll('svg')].filter(x => x.closest('.grafico') === caja && !x.closest('button') && !x.closest('.exportar-acciones'));
+}
+
+// La figura completa en un solo SVG: el título arriba (salvo en Word, donde va
+// como pie de la figura), todos los paneles uno debajo de otro y la leyenda
+// (que en pantalla es HTML) dibujada debajo.
+function svgCompleto(svgs, caja, { conTitulo = true } = {}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const lista = [].concat(svgs).map(svgConEstilos);
+  const ancho = Math.max(...lista.map(x => x.ancho));
+  const raiz = document.createElementNS(NS, 'svg');
+  let y = 0;
+  const titulo = conTitulo ? caja?.querySelector(':scope > h3')?.textContent?.trim() : '';
+  const texto = (contenido, x, yy, estilo) => {
+    const tx = document.createElementNS(NS, 'text');
+    Object.entries({ x, y: yy, style: estilo }).forEach(([k, v]) => tx.setAttribute(k, v));
+    tx.textContent = contenido;
+    return tx;
+  };
+  const grupoTitulo = document.createElementNS(NS, 'g');
+  if (titulo) {
+    // Partir el título en renglones que quepan.
+    const porRenglon = Math.max(20, Math.floor((ancho - 16) / 7.4));
+    const palabras = titulo.split(/\s+/);
+    const renglones = [];
+    let actual = '';
+    for (const w of palabras) {
+      if ((actual + ' ' + w).trim().length > porRenglon && actual) { renglones.push(actual); actual = w; } else actual = (actual + ' ' + w).trim();
+    }
+    if (actual) renglones.push(actual);
+    y = 6;
+    for (const r of renglones) { y += 17; grupoTitulo.append(texto(r, 8, y, 'font-family:Arial, Helvetica, sans-serif;font-size:13px;font-weight:600;fill:#1b2230')); }
+    y += 8;
+  }
+  const cuerpo = document.createElementNS(NS, 'g');
+  for (const { copia, ancho: a, alto: h } of lista) {
+    copia.setAttribute('x', Math.round((ancho - a) / 2)); copia.setAttribute('y', y);
+    copia.setAttribute('width', a); copia.setAttribute('height', h);
+    cuerpo.append(copia);
+    y += h + 4;
+  }
   // Leyenda: muestras de color y textos en filas.
   const leyendas = caja ? [...caja.querySelectorAll('.leyenda')].filter(l => l.closest('.grafico') === caja) : [];
-  const NS = 'http://www.w3.org/2000/svg';
-  let y = y0 + alto + 6;
+  y += 2;
   for (const l of leyendas) {
-    let x = x0 + 8;
+    let x = 8;
     const g = document.createElementNS(NS, 'g');
     for (const nodo of l.childNodes) {
       if (nodo.nodeType === Node.ELEMENT_NODE && nodo.classList.contains('muestra')) {
         const r = document.createElementNS(NS, 'rect');
-        const color = getComputedStyle(nodo).backgroundColor;
+        const cs = getComputedStyle(nodo);
+        const color = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : cs.borderTopColor;
         Object.entries({ x, y: y + 2, width: 10, height: 10, rx: 2, fill: color }).forEach(([k, v]) => r.setAttribute(k, v));
         g.append(r); x += 14;
       } else {
-        const texto = nodo.textContent.trim();
-        if (!texto) continue;
-        const tx = document.createElementNS(NS, 'text');
-        Object.entries({ x, y: y + 11, style: 'font-family:Arial, Helvetica, sans-serif;font-size:11px;fill:#333' }).forEach(([k, v]) => tx.setAttribute(k, v));
-        tx.textContent = texto;
-        g.append(tx); x += texto.length * 6.2 + 12;
-        if (x > x0 + ancho - 60) { x = x0 + 8; y += 16; }
+        const contenido = nodo.textContent.trim();
+        if (!contenido) continue;
+        g.append(texto(contenido, x, y + 11, 'font-family:Arial, Helvetica, sans-serif;font-size:11px;fill:#333'));
+        x += contenido.length * 6.2 + 12;
+        if (x > ancho - 60) { x = 8; y += 16; }
       }
     }
-    copia.append(g);
+    cuerpo.append(g);
     y += 18;
   }
-  if (leyendas.length) alto = y - y0 + 4;
-  copia.setAttribute('viewBox', `${x0} ${y0} ${ancho} ${alto}`);
-  copia.setAttribute('width', ancho); copia.setAttribute('height', alto);
-  copia.setAttribute('xmlns', NS);
-  copia.removeAttribute('class');
-  // Fondo blanco.
+  const alto = Math.ceil(y + 4);
+  raiz.setAttribute('xmlns', NS);
+  raiz.setAttribute('viewBox', `0 0 ${ancho} ${alto}`);
+  raiz.setAttribute('width', ancho); raiz.setAttribute('height', alto);
   const fondo = document.createElementNS(NS, 'rect');
-  Object.entries({ x: x0, y: y0, width: ancho, height: alto, fill: '#ffffff' }).forEach(([k, v]) => fondo.setAttribute(k, v));
-  copia.insertBefore(fondo, copia.firstChild);
-  return { texto: new XMLSerializer().serializeToString(copia), ancho, alto };
+  Object.entries({ x: 0, y: 0, width: ancho, height: alto, fill: '#ffffff' }).forEach(([k, v]) => fondo.setAttribute(k, v));
+  raiz.append(fondo, grupoTitulo, cuerpo);
+  return { texto: new XMLSerializer().serializeToString(raiz), ancho, alto };
 }
 
 // PNG a 3 veces el tamaño en pantalla (cerca de 300 ppp a su tamaño en Word).
-async function svgAPng(svgVivo, caja, escala = 3) {
-  const { texto, ancho, alto } = svgCompleto(svgVivo, caja);
+async function svgAPng(svgs, caja, escala = 3, opciones = {}) {
+  const { texto, ancho, alto } = svgCompleto(svgs, caja, opciones);
   const url = URL.createObjectURL(new Blob([texto], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const img = new Image();
@@ -217,18 +276,18 @@ async function svgAPng(svgVivo, caja, escala = 3) {
   }
 }
 
-export async function guardarGrafico(svgVivo, caja, formato) {
+export async function guardarGrafico(caja, formato) {
   const titulo = caja?.querySelector('h3')?.textContent || 'grafico';
   if (formato === 'svg') {
-    descargar(new Blob([svgCompleto(svgVivo, caja).texto], { type: 'image/svg+xml' }), nombreArchivo(titulo) + '.svg');
+    descargar(new Blob([svgCompleto(svgsDe(caja), caja).texto], { type: 'image/svg+xml' }), nombreArchivo(titulo) + '.svg');
   } else {
-    descargar((await svgAPng(svgVivo, caja)).blob, nombreArchivo(titulo) + '.png');
+    descargar((await svgAPng(svgsDe(caja), caja)).blob, nombreArchivo(titulo) + '.png');
   }
 }
 
-export async function copiarGrafico(svgVivo, caja) {
+export async function copiarGrafico(caja) {
   try {
-    const { blob } = await svgAPng(svgVivo, caja);
+    const { blob } = await svgAPng(svgsDe(caja), caja);
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     avisoFlotante(t('exportar.grafico_copiado'));
   } catch {
@@ -245,13 +304,12 @@ export function ponerAcciones(cuerpo) {
     tb.append(el('div', { class: 'exportar-acciones' }, copiar));
   }
   for (const g of cuerpo.querySelectorAll('.grafico')) {
-    const s = [...g.querySelectorAll('svg')].find(x => x.closest('.grafico') === g);
-    if (!s || g.querySelector(':scope > .exportar-acciones')) continue;
+    if (!svgsDe(g).length || g.querySelector(':scope > .exportar-acciones')) continue;
     const boton = (clave, accion, fn) => { const b = el('button', { type: 'button', class: 'accion', 'data-exportar': accion }, t(clave)); b.addEventListener('click', fn); return b; };
     g.append(el('div', { class: 'exportar-acciones' },
-      boton('exportar.copiar_grafico', 'copiar-grafico', () => copiarGrafico(s, g)),
-      boton('exportar.png', 'png', () => guardarGrafico(s, g, 'png')),
-      boton('exportar.svg', 'svg', () => guardarGrafico(s, g, 'svg'))));
+      boton('exportar.copiar_grafico', 'copiar-grafico', () => copiarGrafico(g)),
+      boton('exportar.png', 'png', () => guardarGrafico(g, 'png')),
+      boton('exportar.svg', 'svg', () => guardarGrafico(g, 'svg'))));
   }
 }
 
@@ -283,7 +341,7 @@ function anchosColumnas(tb) {
   for (const f of filas) {
     let k = 0;
     for (const c of f) {
-      if (c.abarca === 1) anchos[k] = Math.max(anchos[k], Math.min(4200, 200 + c.texto.length * 115));
+      if (c.abarca === 1) anchos[k] = Math.max(anchos[k], Math.min(4200, 330 + c.texto.length * 125));
       k += c.abarca;
     }
   }
@@ -370,7 +428,7 @@ async function armarDocx({ titulo, subtitulo, secciones }) {
         else { cuerpo.push(tablaXml(b)); }
         if (b.nota) cuerpo.push(notaXml(b.nota)); else cuerpo.push(parrafoXml('', { despues: 120 }));
       } else if (b.tipo === 'grafico') {
-        const png = await svgAPng(b.svg, b.nodo).catch(() => null);
+        const png = await svgAPng(b.svgs, b.nodo, 3, { conTitulo: false }).catch(() => null);
         if (!png) continue;
         nFigura++;
         const rid = `rIdImg${nFigura}`;
@@ -389,16 +447,19 @@ async function armarDocx({ titulo, subtitulo, secciones }) {
   const documento = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${cuerpo.join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const relaciones = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdEstilos" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${imagenes.map(i => `<Relationship Id="${i.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${i.nombre}"/>`).join('')}</Relationships>`;
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdEstilos" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdAjustes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>${imagenes.map(i => `<Relationship Id="${i.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${i.nombre}"/>`).join('')}</Relationships>`;
   return armarZip([
     { nombre: '[Content_Types].xml', contenido: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>` },
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>` },
     { nombre: '_rels/.rels', contenido: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>` },
     { nombre: 'docProps/core.xml', contenido: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${escaparXml(titulo)}</dc:title><dc:creator>NEOS Analytics</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</dcterms:created></cp:coreProperties>` },
     { nombre: 'word/document.xml', contenido: documento },
     { nombre: 'word/styles.xml', contenido: ESTILOS_DOCX },
+    // Modo de Word 2013 en adelante: sin "Modo de compatibilidad" al abrirlo.
+    { nombre: 'word/settings.xml', contenido: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="708"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>` },
     { nombre: 'word/_rels/document.xml.rels', contenido: relaciones },
     ...imagenes.map(i => ({ nombre: `word/${i.nombre}`, contenido: i.bytes }))
   ]);

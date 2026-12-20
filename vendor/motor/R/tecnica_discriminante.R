@@ -169,6 +169,18 @@ tecnica_discriminante <- function(p) {
   if (nh > 0) interpretacion <- c(interpretacion, list(
     aviso(if (acierto_h > 1.25 * azar_h) "discriminante.retencion_mejor_que_azar" else "discriminante.retencion_como_azar",
           acierto = acierto_h, azar = 1.25 * azar_h, q = round(qh, 1), p = stats::pchisq(qh, 1, lower.tail = FALSE))))
+  # Con dos grupos, el punto de corte de la función (Hair et al., 2019): el
+  # promedio de los centroides ponderado por el tamaño del otro grupo, que con
+  # grupos iguales es el punto medio. Un caso con puntuación del lado de un
+  # centroide se asigna a ese grupo.
+  if (length(niveles) == 2) {
+    z <- centroides[[nombres_f[1]]]
+    corte <- (ng[1] * z[2] + ng[2] * z[1]) / sum(ng)
+    tablas <- c(tablas, list(tabla("punto_corte", data.frame(
+      grupo = niveles, casos = ng, centroide = z, punto_corte = corte, lado = ifelse(z > corte, "mayor", "menor")))))
+    interpretacion <- c(interpretacion, list(aviso("discriminante.punto_corte", corte = round(corte, 3),
+                                                   alto = niveles[which.max(z)], bajo = niveles[which.min(z)])))
+  }
   carga <- estructura[order(-abs(estructura$funcion_1)), ]
   altas <- carga$variable[abs(carga$funcion_1) >= op$umbral_carga]
   # Solo si la primera función separa a los grupos tiene sentido decir qué

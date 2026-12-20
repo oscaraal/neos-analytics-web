@@ -94,7 +94,7 @@ export class Rejilla {
           const valor = Array.isArray(col) ? col[i] : col;
           const vacio = valor === null || valor === undefined;
           fila.append(el('td', { class: (tipos[j] === 'numerica' ? 'num' : '') + (vacio ? ' na' : '') },
-            vacio ? '·' : String(valor)));
+            vacio ? '·' : verValor(valor)));
         });
         fragmento.append(fila);
       }
@@ -114,4 +114,11 @@ export class Rejilla {
       this.ocupada = false;
     }
   }
+}
+
+// En la rejilla, un número calculado (pronósticos, puntuaciones) se ve con a lo
+// más 4 decimales; la base guarda el valor completo y así se exporta.
+function verValor(v) {
+  if (typeof v !== 'number' || Number.isInteger(v)) return String(v);
+  return String(+v.toFixed(4));
 }

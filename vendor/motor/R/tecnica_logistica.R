@@ -41,7 +41,7 @@ tecnica_logistica <- function(p) {
   y <- as.integer(as.character(d[[op$dependiente]]) == as.character(evento))
   categoricas <- predictoras[!vapply(d[predictoras], is.numeric, logical(1))]
   for (v in categoricas) {
-    niveles <- sort(unique(d[[v]]))
+    niveles <- niveles_variable(d[[v]], v)  # orden fijado por el usuario, meses en calendario
     ref <- op$referencia[[v]] %||% niveles[1]
     d[[v]] <- stats::relevel(factor(d[[v]], levels = niveles), ref = ref)
   }
@@ -139,7 +139,7 @@ tecnica_logistica <- function(p) {
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(sig)), function(i) {
       aviso(if (sig$exp_b[i] > 1) "logistica.aumenta_probabilidad" else "logistica.reduce_probabilidad",
             termino = sig$termino[i], variable = sig$variable[i], categoria = sig$categoria[i],
-            evento = as.character(evento), exp_b = round(sig$exp_b[i], 3),
+            evento = as.character(evento), dependiente = op$dependiente, exp_b = round(sig$exp_b[i], 3),
             cambio = abs(sig$exp_b[i] - 1))
     }))
   }

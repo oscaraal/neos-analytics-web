@@ -41,10 +41,32 @@ niveles_variable <- function(valores, variable = NULL, base = NULL) {
   presentes <- unique(valores[!is.na(valores)])
   m <- if (!is.null(variable)) meta_variable(base %||% base_activa(), variable) else NULL
   orden <- m$orden
-  if (length(orden) == 0) return(sort(presentes))
+  if (length(orden) == 0) return(orden_natural(presentes))
   orden <- if (is.numeric(presentes)) suppressWarnings(as.numeric(unlist(orden))) else as.character(unlist(orden))
   fijados <- orden[orden %in% presentes]
-  c(fijados, sort(setdiff(presentes, fijados)))
+  c(fijados, orden_natural(setdiff(presentes, fijados)))
+}
+
+# Orden natural de unos valores: números de menor a mayor; meses y días de la
+# semana (en español o inglés, completos o abreviados) en orden de calendario;
+# los demás textos, alfabéticos.
+MESES_TEXTO <- list(
+  c("ene", "enero", "jan", "january"), c("feb", "febrero", "february"), c("mar", "marzo", "march"),
+  c("abr", "abril", "apr", "april"), c("may", "mayo"), c("jun", "junio", "june"), c("jul", "julio", "july"),
+  c("ago", "agosto", "aug", "august"), c("sep", "sept", "set", "septiembre", "setiembre", "september"),
+  c("oct", "octubre", "october"), c("nov", "noviembre", "november"), c("dic", "diciembre", "dec", "december"))
+DIAS_TEXTO <- list(
+  c("lun", "lunes", "mon", "monday"), c("mar", "martes", "tue", "tuesday"), c("mie", "mié", "miercoles", "miércoles", "wed", "wednesday"),
+  c("jue", "jueves", "thu", "thursday"), c("vie", "viernes", "fri", "friday"), c("sab", "sáb", "sabado", "sábado", "sat", "saturday"),
+  c("dom", "domingo", "sun", "sunday"))
+orden_natural <- function(x) {
+  if (!is.character(x) || length(x) < 2) return(sort(x))
+  clave <- sub("\\.$", "", tolower(trimws(x)))
+  for (lista in list(MESES_TEXTO, DIAS_TEXTO)) {
+    pos <- vapply(clave, function(k) { i <- which(vapply(lista, function(n) k %in% n, logical(1))); if (length(i)) i[1] else NA_integer_ }, integer(1))
+    if (!anyNA(pos)) return(x[order(pos)])
+  }
+  sort(x)
 }
 
 #' El texto con que se muestra cada valor: su etiqueta si la tiene.
@@ -128,9 +150,12 @@ funciones_expresion <- function(df, incluidos = rep(TRUE, nrow(df)), filtro = FA
       fuera <- unlist(lapply(as.list(substitute(list(...)))[-1], as.character))
       duplicados_dentro(df[setdiff(names(df), fuera)], incluidos)
     },
+    # Contestó todo igual entre lo que sí contestó (los vacíos no cuentan, como
+    # en la depuración de MKE5034: quien no compró en línea deja vacío ese
+    # bloque). Hacen falta al menos dos respuestas.
     linea_recta = function(...) {
       m <- do.call(cbind, list(...))
-      apply(m, 1, function(r) all(!is.na(r)) && length(unique(r)) == 1)
+      apply(m, 1, function(r) { r <- r[!is.na(r)]; length(r) >= 2 && length(unique(r)) == 1 })
     },
     fila = function() seq_len(n),
     rezago = function(x, k = 1) c(rep(NA, k), utils::head(x, -k)),
@@ -265,7 +290,8 @@ aplicar_paso <- function(nombre, paso) {
       valor <- a[[k]]
       vacio <- is.null(valor) || (is.character(valor) && !nzchar(trimws(valor)))
       for (j in i) nuevo[[j]] <- if (vacio) NA else valor
-      cambiados <- cambiados + length(i)
+      # Se cuentan solo los casos que pasan los filtros (los que se analizan).
+      cambiados <- cambiados + sum(filtro[i])
     }
     plano <- unlist(lapply(nuevo, function(v) if (is.null(v) || (length(v) == 1 && is.na(v))) NA else as.character(v)))
     numeros <- suppressWarnings(as.numeric(plano))
@@ -361,7 +387,8 @@ aplicar_paso <- function(nombre, paso) {
     .neos$filtros[[nombre]] <- NULL
     m <- .neos$meta[[nombre]] %||% list()
     .neos$meta[[nombre]] <- m[intersect(names(m), r$conservar)]
-    resumen <- list(antes = sum(filtro), despues = nrow(df), variables = ncol(df))
+    resumen <- list(antes = sum(filtro), despues = nrow(df), variables = ncol(df),
+                    incompletos = r$incompletos)
   } else if (tipo == "quitar_variable") {
     v <- unlist(paso$variables)
     df <- df[setdiff(names(df), v)]
@@ -531,5 +558,14 @@ agregar_casos <- function(df, paso, meta = NULL) {
     salida[[destino]] <- unname(valores)
   }
   rownames(salida) <- NULL
-  list(datos = salida, conservar = grupos)
+  # Periodos incompletos: el primero o el último con menos días con datos que
+  # la mediana de los periodos (una semana que empieza en jueves).
+  incompletos <- character(0)
+  if (!is.null(fecha) && periodo != "dia") {
+    dias <- tapply(format(fechas, "%Y-%m-%d"), claves[[nombre_periodo]], function(d) length(unique(d)))
+    tipico <- stats::median(dias)
+    extremos <- unique(c(min(names(dias)), max(names(dias))))
+    incompletos <- extremos[dias[extremos] < tipico]
+  }
+  list(datos = salida, conservar = grupos, incompletos = as.list(incompletos))
 }

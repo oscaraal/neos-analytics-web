@@ -29,7 +29,7 @@ tecnica_regresion <- function(p) {
   if (stats::sd(d[[op$dependiente]]) == 0) detener("regresion.dependiente_constante", variable = op$dependiente)
   categoricas <- predictoras[!vapply(d[predictoras], is.numeric, logical(1))]
   for (v in categoricas) {
-    niveles <- sort(unique(d[[v]]))
+    niveles <- niveles_variable(d[[v]], v)  # orden fijado por el usuario, meses en calendario
     ref <- op$referencia[[v]] %||% niveles[1]
     if (!ref %in% niveles) detener("contrato.valor_invalido", opcion = "referencia", valor = ref)
     d[[v]] <- stats::relevel(factor(d[[v]], levels = niveles), ref = ref)

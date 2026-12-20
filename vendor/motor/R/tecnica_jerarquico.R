@@ -95,7 +95,7 @@ tecnica_jerarquico <- function(p) {
       grafico("perfiles", "perfil", "centros_estandarizados", x = "grupo", y = I(colnames(x)))
     ))
     salida$variables_nuevas <- list(list(nombre = "grupo_jerarquico", filas = prep$filas,
-                                         valores = grupo))
+                                         valores = as.character(grupo)))  # categoría, no número
     interpretacion <- c(interpretacion, interpretar_perfiles(perfil, n))
 
     if (isTRUE(op$comparar_kmedias)) {

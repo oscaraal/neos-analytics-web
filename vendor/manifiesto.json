@@ -1,6 +1,6 @@
 {
   "webr": "0.6.1",
-  "motor": "1.0.0",
+  "motor": "1.0.1",
   "archivosR": [
     "avisos.R",
     "contrato.R",
@@ -32,5 +32,5 @@
     "tecnica_valor_vida.R",
     "texto_listas.R"
   ],
-  "preparado": "2026-12-20T20:01:36.557Z"
+  "preparado": "2026-12-20T22:00:56.110Z"
 }

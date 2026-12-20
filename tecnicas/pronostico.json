@@ -575,9 +575,6 @@
           "mostrar",
           "serie"
         ],
-        "ocultar_columnas": [
-          "en_ventana"
-        ],
         "columnas": {
           "error_absoluto": {
             "es": "|Error|",
@@ -590,7 +587,15 @@
           "error_porcentual": {
             "es": "Error %",
             "en": "Error %"
+          },
+          "en_ventana": {
+            "es": "En la evaluación",
+            "en": "In evaluation"
           }
+        },
+        "nota": {
+          "es": "Las medidas de error del resumen usan solo los periodos marcados en la columna En la evaluación.",
+          "en": "The summary error measures use only the periods marked in the In evaluation column."
         }
       },
       "prueba": {
