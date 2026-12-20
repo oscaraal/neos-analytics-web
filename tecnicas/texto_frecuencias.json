@@ -259,6 +259,10 @@
             "es": "todos los textos",
             "en": "all texts"
           }
+        },
+        "nota": {
+          "es": "La columna cuenta cuántas veces aparece cada palabra, no en cuántos textos aparece.",
+          "en": "The column counts how many times each word appears, not how many texts contain it."
         }
       }
     },

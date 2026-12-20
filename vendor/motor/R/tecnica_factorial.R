@@ -83,6 +83,10 @@ tecnica_factorial <- function(p) {
                                    total = prep$casos$total)))
   }
   if (ad$global < op$umbral_kmo) avisos <- c(avisos, list(aviso("factorial.kmo_bajo", kmo = round(ad$global, 3))))
+  # Hair et al. (2019): no menos de 50 casos (de preferencia 100) y al menos
+  # cinco casos por variable.
+  if (n < 50 || n < 5 * ncol(x)) avisos <- c(avisos, list(aviso("factorial.muestra_pequena", casos = n,
+                                                                 variables = ncol(x), razon = round(n / ncol(x), 1))))
   bajas_msa <- msa$variable[msa$msa < op$umbral_kmo]
   if (length(bajas_msa) > 0) avisos <- c(avisos, list(aviso("factorial.msa_bajo", variables = bajas_msa)))
   if (bart$p >= .05) avisos <- c(avisos, list(aviso("factorial.bartlett_no_significativo", p = round(bart$p, 3))))

@@ -331,7 +331,7 @@
   "col.unicidad": "Unicidad",
   "col.factor": "Factor",
   "col.ss_cargas": "Suma de cargas al cuadrado",
-  "col.proporcion": "% de casos",
+  "col.proporcion": "% de varianza",
   "col.correlacion_item_total": "Correlación elemento-total corregida",
   "col.alfa_si_se_elimina": "Alfa si se elimina",
   "col.carga": "Carga",

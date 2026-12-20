@@ -113,10 +113,12 @@ export function mensaje({ clave, valores = {} }) {
     const p = valor(n);
     return typeof p === 'number' && p < 0.001 ? '< .001' : `= ${valorP(p)}`;
   });
-  return plantilla.replace(/\{(\w+)(?::(%|p|a|codigo|\.\d))?\}/g, (_, n, formato) => {
+  return plantilla.replace(/\{(\w+)(?::(%|p|a3|a|codigo|\.\d))?\}/g, (_, n, formato) => {
     const v = valor(n);
     if (v === undefined || v === null) return '';
     if (formato === 'a') return nivel(v);
+    // {x:a3}: coeficiente que no pasa de 1 (alfa de Cronbach), tres decimales sin cero inicial.
+    if (formato === 'a3' && typeof v === 'number') return v.toFixed(3).replace(/^(-?)0\./, '$1.');
     // {x:.2}: número con esos decimales fijos.
     if (formato && formato.startsWith('.') && typeof v === 'number') return numero(v, Number(formato.slice(1)));
     // En una frase, "10%" y no "10.0%".

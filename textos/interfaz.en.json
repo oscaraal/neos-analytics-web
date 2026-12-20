@@ -331,7 +331,7 @@
   "col.unicidad": "Uniqueness",
   "col.factor": "Factor",
   "col.ss_cargas": "Sum of squared loadings",
-  "col.proporcion": "% of cases",
+  "col.proporcion": "% of variance",
   "col.correlacion_item_total": "Corrected item-total correlation",
   "col.alfa_si_se_elimina": "Alpha if deleted",
   "col.carga": "Loading",

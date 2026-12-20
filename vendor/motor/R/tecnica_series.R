@@ -111,7 +111,7 @@ tecnica_pronostico <- function(p) {
   if (!is.null(r$avisos)) avisos <- c(avisos, r$avisos)
   if (any(y[ok] == 0)) avisos <- c(avisos, list(aviso("series.mape_con_ceros")))
   interpretacion <- list(aviso("series.error_pronostico", metodo = op$metodo, mape = round(errores$valor[1], 2),
-                               mad = signif(errores$valor[2], 4), horizonte = op$horizonte))
+                               mad = round(errores$valor[2], 2), horizonte = op$horizonte))
   list(casos = s$casos, opciones = op, tablas = tablas,
        graficos = list(grafico("serie", "lineas", "serie", x = "periodo", y = c("observado", "ajustado"))),
        variables_nuevas = list(), avisos = avisos, interpretacion = interpretacion)

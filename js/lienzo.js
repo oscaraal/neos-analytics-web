@@ -34,9 +34,11 @@ export class Lienzo {
     this.ayuda = el('div', { class: 'ayuda-campo lienzo-ayuda' });
     this.svg = svg('svg', { class: 'lienzo-svg', viewBox: `0 0 ${LIENZO.ancho} ${LIENZO.alto}`, tabindex: 0, role: 'application',
       'aria-label': t('modelo.lienzo') });
-    this.marco = el('div', { class: 'lienzo-marco' }, this.svg);
-    this.mensaje = el('div', { class: 'mensaje-campo', hidden: true });
-    this.nodo = el('div', { class: 'lienzo' }, el('div', { class: 'caja-titulo' }, t('modelo.titulo')), barra, this.ayuda, this.mensaje, this.marco);
+    // El mensaje flota sobre la orilla de arriba del lienzo: si ocupara su
+    // propio renglón, el lienzo bajaría al aparecer y subiría al quitarse.
+    this.mensaje = el('div', { class: 'mensaje-campo lienzo-mensaje', role: 'status', hidden: true });
+    this.marco = el('div', { class: 'lienzo-marco' }, this.svg, this.mensaje);
+    this.nodo = el('div', { class: 'lienzo' }, el('div', { class: 'caja-titulo' }, t('modelo.titulo')), barra, this.ayuda, this.marco);
     this.eventos();
     this.cambiarModo('mover');
   }

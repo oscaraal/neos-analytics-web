@@ -12,7 +12,8 @@ const CURSIVAS = /^(p|F|M|W|D|z|t|r|n|N|gl|gl1|gl2|df|df1|df2|χ²|D²|R²)$/;
 
 // Columnas en la escala de la variable (mínimo, mediana, percentiles): llevan
 // decimales aunque todos sus valores sean enteros, para que la fila sea pareja.
-const ESCALA = /^(minimo|maximo|mediana|moda|media|de|p\d+|valor_prueba|diferencia|suma)$/;
+// Lo mismo los estadísticos (EE, intervalos, t, F, tolerancia, VIF...).
+const ESCALA = /^(minimo|maximo|mediana|moda|media|de|p\d+|valor_prueba|diferencia|suma|error_estandar|ee_\w+|ic_\w+|ip_\w+|tolerancia|vif|asimetria|curtosis|z_\w+|estadistico|t|f|d_cohen|b|beta|r|rho|w|d|ks|lilliefors|shapiro\w*)$/;
 // Columnas que son proporciones y se escriben como porcentaje.
 const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|proporcion$|acumulada$|acierto|azar|sensibilidad|especificidad|precision$|retencion|participacion|casos_acumulados$|acuerdo$)/;
 
@@ -34,7 +35,7 @@ function formatoDe(columna, valores) {
 // aciertos como porcentaje.
 function formatoMedida(medida, valor) {
   if (typeof valor !== 'number') return 'texto';
-  if (ENTEROS.has(medida) || /^casos/.test(medida) || medida === 'variables' || medida === 'iteraciones' || /(^|_)gl\d?$/.test(medida) || /^(verdaderos|falsos)_/.test(medida)) return 'entero';
+  if (ENTEROS.has(medida) || /^casos/.test(medida) || medida === 'variables' || medida === 'iteraciones' || medida === 'longitud' || medida === 'periodos' || /(^|_)gl\d?$/.test(medida) || /^(verdaderos|falsos)_/.test(medida)) return 'entero';
   if (PORCENTAJES.test(medida)) return 'porcentaje';
   if (medida === 'p' || /_p$/.test(medida) || /^p_/.test(medida)) return 'p';
   // Un estadístico que vale justo 0 (el límite de un intervalo) lleva decimales.

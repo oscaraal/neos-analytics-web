@@ -10,7 +10,7 @@ export function el(etiqueta, atributos = {}, ...hijos) {
     else if (k === 'style') nodo.style.cssText = v;
     else nodo.setAttribute(k, v === true ? '' : v);
   }
-  for (const h of hijos.flat()) {
+  for (const h of hijos.flat(Infinity)) {
     if (h === null || h === undefined || h === false) continue;
     nodo.append(h instanceof Node ? h : document.createTextNode(String(h)));
   }
@@ -23,7 +23,7 @@ export function svg(etiqueta, atributos = {}, ...hijos) {
   for (const [k, v] of Object.entries(atributos)) {
     if (v !== undefined && v !== null) nodo.setAttribute(k, v);
   }
-  for (const h of hijos.flat()) {
+  for (const h of hijos.flat(Infinity)) {
     if (h === null || h === undefined) continue;
     nodo.append(h instanceof Node ? h : document.createTextNode(String(h)));
   }

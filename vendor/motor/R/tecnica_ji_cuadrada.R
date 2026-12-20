@@ -55,7 +55,7 @@ tecnica_ji_cuadrada <- function(p) {
   p_val <- pruebas$p[1]
   clave <- if (p_val < op$alfa) "ji_cuadrada.asociacion_significativa" else "ji_cuadrada.asociacion_no_significativa"
   destacadas <- contingencia[abs(contingencia$residuo_ajustado) > 1.96, 1:2]
-  interpretacion <- list(aviso(clave, fila = variables[1], columna = variables[2], ji2 = round(ji2, 2),
+  interpretacion <- list(aviso(clave, fila = variables[1], columna = variables[2], ji2 = round(ji2, 3),
                                gl = gl, p = p_val, v = round(v, 3), tamano = tamano_v(v, min(dim(obs)) - 1)))
   if (p_val < op$alfa && nrow(destacadas) > 0) {
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(destacadas)), function(i) {

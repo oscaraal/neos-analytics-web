@@ -251,7 +251,13 @@
           "es": "Tamaño de los grupos",
           "en": "Cluster sizes"
         },
-        "sin_nota_casos": true
+        "sin_nota_casos": true,
+        "columnas": {
+          "proporcion": {
+            "es": "% de casos",
+            "en": "% of cases"
+          }
+        }
       },
       "centros_estandarizados": {
         "titulo": {

@@ -160,7 +160,7 @@ tecnica_regresion <- function(p) {
   if (!is.null(sw) && sw$p.value < op$alfa || ks$p < op$alfa) avisos <- c(avisos, list(aviso("regresion.residuos_no_normales")))
   if (stats::pchisq(bp, k, lower.tail = FALSE) < op$alfa) avisos <- c(avisos, list(aviso("regresion.heterocedasticidad")))
   if (bg$p < op$alfa) avisos <- c(avisos, list(aviso("regresion.autocorrelacion", dw = round(dw, 2))))
-  if (nrow(casos_tab) > 0) avisos <- c(avisos, list(aviso("regresion.casos_marcados", casos = nrow(casos_tab),
+  if (nrow(casos_tab) > 0) avisos <- c(avisos, list(aviso("regresion.casos_marcados", casos = nrow(casos_tab) + recortados,
                                                           umbral = op$umbral_residuo)))
 
   p_mod <- resumen$valor[resumen$medida == "p"]

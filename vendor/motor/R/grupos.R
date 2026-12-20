@@ -60,8 +60,12 @@ interpretar_perfiles <- function(perfil, n) {
     bajas <- colnames(cz)[cz[g, ] <= -0.5]
     # Sin variables de un lado la frase cambia ("solo por encima", "cerca
     # del promedio en todo") para no dejar una lista vacía.
-    clave <- if (length(altas) && length(bajas)) "grupos.perfil" else if (length(altas)) "grupos.perfil_solo_altas" else
-      if (length(bajas)) "grupos.perfil_solo_bajas" else "grupos.perfil_promedio"
+    # Si ese lado abarca todas las variables, no hay "lo demás" que nombrar.
+    todas <- ncol(cz)
+    clave <- if (length(altas) && length(bajas)) "grupos.perfil" else
+      if (length(altas)) (if (length(altas) == todas) "grupos.perfil_solo_altas_unica" else "grupos.perfil_solo_altas") else
+      if (length(bajas)) (if (length(bajas) == todas) "grupos.perfil_solo_bajas_unica" else "grupos.perfil_solo_bajas") else
+      "grupos.perfil_promedio"
     salida <- c(salida, list(aviso(clave, grupo = g, casos = tam[g], altas = I(altas), bajas = I(bajas))))
   }
   salida

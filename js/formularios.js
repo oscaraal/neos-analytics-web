@@ -102,7 +102,7 @@ export function loQueFalta(spec, estado) {
   const opciones = camposDeSecciones(spec)
     .filter(c => c.destino && c.requerido && campoVisible(c, estado) && !(c.si_vacios && c.si_vacios.some(id => (estado.campos[id] || []).length > 0)))
     .filter(c => estado.valores[c.id] === null || estado.valores[c.id] === undefined)
-    .map(c => local(c.titulo));
+    .map(c => local(c.falta || c.titulo));
   const todos = [...spec.campos, ...camposDeSecciones(spec)];
   const valorDe = c => (c.tipo === 'variables' ? (estado.campos[c.id] || [])[0] : estado.valores[c.id]);
   const vacio = v => v === null || v === undefined || (Array.isArray(v) && v.length === 0);

@@ -201,6 +201,8 @@ button { font: inherit; color: inherit; }
 }
 @keyframes girar { to { transform: rotate(360deg); } }
 .analisis-cuerpo.actualizando { opacity: .55; transition: opacity .2s; }
+/* Mientras se recalcula, los avisos del cálculo anterior ya no valen. */
+.analisis-cuerpo.actualizando .avisos { display: none; }
 .pendiente { color: var(--texto-suave); font-style: italic; }
 
 .tabla-apa { margin: 6px 0 20px; }
@@ -300,6 +302,7 @@ button { font: inherit; color: inherit; }
 .lienzo-svg[data-modo="mover"] .lienzo-constructo { cursor: move; }
 .lienzo-svg .lienzo-flecha, .lienzo-svg .lienzo-indicador { cursor: pointer; }
 .lienzo-nombre { position: absolute; width: 120px; z-index: 3; }
+.lienzo-mensaje { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 4; margin: 0; padding: 4px 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--error); border-radius: 4px; }
 .lienzo-error { position: absolute; z-index: 3; background: var(--panel); padding: 2px 4px; max-width: 260px; }
 .lista-palabras { width: 100%; box-sizing: border-box; resize: vertical; font-size: 12px; line-height: 1.4; }
 .fila-palabras { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }

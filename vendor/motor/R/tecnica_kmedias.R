@@ -16,6 +16,8 @@ tecnica_kmedias <- function(p) {
   n <- nrow(x)
   pv <- ncol(x)
   if (k < 1 || k >= n) detener("kmedias.grupos_invalidos", grupos = k, casos = n)
+  distintos <- nrow(unique(x))
+  if (k > distintos) detener("kmedias.pocos_distintos", grupos = k, distintos = distintos)
 
   z <- estandarizar(x, op$estandarizar)
   d <- if (isTRUE(op$silueta)) stats::dist(z) else NULL
@@ -34,10 +36,13 @@ tecnica_kmedias <- function(p) {
   silueta <- function(grupo) silueta_media(grupo, d, op$silueta)
 
   # Codo: de "desde" a "hasta", ampliado si los grupos pedidos caen fuera y
-  # recortado a n - 1 grupos cuando hay pocos casos.
-  hasta <- min(max(op$codo$hasta, k), n - 1)
+  # recortado a n - 1 grupos cuando hay pocos casos, y al número de
+  # combinaciones distintas de valores (kmeans no forma más grupos que eso).
+  hasta <- min(max(op$codo$hasta, k), n - 1, distintos)
   rango <- seq.int(min(op$codo$desde, k), hasta)
-  avisos_codo <- if (hasta < op$codo$hasta) list(aviso("kmedias.codo_recortado", hasta = hasta, casos = n)) else list()
+  avisos_codo <- if (hasta >= op$codo$hasta) list() else if (hasta == distintos && distintos < n - 1)
+    list(aviso("kmedias.codo_recortado_distintos", hasta = hasta)) else
+    list(aviso("kmedias.codo_recortado", hasta = hasta, casos = n))
   corridas <- lapply(rango, correr)
   scd <- vapply(corridas, function(m) m$tot.withinss, numeric(1))
   sct <- corridas[[1]]$totss

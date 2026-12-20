@@ -53,6 +53,8 @@ tecnica_prueba_t <- function(p) {
     g <- base[[op$grupo]]
     niveles <- if (!is.null(op$niveles)) unlist(op$niveles) else sort(unique(g[!is.na(g)]))
     if (length(niveles) != 2) detener("prueba_t.grupo_no_dicotomico", grupo = op$grupo, niveles = length(niveles))
+    sin_grupo <- sum(is.na(g))
+    if (sin_grupo > 0) avisos <- c(avisos, list(aviso("datos.sin_grupo", casos = sin_grupo, grupo = op$grupo)))
     desc <- list(); lev <- list(); pr <- list(); interpretacion <- list()
     for (v in variables) {
       usar <- !is.na(base[[v]]) & !is.na(g) & g %in% niveles

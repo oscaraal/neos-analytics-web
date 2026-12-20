@@ -76,6 +76,7 @@ tecnica_descriptivos <- function(p) {
   tab <- do.call(rbind, filas)
   if (is.null(op$grupo)) tab$grupo <- NULL
   avisos <- list()
+  if (!is.null(op$grupo) && sum(is.na(g)) > 0) avisos <- c(avisos, list(aviso("datos.sin_grupo", casos = sum(is.na(g)), grupo = op$grupo)))
   vacias <- unique(tab$variable[tab$validos == 0])
   if (length(vacias) > 0) avisos <- c(avisos, list(aviso("datos.variable_vacia", variables = vacias)))
   list(

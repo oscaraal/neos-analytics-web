@@ -266,16 +266,30 @@ tecnica_homocedasticidad <- function(p) {
   if (length(no_num) > 0) detener("datos.variable_no_numerica", variables = no_num)
   g <- factor(prep$datos[[op$grupo]])
   if (nlevels(g) < 2) detener("anova.pocos_grupos", grupos = nlevels(g))
+  ng <- table(g)
+  if (any(ng < 2)) detener("anova.grupo_pequeno", grupos = names(ng)[ng < 2])
+  # Si dentro de cada grupo todos los casos se alejan lo mismo de su media
+  # (por ejemplo, grupos de dos casos o sin variación), Levene no tiene
+  # varianza de error: F y p quedan en blanco con un aviso.
+  sin_error <- character(0)
   lev <- do.call(rbind, lapply(variables, function(v) {
     l <- levene(x[[v]], g)
+    z <- abs(x[[v]] - stats::ave(x[[v]], g))
+    resto <- sum((z - stats::ave(z, g))^2)
+    if (!is.finite(l$f) || resto <= 1e-12 * max(1, sum(z^2))) {
+      sin_error <<- c(sin_error, v)
+      l$f <- NA_real_; l$p <- NA_real_
+    }
     data.frame(variable = v, f = l$f, gl1 = l$gl1, gl2 = l$gl2, p = l$p)
   }))
   tablas <- list(tabla("levene", lev))
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
                                                                 excluidos = prep$casos$excluidos, total = prep$casos$total)))
-  distintas <- lev$variable[lev$p < op$alfa]
-  interpretacion <- list(aviso(if (length(distintas) > 0) "homocedasticidad.levene_distintas" else
+  if (length(sin_error) > 0) avisos <- c(avisos, list(aviso("homocedasticidad.levene_no_calculable", variables = sin_error)))
+  distintas <- lev$variable[which(lev$p < op$alfa)]
+  calculadas <- lev$variable[!is.na(lev$p)]
+  interpretacion <- if (length(calculadas) == 0) list() else list(aviso(if (length(distintas) > 0) "homocedasticidad.levene_distintas" else
     "homocedasticidad.levene_iguales", variables = distintas, grupo = op$grupo))
   if (length(variables) >= 2) {
     bm <- m_box(as.matrix(x), g)

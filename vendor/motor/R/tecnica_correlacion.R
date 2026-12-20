@@ -46,6 +46,7 @@ tecnica_correlacion <- function(p) {
   interpretacion <- lapply(which(!is.na(tab$p) & tab$p < op$alfa), function(i) {
     aviso(if (tab$r[i] > 0) "correlacion.positiva" else "correlacion.negativa",
           variable_1 = tab$variable_1[i], variable_2 = tab$variable_2[i], r = round(tab$r[i], 3),
+          simbolo = if (op$metodo == "spearman") "\u03c1" else "r",
           tamano = tamano_r(tab$r[i]))
   })
   list(casos = prep$casos, opciones = op, tablas = list(tabla("correlaciones", tab)),

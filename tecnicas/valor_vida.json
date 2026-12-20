@@ -122,7 +122,11 @@
           "si_vacios": [
             "retencion",
             "abandono"
-          ]
+          ],
+          "falta": {
+            "es": "Retención para todos (o una variable de retención o de abandono)",
+            "en": "Retention for everyone (or a retention or churn variable)"
+          }
         },
         {
           "tipo": "numero",

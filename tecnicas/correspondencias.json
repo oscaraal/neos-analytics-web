@@ -147,7 +147,13 @@
           "es": "Inercia por dimensión",
           "en": "Inertia by dimension"
         },
-        "sin_nota_casos": true
+        "sin_nota_casos": true,
+        "columnas": {
+          "proporcion": {
+            "es": "% de inercia",
+            "en": "% of inertia"
+          }
+        }
       },
       "puntos": {
         "titulo": {

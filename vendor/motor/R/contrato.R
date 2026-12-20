@@ -63,7 +63,7 @@ ejecutar <- function(peticion) {
     },
     error = function(e) {
       list(contrato = VERSION_CONTRATO, tecnica = tecnica, estado = "error",
-           avisos = list(aviso("motor.error_interno", detalle = conditionMessage(e))))
+           avisos = list(aviso("motor.error_interno", detalle = sub("[.[:space:]]+$", "", conditionMessage(e)))))
     }
   )
   resultado$versiones <- versiones()
@@ -92,7 +92,7 @@ sesion_json <- function(funcion, ...) {
     list(estado = "ok", valor = valor)
   },
   neos_error = function(e) list(estado = "error", avisos = list(list(clave = e$clave, valores = e$valores))),
-  error = function(e) list(estado = "error", avisos = list(aviso("motor.error_interno", detalle = conditionMessage(e)))))
+  error = function(e) list(estado = "error", avisos = list(aviso("motor.error_interno", detalle = sub("[.[:space:]]+$", "", conditionMessage(e))))))
   jsonlite::toJSON(salida, auto_unbox = TRUE, digits = NA, null = "null", na = "null")
 }
 

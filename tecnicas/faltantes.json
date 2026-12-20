@@ -140,8 +140,8 @@
         },
         "sin_nota_casos": true,
         "nota": {
-          "es": "✕ indica dato perdido.",
-          "en": "✕ marks a missing value."
+          "es": "Sí indica dato perdido.",
+          "en": "Yes marks a missing value."
         },
         "columnas": {
           "porcentaje": {
