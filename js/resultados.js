@@ -104,7 +104,8 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
   if (destacar) ocultas = new Set([...ocultas, destacar]);
   const iDestacar = destacar ? columnas.indexOf(destacar) : -1;
   const visibles = columnas.map((c, i) => ({ c, i })).filter(({ c }) => !ocultas.has(c));
-  const iMedida = columnas.indexOf('medida');
+  // Tablas de dos columnas (medida o parámetro, valor): formato por fila.
+  const iMedida = columnas.indexOf('medida') >= 0 ? columnas.indexOf('medida') : columnas.indexOf('parametro');
   const formatos = visibles.map(({ c, i }) => formatoDe(c, filas.map(f => f[i])));
   const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, encabezado(tituloColumna(c, propios)))));
   const cuerpo = el('tbody');
