@@ -1,0 +1,110 @@
+{
+  "tecnica": "prueba_t",
+  "fijas": {
+    "tipo": "una_muestra"
+  },
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "valor_prueba",
+          "destino": "opciones.valor_prueba",
+          "defecto": 0,
+          "titulo": {
+            "es": "Valor de prueba",
+            "en": "Test value"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "medias",
+              "marcada": true,
+              "titulo": {
+                "es": "Medias con intervalo de confianza",
+                "en": "Means with confidence interval"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "prueba": {
+        "titulo": {
+          "es": "Prueba t de una muestra",
+          "en": "One-sample t test"
+        },
+        "columnas": {
+          "ic_inferior": {
+            "es": "IC inferior de la diferencia",
+            "en": "Difference lower CI"
+          },
+          "ic_superior": {
+            "es": "IC superior de la diferencia",
+            "en": "Difference upper CI"
+          }
+        }
+      }
+    },
+    "graficos": {
+      "medias": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

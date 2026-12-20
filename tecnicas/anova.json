@@ -1,0 +1,185 @@
+{
+  "tecnica": "anova",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Variable dependiente",
+        "en": "Dependent variable"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "grupo",
+      "destino": "opciones.grupo",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Factor (grupos)",
+        "en": "Factor (groups)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa",
+          "destino": "opciones.alfa",
+          "defecto": 0.05,
+          "minimo": 0.001,
+          "maximo": 0.2,
+          "titulo": {
+            "es": "Nivel de significancia",
+            "en": "Significance level"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa_levene",
+          "destino": "opciones.alfa_levene",
+          "defecto": 0.05,
+          "minimo": 0.001,
+          "maximo": 0.2,
+          "titulo": {
+            "es": "Nivel de significancia de Levene",
+            "en": "Levene significance level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "medias",
+              "marcada": true,
+              "titulo": {
+                "es": "Medias con intervalo de confianza",
+                "en": "Means with confidence interval"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "grupos": {
+        "titulo": {
+          "es": "Descriptivos por grupo",
+          "en": "Group descriptives"
+        }
+      },
+      "levene": {
+        "titulo": {
+          "es": "Prueba de Levene de igualdad de varianzas",
+          "en": "Levene's test of equality of variances"
+        },
+        "sin_nota_casos": true
+      },
+      "anova": {
+        "titulo": {
+          "es": "ANOVA de un factor",
+          "en": "One-way ANOVA"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "fuente"
+        ]
+      },
+      "welch": {
+        "titulo": {
+          "es": "Prueba robusta de Welch",
+          "en": "Welch's robust test"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "prueba"
+        ]
+      },
+      "efecto": {
+        "titulo": {
+          "es": "Tamaño del efecto",
+          "en": "Effect size"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      },
+      "post_hoc": {
+        "titulo": {
+          "es": "Comparaciones post hoc",
+          "en": "Post hoc comparisons"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "prueba"
+        ],
+        "destacar": "destacada",
+        "nota": {
+          "es": "La fila resaltada es la que corresponde según la prueba de Levene.",
+          "en": "The highlighted row is the one Levene's test points to."
+        },
+        "columnas": {
+          "error_estandar": {
+            "es": "EE de la diferencia",
+            "en": "SE of difference"
+          }
+        }
+      }
+    },
+    "graficos": {
+      "medias": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

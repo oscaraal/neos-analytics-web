@@ -1,0 +1,170 @@
+{
+  "tecnica": "ji_cuadrada",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "fila",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Filas",
+        "en": "Rows"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "columna",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Columnas",
+        "en": "Columns"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "celdas",
+      "titulo": {
+        "es": "Celdas",
+        "en": "Cells"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "celdas",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "observada",
+              "marcada": true,
+              "titulo": {
+                "es": "Frecuencia observada",
+                "en": "Observed count"
+              }
+            },
+            {
+              "valor": "esperada",
+              "marcada": false,
+              "titulo": {
+                "es": "Frecuencia esperada",
+                "en": "Expected count"
+              }
+            },
+            {
+              "valor": "porcentaje_fila",
+              "marcada": true,
+              "titulo": {
+                "es": "Porcentaje de la fila",
+                "en": "Row percent"
+              }
+            },
+            {
+              "valor": "porcentaje_columna",
+              "marcada": false,
+              "titulo": {
+                "es": "Porcentaje de la columna",
+                "en": "Column percent"
+              }
+            },
+            {
+              "valor": "porcentaje_total",
+              "marcada": false,
+              "titulo": {
+                "es": "Porcentaje del total",
+                "en": "Total percent"
+              }
+            },
+            {
+              "valor": "residuo_ajustado",
+              "marcada": false,
+              "titulo": {
+                "es": "Residuo ajustado",
+                "en": "Adjusted residual"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "barras_agrupadas",
+              "marcada": true,
+              "titulo": {
+                "es": "Barras agrupadas",
+                "en": "Grouped bars"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "contingencia": {
+        "titulo": {
+          "es": "Tabla de contingencia",
+          "en": "Contingency table"
+        },
+        "cruzada": {
+          "mostrar_segun": "celdas"
+        }
+      },
+      "pruebas": {
+        "titulo": {
+          "es": "Pruebas de ji cuadrada",
+          "en": "Chi-square tests"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "prueba"
+        ]
+      },
+      "efecto": {
+        "titulo": {
+          "es": "Tamaño del efecto",
+          "en": "Effect size"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      }
+    },
+    "graficos": {
+      "barras_agrupadas": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

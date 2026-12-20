@@ -1,0 +1,66 @@
+{
+  "tecnica": "frecuencias",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "barras",
+              "marcada": true,
+              "titulo": {
+                "es": "Gráfico de barras",
+                "en": "Bar chart"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "frecuencias": {
+        "titulo": {
+          "es": "Frecuencias de {grupo}",
+          "en": "Frequencies for {grupo}"
+        },
+        "dividir_por": "variable",
+        "total": true
+      }
+    },
+    "graficos": {
+      "barras": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "tecnica": "extremos",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "identificador",
+      "destino": "opciones.identificador",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "titulo": {
+        "es": "Identificador de casos",
+        "en": "Case identifier"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "criterios",
+      "titulo": {
+        "es": "Criterios",
+        "en": "Criteria"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "umbral_z",
+          "destino": "opciones.umbral_z",
+          "defecto": null,
+          "minimo": 1,
+          "maximo": 10,
+          "vacio": {
+            "es": "Automático",
+            "en": "Automatic"
+          },
+          "titulo": {
+            "es": "Umbral |z| univariado",
+            "en": "Univariate |z| threshold"
+          },
+          "ayuda": {
+            "es": "Automático: 2.5 con 80 casos o menos y 4 con más (Hair et al., 2019).",
+            "en": "Automatic: 2.5 with 80 cases or fewer, 4 with more (Hair et al., 2019)."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa_mahalanobis",
+          "destino": "opciones.alfa_mahalanobis",
+          "defecto": 0.001,
+          "minimo": 0.0001,
+          "maximo": 0.1,
+          "titulo": {
+            "es": "p de la D² de Mahalanobis",
+            "en": "Mahalanobis D² p"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "rango_z",
+              "marcada": true,
+              "titulo": {
+                "es": "Rango de puntuaciones z",
+                "en": "Range of z scores"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "resumen_univariado": {
+        "titulo": {
+          "es": "Extremos univariados: resumen",
+          "en": "Univariate outliers: summary"
+        }
+      },
+      "univariados": {
+        "titulo": {
+          "es": "Valores extremos univariados",
+          "en": "Univariate outliers"
+        },
+        "sin_nota_casos": true,
+        "vacia": {
+          "es": "Ningún valor pasa el umbral.",
+          "en": "No value exceeds the threshold."
+        }
+      },
+      "resumen_multivariado": {
+        "titulo": {
+          "es": "Extremos multivariados: resumen",
+          "en": "Multivariate outliers: summary"
+        },
+        "sin_nota_casos": true
+      },
+      "multivariados": {
+        "titulo": {
+          "es": "Casos extremos multivariados",
+          "en": "Multivariate outliers"
+        },
+        "sin_nota_casos": true,
+        "vacia": {
+          "es": "Ningún caso pasa el criterio.",
+          "en": "No case meets the criterion."
+        }
+      }
+    },
+    "graficos": {
+      "rango_z": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

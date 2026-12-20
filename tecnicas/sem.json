@@ -1,0 +1,416 @@
+{
+  "tecnica": "sem",
+  "paquetes": [
+    "lavaan"
+  ],
+  "modelo": {
+    "admite": [
+      "numerica"
+    ]
+  },
+  "campos": [],
+  "secciones": [
+    {
+      "id": "estimacion",
+      "titulo": {
+        "es": "Estimación",
+        "en": "Estimation"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "estimador",
+          "destino": "opciones.estimador",
+          "defecto": "maxima_verosimilitud",
+          "titulo": {
+            "es": "Estimador",
+            "en": "Estimator"
+          },
+          "opciones": [
+            {
+              "valor": "maxima_verosimilitud",
+              "titulo": {
+                "es": "Máxima verosimilitud (ML)",
+                "en": "Maximum likelihood (ML)"
+              }
+            },
+            {
+              "valor": "maxima_verosimilitud_robusta",
+              "titulo": {
+                "es": "Máxima verosimilitud robusta (MLR)",
+                "en": "Robust maximum likelihood (MLR)"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "radio",
+          "id": "faltantes",
+          "destino": "faltantes",
+          "defecto": "lista",
+          "titulo": {
+            "es": "Datos faltantes",
+            "en": "Missing data"
+          },
+          "opciones": [
+            {
+              "valor": "lista",
+              "titulo": {
+                "es": "Excluir casos incompletos",
+                "en": "Exclude incomplete cases"
+              }
+            },
+            {
+              "valor": "fiml",
+              "titulo": {
+                "es": "Información completa (FIML)",
+                "en": "Full information (FIML)"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          },
+          "escala": 0.01,
+          "sufijo": "%"
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa",
+          "destino": "opciones.alfa",
+          "defecto": 0.05,
+          "minimo": 0.001,
+          "maximo": 0.2,
+          "titulo": {
+            "es": "Nivel de significancia",
+            "en": "Significance level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "criterios",
+      "titulo": {
+        "es": "Criterios",
+        "en": "Criteria"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "umbral_carga",
+          "destino": "opciones.umbral_carga",
+          "defecto": 0.5,
+          "minimo": 0,
+          "maximo": 1,
+          "titulo": {
+            "es": "Carga estandarizada mínima",
+            "en": "Minimum standardized loading"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "umbral_htmt",
+          "destino": "opciones.umbral_htmt",
+          "defecto": 0.9,
+          "minimo": 0.5,
+          "maximo": 1,
+          "titulo": {
+            "es": "HTMT máximo",
+            "en": "Maximum HTMT"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "indices_modificacion",
+          "destino": "opciones.indices_modificacion",
+          "defecto": 10,
+          "minimo": 1,
+          "maximo": 100,
+          "titulo": {
+            "es": "Índices de modificación a mostrar",
+            "en": "Modification indices to show"
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "mostrar",
+      "titulo": {
+        "es": "Tablas",
+        "en": "Tables"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "mostrar",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "medida",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Fiabilidad y validez convergente",
+                "en": "Reliability and convergent validity"
+              }
+            },
+            {
+              "valor": "cargas",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Cargas",
+                "en": "Loadings"
+              }
+            },
+            {
+              "valor": "discriminante",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Validez discriminante (Fornell y Larcker, HTMT)",
+                "en": "Discriminant validity (Fornell-Larcker, HTMT)"
+              }
+            },
+            {
+              "valor": "indices",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Índices de modificación",
+                "en": "Modification indices"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "modelo",
+              "marcada": true,
+              "titulo": {
+                "es": "Modelo con sus cifras",
+                "en": "Model with its estimates"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "graficos_arriba": true,
+    "tablas": {
+      "ajuste": {
+        "titulo": {
+          "es": "Ajuste del modelo",
+          "en": "Model fit"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "nota": {
+          "es": "Buen ajuste según Hu y Bentler (1999): CFI y TLI de .95 o más, RMSEA de .06 o menos y SRMR de .08 o menos.",
+          "en": "Good fit according to Hu and Bentler (1999): CFI and TLI of .95 or more, RMSEA of .06 or less and SRMR of .08 or less."
+        }
+      },
+      "trayectorias": {
+        "titulo": {
+          "es": "Coeficientes de trayectoria",
+          "en": "Path coefficients"
+        },
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "desde",
+            "hacia"
+          ],
+          "nombre": "trayectoria"
+        },
+        "columnas": {
+          "estimacion": {
+            "es": "B",
+            "en": "B"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          },
+          "estandarizada": {
+            "es": "β",
+            "en": "β"
+          }
+        }
+      },
+      "r2": {
+        "titulo": {
+          "es": "Varianza explicada",
+          "en": "Explained variance"
+        },
+        "sin_nota_casos": true
+      },
+      "fiabilidad": {
+        "titulo": {
+          "es": "Fiabilidad y validez convergente",
+          "en": "Reliability and convergent validity"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "medida"
+        ],
+        "columnas": {
+          "alfa": {
+            "es": "α de Cronbach",
+            "en": "Cronbach's α"
+          },
+          "rho_a": {
+            "es": "ρ_A",
+            "en": "ρ_A"
+          },
+          "fiabilidad_compuesta": {
+            "es": "Fiabilidad compuesta (ρ_C)",
+            "en": "Composite reliability (ρ_C)"
+          },
+          "ave": {
+            "es": "AVE",
+            "en": "AVE"
+          }
+        },
+        "sin_nota_casos": true
+      },
+      "cargas": {
+        "titulo": {
+          "es": "Cargas de los indicadores",
+          "en": "Indicator loadings"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "cargas"
+        ],
+        "sin_nota_casos": true,
+        "columnas": {
+          "estimacion": {
+            "es": "Carga",
+            "en": "Loading"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "estandarizada": {
+            "es": "Estandarizada",
+            "en": "Standardized"
+          }
+        },
+        "nota": {
+          "es": "La primera carga de cada constructo se fija en 1 para darle escala.",
+          "en": "The first loading of each construct is fixed at 1 to set its scale."
+        }
+      },
+      "fornell_larcker": {
+        "titulo": {
+          "es": "Validez discriminante: criterio de Fornell y Larcker",
+          "en": "Discriminant validity: Fornell-Larcker criterion"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "discriminante"
+        ],
+        "triangular": true,
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "En la diagonal, la raíz cuadrada de la AVE; debajo, las correlaciones entre constructos. Cada diagonal debe superar a las correlaciones de su fila y su columna.",
+          "en": "The diagonal shows the square root of the AVE; below it, the correlations between constructs. Each diagonal value should exceed the correlations in its row and column."
+        }
+      },
+      "htmt": {
+        "titulo": {
+          "es": "Validez discriminante: HTMT",
+          "en": "Discriminant validity: HTMT"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "discriminante"
+        ],
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "constructo_1",
+            "constructo_2"
+          ],
+          "nombre": "par",
+          "separador": " – "
+        },
+        "nota": {
+          "es": "Valores menores que {opcion:umbral_htmt} indican validez discriminante (Henseler et al., 2015).",
+          "en": "Values below {opcion:umbral_htmt} indicate discriminant validity (Henseler et al., 2015)."
+        }
+      },
+      "indices_modificacion": {
+        "titulo": {
+          "es": "Índices de modificación",
+          "en": "Modification indices"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "indices"
+        ],
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "izquierda",
+            "operador",
+            "derecha"
+          ],
+          "nombre": "parametro",
+          "separador": " "
+        },
+        "nota": {
+          "es": "Parámetros que mejorarían el ajuste si se liberaran; liberarlos solo si tienen sentido teórico.",
+          "en": "Parameters that would improve fit if freed; free them only if they make theoretical sense."
+        }
+      }
+    },
+    "graficos": {
+      "modelo": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

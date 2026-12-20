@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <script src="coi-serviceworker.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEOS Analytics</title>
+  <link rel="icon" href="imagenes/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="imagenes/neos_logo_64.png">
+  <link rel="apple-touch-icon" href="imagenes/neos_logo_180.png">
+  <link rel="stylesheet" href="estilos/neos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca"><img class="marca-logo" src="imagenes/neos_logo_64.png" alt="" width="26" height="26">NEOS Analytics</div>
+    <nav class="archivo" aria-label="Archivo">
+      <button id="btn-abrir" type="button" data-t="archivo.abrir_datos"></button>
+      <button id="btn-abrir-proyecto" type="button" data-t="archivo.abrir_proyecto"></button>
+      <button id="btn-guardar-proyecto" type="button" data-t="archivo.guardar_proyecto" disabled></button>
+      <input id="entrada-datos" type="file" accept=".csv,.xlsx,.xls,.sav" hidden>
+      <input id="entrada-proyecto" type="file" accept=".neos,.json" hidden>
+    </nav>
+    <div class="idioma" role="group" aria-label="Idioma / Language">
+      <button type="button" data-idioma="es">ES</button>
+      <button type="button" data-idioma="en">EN</button>
+    </div>
+  </header>
+
+  <nav id="menu-tecnicas" class="cinta" aria-label="Análisis"></nav>
+
+  <main class="area">
+    <section id="panel-izquierdo" class="panel-izquierdo">
+      <div id="vista-datos" class="vista-datos"></div>
+      <div id="vista-opciones" class="vista-opciones" hidden></div>
+    </section>
+    <div class="divisor" id="divisor" role="separator" aria-orientation="vertical"></div>
+    <section id="panel-resultados" class="panel-resultados" aria-live="polite"></section>
+  </main>
+
+  <footer class="estado">
+    <span id="estado-motor"></span>
+    <span id="estado-base"></span>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

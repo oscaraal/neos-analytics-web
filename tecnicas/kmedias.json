@@ -1,0 +1,287 @@
+{
+  "tecnica": "kmedias",
+  "paquetes": [
+    "cluster"
+  ],
+  "guardar_si": "guardar",
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables de segmentación",
+        "en": "Segmentation variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "grupos",
+      "titulo": {
+        "es": "Grupos",
+        "en": "Clusters"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "grupos",
+          "destino": "opciones.grupos",
+          "defecto": 3,
+          "minimo": 2,
+          "maximo": 30,
+          "titulo": {
+            "es": "Número de grupos",
+            "en": "Number of clusters"
+          },
+          "ayuda": {
+            "es": "La tabla de criterios dice cuántos sugieren el codo, el BIC y la silueta.",
+            "en": "The criteria table shows what the elbow, BIC and silhouette suggest."
+          },
+          "requerido": true,
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "codo_hasta",
+          "destino": "opciones.codo.hasta",
+          "defecto": 10,
+          "minimo": 3,
+          "maximo": 30,
+          "titulo": {
+            "es": "Revisar el codo hasta",
+            "en": "Check the elbow up to"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "interruptor",
+          "id": "silueta",
+          "destino": "opciones.silueta",
+          "defecto": true,
+          "titulo": {
+            "es": "Calcular la silueta",
+            "en": "Compute silhouette"
+          }
+        }
+      ]
+    },
+    {
+      "id": "algoritmo",
+      "titulo": {
+        "es": "Algoritmo",
+        "en": "Algorithm"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "estandarizar",
+          "destino": "opciones.estandarizar",
+          "defecto": "de_muestral",
+          "titulo": {
+            "es": "Escala de las variables",
+            "en": "Variable scaling"
+          },
+          "opciones": [
+            {
+              "valor": "de_muestral",
+              "titulo": {
+                "es": "Estandarizar (z con la DE muestral)",
+                "en": "Standardize (z with sample SD)"
+              }
+            },
+            {
+              "valor": "ninguna",
+              "titulo": {
+                "es": "Dejar como están",
+                "en": "Leave as they are"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "inicios",
+          "destino": "opciones.inicios",
+          "defecto": 100,
+          "minimo": 1,
+          "maximo": 1000,
+          "titulo": {
+            "es": "Inicios aleatorios",
+            "en": "Random starts"
+          },
+          "ayuda": {
+            "es": "Se queda con la mejor solución (decisión de Óscar: 100).",
+            "en": "Keeps the best solution (100 by default)."
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "iteraciones",
+          "destino": "opciones.iteraciones",
+          "defecto": 50,
+          "minimo": 10,
+          "maximo": 1000,
+          "titulo": {
+            "es": "Iteraciones máximas",
+            "en": "Maximum iterations"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "semilla",
+          "destino": "opciones.semilla",
+          "defecto": 25,
+          "minimo": 1,
+          "maximo": 999999,
+          "titulo": {
+            "es": "Semilla",
+            "en": "Seed"
+          },
+          "ayuda": {
+            "es": "Con la misma semilla sale la misma solución.",
+            "en": "The same seed gives the same solution."
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar el grupo de cada caso a la base (grupo_kmedias)",
+            "en": "Add each case's cluster to the data (grupo_kmedias)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "perfiles",
+              "marcada": true,
+              "titulo": {
+                "es": "Perfil de los grupos",
+                "en": "Cluster profiles"
+              }
+            },
+            {
+              "valor": "codo",
+              "marcada": true,
+              "titulo": {
+                "es": "Codo",
+                "en": "Elbow"
+              }
+            },
+            {
+              "valor": "silueta",
+              "marcada": true,
+              "titulo": {
+                "es": "Silueta por número de grupos",
+                "en": "Silhouette by number of clusters"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "resumen": {
+        "titulo": {
+          "es": "Resumen de la solución",
+          "en": "Solution summary"
+        },
+        "traducir": [
+          "medida"
+        ]
+      },
+      "criterios": {
+        "titulo": {
+          "es": "Número de grupos según cada criterio",
+          "en": "Number of clusters by criterion"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "criterio",
+          "regla"
+        ]
+      },
+      "codo": {
+        "titulo": {
+          "es": "Codo, BIC y silueta por número de grupos",
+          "en": "Elbow, BIC and silhouette by number of clusters"
+        },
+        "sin_nota_casos": true
+      },
+      "tamanos": {
+        "titulo": {
+          "es": "Tamaño de los grupos",
+          "en": "Cluster sizes"
+        },
+        "sin_nota_casos": true
+      },
+      "centros_estandarizados": {
+        "titulo": {
+          "es": "Centros de los grupos (estandarizados)",
+          "en": "Cluster centers (standardized)"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "En unidades de desviación estándar: 0 es el promedio de todos los casos.",
+          "en": "In standard deviation units: 0 is the mean of all cases."
+        }
+      },
+      "medias": {
+        "titulo": {
+          "es": "Medias de los grupos (escala original)",
+          "en": "Cluster means (original scale)"
+        },
+        "sin_nota_casos": true
+      }
+    },
+    "graficos": {
+      "perfiles": {
+        "mostrar_segun": "graficos"
+      },
+      "codo": {
+        "mostrar_segun": "graficos"
+      },
+      "silueta": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

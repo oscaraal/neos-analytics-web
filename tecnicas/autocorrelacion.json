@@ -1,0 +1,136 @@
+{
+  "tecnica": "autocorrelacion",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "serie",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Serie (filas en orden de tiempo)",
+        "en": "Series (rows in time order)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "rezagos",
+          "destino": "opciones.rezagos",
+          "defecto": null,
+          "minimo": 1,
+          "maximo": 200,
+          "titulo": {
+            "es": "Rezagos",
+            "en": "Lags"
+          },
+          "ayuda": {
+            "es": "Vacío: n/4, hasta 24, como Minitab.",
+            "en": "Empty: n/4, up to 24, as in Minitab."
+          },
+          "vacio": {
+            "es": "Automático",
+            "en": "Automatic"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "estacionalidad",
+          "destino": "opciones.estacionalidad",
+          "defecto": null,
+          "minimo": 2,
+          "maximo": 366,
+          "titulo": {
+            "es": "Periodos por ciclo",
+            "en": "Periods per cycle"
+          },
+          "ayuda": {
+            "es": "12 para meses, 4 para trimestres; sirve para reconocer la estacionalidad.",
+            "en": "12 for months, 4 for quarters; used to recognize seasonality."
+          },
+          "vacio": {
+            "es": "Ninguno",
+            "en": "None"
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "correlograma",
+              "marcada": true,
+              "titulo": {
+                "es": "Correlograma",
+                "en": "Correlogram"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "autocorrelacion": {
+        "titulo": {
+          "es": "Autocorrelaciones: {grupo}",
+          "en": "Autocorrelations: {grupo}"
+        },
+        "dividir_por": "serie",
+        "valores": {
+          "original": {
+            "es": "serie original",
+            "en": "original series"
+          },
+          "primera_diferencia": {
+            "es": "primera diferencia",
+            "en": "first difference"
+          }
+        },
+        "columnas": {
+          "error_estandar": {
+            "es": "EE (Bartlett)",
+            "en": "SE (Bartlett)"
+          },
+          "ljung_box": {
+            "es": "Q de Ljung-Box",
+            "en": "Ljung-Box Q"
+          }
+        }
+      }
+    },
+    "graficos": {
+      "correlograma": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

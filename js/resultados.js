@@ -1,0 +1,348 @@
+// Resultados en formato APA: tablas con líneas horizontales, nota de casos,
+// avisos e interpretación traducidos desde las claves del motor.
+import { t, local, numero, entero, valorP, porcentaje, mensaje } from './i18n.js';
+import { el } from './util.js';
+import { DIBUJOS } from './graficos.js';
+
+const ENTEROS = new Set(['validos', 'perdidos', 'frecuencia', 'n', 'casos', 'gl', 'gl1', 'gl2', 'gl_ji2', 'grupos', 'eventos',
+  'fila', 'extremos', 'patron', 'patrones', 'variables_perdidas', 'afirmaciones', 'factores_sugeridos', 'objetos',
+  'aciertos', 'coincidencias', 'codificados', 'pliegues', 'vocabulario', 'veces', 'textos', 'palabras', 'palabras_distintas']);
+// Símbolos estadísticos que APA escribe en cursiva.
+const CURSIVAS = /^(p|F|M|W|D|z|t|r|n|N|gl|gl1|gl2|df|df1|df2|χ²|D²|R²)$/;
+
+// Columnas en la escala de la variable (mínimo, mediana, percentiles): llevan
+// decimales aunque todos sus valores sean enteros, para que la fila sea pareja.
+const ESCALA = /^(minimo|maximo|mediana|moda|media|de|p\d+|valor_prueba|diferencia|suma)$/;
+// Columnas que son proporciones y se escriben como porcentaje.
+const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|proporcion$|acumulada$|acierto|azar|sensibilidad|especificidad|precision$|retencion|participacion|casos_acumulados$|acuerdo$)/;
+
+function formatoDe(columna, valores) {
+  if (valores.some(v => typeof v === 'boolean')) return 'logico';
+  if (ENTEROS.has(columna)) return 'entero';
+  if (PORCENTAJES.test(columna)) return 'porcentaje';
+  if (columna === 'p' || columna === 'valor_p' || /^p_/.test(columna) || /_p$/.test(columna)) return 'p';
+  if (valores.some(v => typeof v === 'string')) return 'texto';
+  // Una columna en la que todo es entero (conteos, valores de una escala) se
+  // escribe sin decimales.
+  const numeros = valores.filter(v => typeof v === 'number');
+  if (!ESCALA.test(columna) && numeros.length > 0 && numeros.every(v => Number.isInteger(v))) return 'entero';
+  return 'numero';
+}
+
+// En las tablas de dos columnas (medida, valor) cada fila tiene su formato:
+// los grados de libertad y los casos son enteros, la p va como p y los
+// aciertos como porcentaje.
+function formatoMedida(medida, valor) {
+  if (typeof valor !== 'number') return 'texto';
+  if (ENTEROS.has(medida) || /^casos/.test(medida) || medida === 'variables' || medida === 'iteraciones' || /(^|_)gl\d?$/.test(medida) || /^(verdaderos|falsos)_/.test(medida)) return 'entero';
+  if (PORCENTAJES.test(medida)) return 'porcentaje';
+  if (medida === 'p' || /_p$/.test(medida) || /^p_/.test(medida)) return 'p';
+  // Un estadístico que vale justo 0 (el límite de un intervalo) lleva decimales.
+  return 'numero';
+}
+
+function formatear(valor, formato) {
+  if (valor === null || valor === undefined) return '';
+  switch (formato) {
+    case 'entero': return Number.isInteger(valor) ? entero(valor) : numero(valor, 2);
+    case 'logico': return valor === true ? t('tabla.si') : '';
+    case 'porcentaje': return porcentaje(valor);
+    case 'p': return valorP(valor);
+    case 'texto': return String(valor);
+    default: return typeof valor === 'number' ? numero(valor, 3) : String(valor);
+  }
+}
+
+export function tituloColumna(id, propios = {}) {
+  if (propios[id]) return local(propios[id]);
+  const p = /^p(\d+)$/.exec(id);
+  if (p) return t('col.percentil', { n: p[1] });
+  const fn = /^(funcion|dimension|contribucion_a|calidad)_(\d+)$/.exec(id);
+  if (fn) return t(`col.${fn[1]}_n`, { n: fn[2] });
+  const texto = t(`col.${id}`);
+  return texto === `col.${id}` ? id : texto;
+}
+
+// Columnas que se ocultan porque su casilla está desmarcada.
+function columnasOcultas(spec, vista, presentacion, columnas) {
+  const ocultas = new Set();
+  if (!presentacion.mostrar_segun) return ocultas;
+  const campo = (spec.secciones || []).flatMap(s => s.campos).find(c => c.id === presentacion.mostrar_segun);
+  if (!campo) return ocultas;
+  const marcadas = new Set(vista[campo.id] || []);
+  for (const o of campo.opciones) {
+    if (marcadas.has(o.valor)) continue;
+    const gobernadas = o.columnas_patron
+      ? columnas.filter(c => new RegExp(o.columnas_patron).test(c))
+      : (o.columnas || [o.valor]);
+    gobernadas.forEach(c => ocultas.add(c));
+  }
+  return ocultas;
+}
+
+function encabezado(texto) {
+  return CURSIVAS.test(texto) ? el('i', {}, texto) : texto;
+}
+
+// Valores de texto que vienen del motor como códigos (student, welch,
+// entre_grupos): se traducen con valor.<código> si existe.
+function traducirValor(v, propios = {}) {
+  if (typeof v !== 'string') return v;
+  if (propios[v]) return local(propios[v]);
+  // "estacion:2" → valor.estacion_n con n = 2.
+  const conNumero = /^([a-z_]+):(.+)$/.exec(v);
+  if (conNumero && t(`valor.${conNumero[1]}_n`) !== `valor.${conNumero[1]}_n`) return t(`valor.${conNumero[1]}_n`, { n: conNumero[2] });
+  const texto = t(`valor.${v}`);
+  return texto === `valor.${v}` ? v : texto;
+}
+
+function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {} }) {
+  if (filas.length === 0) {
+    return el('div', { class: 'tabla-apa' }, titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
+      el('p', { class: 'tabla-vacia' }, vacia || t('tabla.vacia')));
+  }
+  if (destacar) ocultas = new Set([...ocultas, destacar]);
+  const iDestacar = destacar ? columnas.indexOf(destacar) : -1;
+  const visibles = columnas.map((c, i) => ({ c, i })).filter(({ c }) => !ocultas.has(c));
+  const iMedida = columnas.indexOf('medida');
+  const formatos = visibles.map(({ c, i }) => formatoDe(c, filas.map(f => f[i])));
+  const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, encabezado(tituloColumna(c, propios)))));
+  const cuerpo = el('tbody');
+  let anterior = null;
+  filas.forEach(f => {
+    const clave = repetidos.map(c => f[columnas.indexOf(c)]).join('\u0001');
+    const nuevoBloque = repetidos.length > 0 && clave !== anterior;
+    const clases = [nuevoBloque && anterior !== null ? 'inicio-bloque' : '', iDestacar >= 0 && f[iDestacar] === true ? 'destacada' : ''].join(' ').trim();
+    const tr = el('tr', { class: clases || null });
+    visibles.forEach(({ c, i }, k) => {
+      let v = traducir.includes(c) ? traducirValor(f[i], valores) : f[i];
+      const porFila = c === 'valor' && iMedida >= 0;
+      let texto = formatear(v, porFila ? formatoMedida(f[iMedida], v) : formatos[k]);
+      if (repetidos.includes(c) && !nuevoBloque) texto = '';
+      if (enBlanco && enBlanco(c, v)) texto = '';
+      if (c === 'valor' && !porFila && (v === null || v === undefined)) texto = t('tabla.perdidos');
+      tr.append(el('td', { class: formatos[k] === 'texto' || (c === 'valor' && !porFila) ? 'texto' : (formatos[k] === 'logico' ? 'logico' : '') }, texto));
+    });
+    anterior = clave;
+    cuerpo.append(tr);
+  });
+  if (total) {
+    const suma = i => filas.reduce((a, f) => a + (typeof f[i] === 'number' ? f[i] : 0), 0);
+    const tr = el('tr', { class: 'total' });
+    visibles.forEach(({ c, i }, k) => {
+      let texto = '';
+      if (k === 0) texto = t('tabla.total');
+      else if (c === 'frecuencia') texto = entero(suma(i));
+      else if (c === 'porcentaje' || c === 'porcentaje_valido') texto = porcentaje(suma(i));
+      tr.append(el('td', { class: k === 0 ? 'texto' : '' }, texto));
+    });
+    cuerpo.append(tr);
+  }
+  return el('div', { class: 'tabla-apa' },
+    titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
+    el('table', {}, el('thead', {}, cabeza), cuerpo),
+    nota ? el('div', { class: 'nota' }, nota) : null);
+}
+
+// Tabla de contingencia: el motor la manda larga (una fila por celda); aquí
+// se arma cruzada, con las cifras que el usuario marcó en cada celda.
+function dibujarCruzada(tb, p, vista, nota) {
+  const [cFila, cColumna] = tb.columnas;
+  const iF = 0, iC = 1;
+  const filasV = [...new Set(tb.filas.map(f => f[iF]))];
+  const columnasV = [...new Set(tb.filas.map(f => f[iC]))];
+  const cifras = (vista[p.cruzada.mostrar_segun] || ['observada']);
+  const idx = c => tb.columnas.indexOf(c);
+  const celda = (fv, cv) => tb.filas.find(f => f[iF] === fv && f[iC] === cv);
+  const obs = idx('observada');
+  const totalFila = fv => tb.filas.filter(f => f[iF] === fv).reduce((a, f) => a + f[obs], 0);
+  const totalColumna = cv => tb.filas.filter(f => f[iC] === cv).reduce((a, f) => a + f[obs], 0);
+  const granTotal = tb.filas.reduce((a, f) => a + f[obs], 0);
+  const cabeza1 = el('tr', {}, el('th', { class: 'texto' }, cFila), el('th', { class: 'texto' }, ''),
+    el('th', { colspan: columnasV.length, class: 'centrado' }, cColumna), el('th', {}, ''));
+  const cabeza2 = el('tr', {}, el('th', {}, ''), el('th', {}, ''), columnasV.map(cv => el('th', {}, String(cv))), el('th', {}, t('tabla.total')));
+  const cuerpo = el('tbody');
+  const formato = c => (c === 'observada' ? 'entero' : /^porcentaje/.test(c) ? 'porcentaje' : 'numero');
+  const filasConTotal = [...filasV, null];
+  filasConTotal.forEach(fv => {
+    const lista = fv === null ? ['observada'] : cifras;
+    lista.forEach((c, k) => {
+      const tr = el('tr', { class: [k === 0 ? 'inicio-bloque' : '', fv === null ? 'total' : ''].join(' ').trim() || null });
+      tr.append(el('td', { class: 'texto' }, k === 0 ? (fv === null ? t('tabla.total') : String(fv)) : ''),
+        el('td', { class: 'texto subetiqueta' }, t(`col.${c}`)));
+      for (const cv of columnasV) {
+        const valor = fv === null ? totalColumna(cv) : celda(fv, cv)?.[idx(c)];
+        tr.append(el('td', {}, formatear(valor, formato(c))));
+      }
+      tr.append(el('td', {}, c === 'observada' ? entero(fv === null ? granTotal : totalFila(fv)) : ''));
+      cuerpo.append(tr);
+    });
+  });
+  return el('div', { class: 'tabla-apa' }, el('div', { class: 'tabla-titulo' }, local(p.titulo)),
+    el('table', {}, el('thead', {}, cabeza1, cabeza2), cuerpo), nota ? el('div', { class: 'nota' }, nota) : null);
+}
+
+function notaCasos(casos) {
+  if (!casos) return null;
+  if (casos.tratamiento === 'por_variable') return t('nota.por_variable', { total: entero(casos.total) });
+  if (casos.tratamiento === 'pares') return t('nota.pares', { total: entero(casos.total) });
+  return t('nota.casos', { usados: entero(casos.usados), total: entero(casos.total) });
+}
+
+function bloqueMensajes(lista, clase, titulo) {
+  if (!lista || lista.length === 0) return null;
+  return el('div', { class: clase }, el('h3', {}, titulo), el('ul', {}, lista.map(a => el('li', {}, mensaje(a)))));
+}
+
+// Texto de una nota del formulario, con los valores de la petición:
+// {opcion:corte} pone el punto de corte elegido.
+function notaConOpciones(texto, peticion) {
+  if (!texto) return texto;
+  return texto.replace(/\{opcion:([a-z_]+)\}/g, (_, o) => {
+    const v = peticion?.opciones?.[o];
+    return typeof v === 'number' ? (Number.isInteger(v) ? entero(v) : String(+v.toFixed(4))) : String(v ?? '');
+  });
+}
+
+// Categoría de referencia de cada predictora de texto: la elegida o la
+// primera en orden, que es la que usa el motor.
+function notaReferencias(peticion, base) {
+  if (!peticion || !base) return null;
+  const porNombre = new Map(base.variables.map(v => [v.nombre, v]));
+  const partes = (peticion.variables || []).map(n => porNombre.get(n)).filter(v => v && v.tipo === 'texto')
+    .map(v => `${v.nombre} = ${peticion.opciones?.referencia?.[v.nombre] ?? v.categorias[0]}`);
+  return partes.length ? t('nota.referencias', { lista: partes.join('; ') }) : null;
+}
+
+// Coeficientes: "zona: Residencial" en vez del nombre pegado del motor.
+function terminosLegibles(tb) {
+  const iT = tb.columnas.indexOf('termino'), iV = tb.columnas.indexOf('variable'), iC = tb.columnas.indexOf('categoria');
+  if (iT < 0 || iV < 0 || iC < 0) return tb.filas;
+  return tb.filas.map(f => {
+    if (f[iC] === null || f[iC] === undefined) return f;
+    const g = [...f];
+    g[iT] = `${f[iV]}: ${f[iC]}`;
+    return g;
+  });
+}
+
+// Cargas pequeñas en blanco, como "suprimir coeficientes pequeños" de SPSS:
+// suprimir = { si: [casillas, valor], patron, opcion } con el umbral elegido.
+function celdasEnBlanco(p, vista, peticion, defecto) {
+  if (!p.suprimir || !tablaVisible({ mostrar_si: p.suprimir.si }, vista)) return null;
+  const umbral = peticion?.opciones?.[p.suprimir.opcion] ?? defecto;
+  const patron = new RegExp(p.suprimir.patron);
+  return (c, v) => patron.test(c) && typeof v === 'number' && Math.abs(v) < umbral;
+}
+
+// unir = { columnas: [desde, hacia], nombre, separador }: dos columnas en
+// una ("SERV → SAT").
+function unirColumnas(tb, u) {
+  const idx = u.columnas.map(c => tb.columnas.indexOf(c));
+  if (idx.some(i => i < 0)) return;
+  tb.filas = tb.filas.map(f => [idx.map(i => f[i]).join(u.separador ?? ' → '), ...f.filter((_, i) => !idx.includes(i))]);
+  tb.columnas = [u.nombre, ...tb.columnas.filter((_, i) => !idx.includes(i))];
+}
+
+// Matriz con la primera columna de nombres: se deja en blanco lo que queda
+// arriba de la diagonal (Fornell-Larcker).
+function soloTrianguloInferior(tb) {
+  tb.filas = tb.filas.map((f, r) => f.map((v, j) => (j > r + 1 ? null : v)));
+}
+
+// ¿La tabla se ve? mostrar_si: [casillas, valor] la liga a una casilla.
+function tablaVisible(p, vista) {
+  if (!p.mostrar_si) return true;
+  const [campo, valor] = p.mostrar_si;
+  return (vista[campo] || []).includes(valor);
+}
+
+// Dibuja el resultado completo de un análisis. El contexto trae la petición
+// y la base, para las notas que dependen de lo elegido.
+export function dibujarResultado(resultado, spec, vista, contexto = {}) {
+  const nodos = [];
+  if (resultado.estado === 'interrumpido') return [el('p', { class: 'pendiente' }, t('resultados.interrumpido'))];
+  if (resultado.estado !== 'ok') {
+    nodos.push(bloqueMensajes(resultado.avisos, 'avisos error', t('aviso.titulo')));
+    return nodos.filter(Boolean);
+  }
+  const presentacion = spec.resultados || {};
+  const tablas = new Map((resultado.tablas || []).map(tb => [tb.id, { ...tb, columnas: [].concat(tb.columnas) }]));
+  const tablasOriginales = new Map((resultado.tablas || []).map(tb => [tb.id, { ...tb, columnas: [].concat(tb.columnas) }]));
+  const nota = notaCasos(resultado.casos);
+  let notaPuesta = false;
+  const orden = Object.keys(presentacion.tablas || {});
+  const enOrden = [...tablas.values()].sort((a, b) =>
+    (orden.indexOf(a.id) + 1 || 999) - (orden.indexOf(b.id) + 1 || 999));
+  for (const tb of enOrden) {
+    const p = presentacion.tablas?.[tb.id] || {};
+    if (p.ocultar || !tablaVisible(p, vista)) continue;
+    if (p.unir) unirColumnas(tb, p.unir);
+    if (p.triangular) soloTrianguloInferior(tb);
+    const ocultas = columnasOcultas(spec, vista, p, tb.columnas);
+    (p.ocultar_columnas || []).forEach(c => ocultas.add(c));
+    // segun_opcion: con cierto valor de una opción (Spearman) cambian los
+    // títulos de columna o se ocultan columnas (el intervalo de r).
+    let columnasPropias = p.columnas;
+    for (const regla of p.segun_opcion || []) {
+      if (contexto.peticion?.opciones?.[regla.opcion] !== regla.valor) continue;
+      (regla.ocultar_columnas || []).forEach(c => ocultas.add(c));
+      if (regla.columnas) columnasPropias = { ...(columnasPropias || {}), ...regla.columnas };
+    }
+    if (p.terminos) {
+      tb.filas = terminosLegibles(tb);
+      ocultas.add('variable');
+      ocultas.add('categoria');
+    }
+    if (p.cruzada) {
+      nodos.push(dibujarCruzada(tb, p, vista, notaPuesta ? null : nota));
+    } else if (p.dividir_por) {
+      const i = tb.columnas.indexOf(p.dividir_por);
+      const grupos = [...new Set(tb.filas.map(f => f[i]))];
+      ocultas.add(p.dividir_por);
+      grupos.forEach((g, k) => nodos.push(dibujarTabla({
+        titulo: local(p.titulo).replace('{grupo}', traducirValor(g, p.valores)), columnas: tb.columnas,
+        filas: tb.filas.filter(f => f[i] === g), ocultas, total: p.total, propios: columnasPropias,
+        nota: k === grupos.length - 1 && !notaPuesta ? nota : null
+      })));
+    } else {
+      const suprimidas = celdasEnBlanco(p, vista, contexto.peticion, resultado.opciones?.[p.suprimir?.opcion]);
+      const notas = [notaPuesta || p.sin_nota_casos ? null : nota, notaConOpciones(local(p.nota), contexto.peticion) || null,
+        suprimidas ? notaConOpciones(local(p.suprimir.nota), contexto.peticion) : null,
+        p.nota_referencias ? notaReferencias(contexto.peticion, contexto.base) : null].filter(Boolean).join(' ');
+      nodos.push(dibujarTabla({
+        titulo: local(p.titulo) || tituloColumna(tb.id), columnas: tb.columnas, filas: tb.filas, ocultas,
+        repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
+        nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
+        traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,
+        enBlanco: suprimidas
+      }));
+      if (p.sin_nota_casos) continue;
+    }
+    notaPuesta = true;
+  }
+  // Los gráficos leen las tablas que se unieron o recortaron tal como llegaron.
+  const paraGraficos = new Map([...tablas].map(([id, tb]) => {
+    const p = presentacion.tablas?.[id] || {};
+    return [id, p.unir || p.triangular ? tablasOriginales.get(id) : tb];
+  }));
+  const graficos = [];
+  for (const g of resultado.graficos || []) {
+    const p = presentacion.graficos?.[g.id] || {};
+    if (p.mostrar_segun && !(vista[p.mostrar_segun] || []).includes(g.id)) continue;
+    const dibujo = DIBUJOS[g.tipo];
+    const tabla = paraGraficos.get(g.tabla);
+    if (!dibujo || !tabla) continue;
+    // La presentación puede completar el gráfico (agregar: { futuro: 'pronosticos' }).
+    const nodo = dibujo(p.agregar ? { ...g, ...p.agregar } : g, tabla, paraGraficos, contexto);
+    if (nodo) graficos.push(nodo);
+  }
+  // El diagrama del modelo va antes que las tablas, como en SmartPLS.
+  if (presentacion.graficos_arriba) nodos.unshift(...graficos); else nodos.push(...graficos);
+  nodos.push(bloqueMensajes(resultado.avisos, 'avisos', t('aviso.titulo')));
+  nodos.push(bloqueMensajes(resultado.interpretacion, 'interpretacion', t('interpretacion.titulo')));
+  if (resultado.versiones) {
+    nodos.push(el('div', { class: 'version' }, t('nota.version', { motor: resultado.versiones.motor, r: resultado.versiones.R })));
+  }
+  return nodos.filter(Boolean);
+}

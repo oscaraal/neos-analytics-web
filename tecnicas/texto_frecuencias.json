@@ -1,0 +1,274 @@
+{
+  "tecnica": "texto_frecuencias",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "textos",
+      "destino": "variables",
+      "admite": [
+        "texto"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "maximo_categorias_texto": null,
+      "titulo": {
+        "es": "Textos (se unen las columnas elegidas)",
+        "en": "Texts (the chosen columns are joined)"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "grupo",
+      "destino": "opciones.grupo",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "maximo_categorias": 20,
+      "titulo": {
+        "es": "Comparar por grupo (opcional)",
+        "en": "Compare by group (optional)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "palabras",
+          "destino": "opciones.palabras",
+          "defecto": 15,
+          "minimo": 1,
+          "maximo": 200,
+          "titulo": {
+            "es": "Palabras por grupo",
+            "en": "Words per group"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "minimo_letras",
+          "destino": "opciones.minimo_letras",
+          "defecto": 3,
+          "minimo": 1,
+          "maximo": 20,
+          "titulo": {
+            "es": "Letras mínimas por palabra",
+            "en": "Minimum letters per word"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "agrupar",
+          "id": "grupos",
+          "destino": "opciones.grupos",
+          "depende_de": "grupo",
+          "titulo": {
+            "es": "Juntar valores del grupo",
+            "en": "Join group values"
+          },
+          "sin_variable": {
+            "es": "Elija una variable de grupo para juntar sus valores.",
+            "en": "Choose a group variable to join its values."
+          },
+          "ayuda": {
+            "es": "Escriba el mismo nombre en los valores que van juntos (1 y 2: bajas). Los que quedan sin nombre no entran. Todo vacío: cada valor por separado.",
+            "en": "Type the same name for values that go together (1 and 2: low). Values left without a name are left out. All empty: each value on its own."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vacias",
+      "titulo": {
+        "es": "Palabras vacías",
+        "en": "Stop words"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "palabras",
+          "id": "vacias",
+          "destino": "opciones.vacias",
+          "defecto": [
+            "a",
+            "al",
+            "algo",
+            "como",
+            "con",
+            "de",
+            "del",
+            "el",
+            "ella",
+            "en",
+            "era",
+            "es",
+            "esta",
+            "este",
+            "esto",
+            "fue",
+            "ha",
+            "hay",
+            "la",
+            "las",
+            "le",
+            "les",
+            "lo",
+            "los",
+            "mas",
+            "me",
+            "mi",
+            "muy",
+            "no",
+            "o",
+            "para",
+            "pero",
+            "por",
+            "que",
+            "se",
+            "si",
+            "sin",
+            "su",
+            "sus",
+            "te",
+            "un",
+            "una",
+            "uno",
+            "y",
+            "ya",
+            "yo",
+            "mis",
+            "nos",
+            "son",
+            "tan",
+            "tiene",
+            "todo",
+            "todos",
+            "e",
+            "ni",
+            "the",
+            "pedi",
+            "compre",
+            "compro",
+            "hice",
+            "pedido",
+            "desde",
+            "pagina",
+            "compu",
+            "app",
+            "tienda",
+            "regalo",
+            "dejo",
+            "opinion",
+            "despues",
+            "usarlo",
+            "usarla",
+            "tiempo"
+          ],
+          "titulo": {
+            "es": "Palabras que no se cuentan",
+            "en": "Words that are not counted"
+          },
+          "ayuda": {
+            "es": "Separadas por coma. Se comparan en minúsculas y sin acentos, como los textos.",
+            "en": "Comma-separated. Compared in lowercase and without accents, like the texts."
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "frecuencias",
+              "marcada": true,
+              "titulo": {
+                "es": "Palabras más frecuentes",
+                "en": "Most frequent words"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "resumen": {
+        "titulo": {
+          "es": "Textos y palabras por grupo",
+          "en": "Texts and words by group"
+        },
+        "valores": {
+          "todos": {
+            "es": "Todos",
+            "en": "All"
+          }
+        },
+        "traducir": [
+          "grupo"
+        ],
+        "columnas": {
+          "textos": {
+            "es": "Textos",
+            "en": "Texts"
+          },
+          "palabras": {
+            "es": "Palabras contadas",
+            "en": "Words counted"
+          },
+          "palabras_distintas": {
+            "es": "Palabras distintas",
+            "en": "Distinct words"
+          }
+        }
+      },
+      "frecuencias": {
+        "titulo": {
+          "es": "Palabras más frecuentes: {grupo}",
+          "en": "Most frequent words: {grupo}"
+        },
+        "dividir_por": "grupo",
+        "ocultar_columnas": [
+          "orden"
+        ],
+        "valores": {
+          "todos": {
+            "es": "todos los textos",
+            "en": "all texts"
+          }
+        }
+      }
+    },
+    "graficos": {
+      "frecuencias": {
+        "mostrar_segun": "graficos",
+        "agregar": {
+          "panel": "grupo"
+        }
+      }
+    }
+  }
+}

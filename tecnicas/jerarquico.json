@@ -1,0 +1,313 @@
+{
+  "tecnica": "jerarquico",
+  "paquetes": [
+    "cluster"
+  ],
+  "guardar_si": "guardar",
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables de segmentación",
+        "en": "Segmentation variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "grupos",
+      "titulo": {
+        "es": "Grupos",
+        "en": "Clusters"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "grupos",
+          "destino": "opciones.grupos",
+          "defecto": null,
+          "minimo": 2,
+          "maximo": 30,
+          "titulo": {
+            "es": "Número de grupos",
+            "en": "Number of clusters"
+          },
+          "ayuda": {
+            "es": "Vacío: se revisan las uniones y las siluetas sin formar grupos.",
+            "en": "Empty: joins and silhouettes are reviewed without forming clusters."
+          },
+          "vacio": {
+            "es": "Solo explorar el árbol",
+            "en": "Explore the tree only"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "radio",
+          "id": "metodo",
+          "destino": "opciones.metodo",
+          "defecto": "ward",
+          "titulo": {
+            "es": "Método de unión",
+            "en": "Linkage"
+          },
+          "opciones": [
+            {
+              "valor": "ward",
+              "titulo": {
+                "es": "Ward",
+                "en": "Ward"
+              }
+            },
+            {
+              "valor": "promedio",
+              "titulo": {
+                "es": "Promedio",
+                "en": "Average"
+              }
+            },
+            {
+              "valor": "completo",
+              "titulo": {
+                "es": "Completo",
+                "en": "Complete"
+              }
+            },
+            {
+              "valor": "simple",
+              "titulo": {
+                "es": "Simple (vecino más cercano)",
+                "en": "Single (nearest neighbor)"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "ultimas",
+          "destino": "opciones.ultimas",
+          "defecto": 10,
+          "minimo": 3,
+          "maximo": 30,
+          "titulo": {
+            "es": "Uniones finales que se revisan",
+            "en": "Final joins reviewed"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "interruptor",
+          "id": "silueta",
+          "destino": "opciones.silueta",
+          "defecto": true,
+          "titulo": {
+            "es": "Calcular la silueta",
+            "en": "Compute silhouette"
+          }
+        },
+        {
+          "tipo": "interruptor",
+          "id": "comparar_kmedias",
+          "destino": "opciones.comparar_kmedias",
+          "defecto": true,
+          "titulo": {
+            "es": "Comparar con k medias (Rand ajustado)",
+            "en": "Compare with k-means (adjusted Rand)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escala",
+      "titulo": {
+        "es": "Escala",
+        "en": "Scaling"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "estandarizar",
+          "destino": "opciones.estandarizar",
+          "defecto": "de_muestral",
+          "titulo": {
+            "es": "Escala de las variables",
+            "en": "Variable scaling"
+          },
+          "opciones": [
+            {
+              "valor": "de_muestral",
+              "titulo": {
+                "es": "Estandarizar (z con la DE muestral)",
+                "en": "Standardize (z with sample SD)"
+              }
+            },
+            {
+              "valor": "ninguna",
+              "titulo": {
+                "es": "Dejar como están",
+                "en": "Leave as they are"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar el grupo de cada caso a la base (grupo_jerarquico)",
+            "en": "Add each case's cluster to the data (grupo_jerarquico)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "dendrograma",
+              "marcada": true,
+              "titulo": {
+                "es": "Dendrograma",
+                "en": "Dendrogram"
+              }
+            },
+            {
+              "valor": "alturas",
+              "marcada": true,
+              "titulo": {
+                "es": "Altura de las últimas uniones",
+                "en": "Height of the last joins"
+              }
+            },
+            {
+              "valor": "perfiles",
+              "marcada": true,
+              "titulo": {
+                "es": "Perfil de los grupos",
+                "en": "Cluster profiles"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "aglomeracion": {
+        "titulo": {
+          "es": "Últimas uniones",
+          "en": "Last joins"
+        }
+      },
+      "criterios": {
+        "titulo": {
+          "es": "Número de grupos según cada criterio",
+          "en": "Number of clusters by criterion"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "criterio",
+          "regla"
+        ]
+      },
+      "siluetas": {
+        "titulo": {
+          "es": "Silueta por número de grupos",
+          "en": "Silhouette by number of clusters"
+        },
+        "sin_nota_casos": true
+      },
+      "resumen": {
+        "titulo": {
+          "es": "Resumen de la solución",
+          "en": "Solution summary"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      },
+      "tamanos": {
+        "titulo": {
+          "es": "Tamaño de los grupos",
+          "en": "Cluster sizes"
+        },
+        "sin_nota_casos": true
+      },
+      "centros_estandarizados": {
+        "titulo": {
+          "es": "Centros de los grupos (estandarizados)",
+          "en": "Cluster centers (standardized)"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "En unidades de desviación estándar: 0 es el promedio de todos los casos.",
+          "en": "In standard deviation units: 0 is the mean of all cases."
+        }
+      },
+      "medias": {
+        "titulo": {
+          "es": "Medias de los grupos (escala original)",
+          "en": "Cluster means (original scale)"
+        },
+        "sin_nota_casos": true
+      },
+      "comparacion_kmedias": {
+        "titulo": {
+          "es": "Comparación con k medias",
+          "en": "Comparison with k-means"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      },
+      "dendrograma": {
+        "ocultar": true
+      }
+    },
+    "graficos": {
+      "dendrograma": {
+        "mostrar_segun": "graficos"
+      },
+      "alturas": {
+        "mostrar_segun": "graficos"
+      },
+      "perfiles": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

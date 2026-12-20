@@ -1,0 +1,131 @@
+{
+  "_nota": "Cinta de análisis. Las técnicas en \"formularios\" tienen su archivo <tecnica>.json y quedan activas; las demás se ven como próximas.",
+  "grupos": [
+    {
+      "id": "descriptivos",
+      "icono": "barras",
+      "tecnicas": [
+        "descriptivos",
+        "frecuencias"
+      ]
+    },
+    {
+      "id": "previo",
+      "icono": "lupa",
+      "tecnicas": [
+        "faltantes",
+        "extremos",
+        "normalidad",
+        "homocedasticidad"
+      ]
+    },
+    {
+      "id": "pruebas",
+      "icono": "balanza",
+      "tecnicas": [
+        "prueba_t_una",
+        "prueba_t_independientes",
+        "prueba_t_relacionadas",
+        "anova",
+        "ji_cuadrada",
+        "correlacion"
+      ]
+    },
+    {
+      "id": "regresion",
+      "icono": "recta",
+      "tecnicas": [
+        "regresion",
+        "logistica",
+        "discriminante"
+      ]
+    },
+    {
+      "id": "factorial",
+      "icono": "factores",
+      "tecnicas": [
+        "fiabilidad",
+        "factorial"
+      ]
+    },
+    {
+      "id": "segmentacion",
+      "icono": "grupos",
+      "tecnicas": [
+        "kmedias",
+        "jerarquico"
+      ]
+    },
+    {
+      "id": "mapas",
+      "icono": "mapa",
+      "tecnicas": [
+        "correspondencias",
+        "mds"
+      ]
+    },
+    {
+      "id": "ecuaciones",
+      "icono": "red",
+      "tecnicas": [
+        "pls",
+        "sem"
+      ]
+    },
+    {
+      "id": "series",
+      "icono": "serie",
+      "tecnicas": [
+        "autocorrelacion",
+        "pronostico"
+      ]
+    },
+    {
+      "id": "clientes",
+      "icono": "cliente",
+      "tecnicas": [
+        "valor_vida"
+      ]
+    },
+    {
+      "id": "texto",
+      "icono": "texto",
+      "tecnicas": [
+        "texto_frecuencias",
+        "texto_tono",
+        "texto_clasificador"
+      ]
+    }
+  ],
+  "formularios": [
+    "descriptivos",
+    "frecuencias",
+    "faltantes",
+    "extremos",
+    "normalidad",
+    "homocedasticidad",
+    "prueba_t_una",
+    "prueba_t_independientes",
+    "prueba_t_relacionadas",
+    "anova",
+    "ji_cuadrada",
+    "correlacion",
+    "regresion",
+    "logistica",
+    "discriminante",
+    "fiabilidad",
+    "factorial",
+    "kmedias",
+    "jerarquico",
+    "correspondencias",
+    "mds",
+    "pls",
+    "sem",
+    "autocorrelacion",
+    "pronostico",
+    "valor_vida",
+    "texto_frecuencias",
+    "texto_tono",
+    "texto_clasificador"
+  ]
+}

@@ -1,0 +1,424 @@
+{
+  "tecnica": "logistica",
+  "paquetes": [],
+  "juntos": [
+    [
+      "opciones.muestra.variable",
+      "opciones.muestra.estimacion"
+    ]
+  ],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "dependiente",
+      "destino": "opciones.dependiente",
+      "admite": [
+        "numerica",
+        "texto"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 2,
+      "titulo": {
+        "es": "Variable dependiente (dos valores)",
+        "en": "Dependent variable (two values)"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "predictoras",
+      "destino": "variables",
+      "admite": [
+        "numerica",
+        "texto"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "maximo_categorias_texto": 20,
+      "titulo": {
+        "es": "Predictoras",
+        "en": "Predictors"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "muestra",
+      "destino": "opciones.muestra.variable",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "maximo_categorias": 10,
+      "titulo": {
+        "es": "Muestra de validación (opcional)",
+        "en": "Validation sample (optional)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "modelo",
+      "titulo": {
+        "es": "Modelo",
+        "en": "Model"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "categorias",
+          "id": "evento",
+          "depende_de": "dependiente",
+          "unico": true,
+          "destino": "opciones.evento",
+          "titulo": {
+            "es": "Evento que se quiere predecir",
+            "en": "Event to predict"
+          },
+          "sin_variable": {
+            "es": "Elige primero la variable dependiente.",
+            "en": "Choose the dependent variable first."
+          },
+          "ayuda": {
+            "es": "El evento es lo que la probabilidad pronostica, por ejemplo que el cliente se aleje.",
+            "en": "The event is what the probability predicts, for instance that the customer lapses."
+          },
+          "ninguno": {
+            "es": "El valor mayor (como SPSS)",
+            "en": "The larger value (as in SPSS)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "corte",
+          "destino": "opciones.corte",
+          "defecto": 0.5,
+          "minimo": 0.01,
+          "maximo": 0.99,
+          "titulo": {
+            "es": "Punto de corte de la clasificación",
+            "en": "Classification cutoff"
+          },
+          "ayuda": {
+            "es": "Con eventos poco frecuentes conviene bajarlo hacia la proporción de eventos.",
+            "en": "With rare events it helps to lower it toward the event rate."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          },
+          "escala": 0.01,
+          "sufijo": "%"
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa",
+          "destino": "opciones.alfa",
+          "defecto": 0.05,
+          "minimo": 0.001,
+          "maximo": 0.2,
+          "titulo": {
+            "es": "Nivel de significancia",
+            "en": "Significance level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "validacion",
+      "titulo": {
+        "es": "Validación",
+        "en": "Validation"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "categorias",
+          "id": "estimacion",
+          "depende_de": "muestra",
+          "unico": true,
+          "destino": "opciones.muestra.estimacion",
+          "titulo": {
+            "es": "Casos con los que se estima el modelo",
+            "en": "Cases used to estimate the model"
+          },
+          "sin_variable": {
+            "es": "Pon una variable en Muestra de validación.",
+            "en": "Put a variable in Validation sample."
+          },
+          "ayuda": {
+            "es": "El modelo se estima con esos casos y se valida con los demás.",
+            "en": "The model is estimated with these cases and validated with the rest."
+          }
+        }
+      ]
+    },
+    {
+      "id": "referencias",
+      "titulo": {
+        "es": "Categorías de referencia",
+        "en": "Reference categories"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "referencias",
+          "id": "referencia",
+          "depende_de": "predictoras",
+          "destino": "opciones.referencia",
+          "titulo": null,
+          "sin_variable": {
+            "es": "No hay predictoras de texto.",
+            "en": "There are no text predictors."
+          },
+          "ayuda": {
+            "es": "Cada categoría se compara con la de referencia.",
+            "en": "Each category is compared with the reference one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ajuste",
+      "titulo": {
+        "es": "Ajuste y ganancias",
+        "en": "Fit and gains"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "tablas",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "hosmer_lemeshow",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Grupos de Hosmer y Lemeshow",
+                "en": "Hosmer-Lemeshow groups"
+              }
+            },
+            {
+              "valor": "ganancias",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Tabla de ganancias",
+                "en": "Gains table"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "grupos_hl",
+          "destino": "opciones.grupos_hl",
+          "defecto": 10,
+          "minimo": 3,
+          "maximo": 20,
+          "titulo": {
+            "es": "Grupos de Hosmer y Lemeshow",
+            "en": "Hosmer-Lemeshow groups"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "grupos_ganancias",
+          "destino": "opciones.grupos_ganancias",
+          "defecto": 10,
+          "minimo": 2,
+          "maximo": 20,
+          "titulo": {
+            "es": "Grupos de la tabla de ganancias",
+            "en": "Gains table groups"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "eventos_por_predictora",
+          "destino": "opciones.eventos_por_predictora",
+          "defecto": 10,
+          "minimo": 1,
+          "maximo": 100,
+          "titulo": {
+            "es": "Eventos mínimos por predictora",
+            "en": "Minimum events per predictor"
+          },
+          "ayuda": {
+            "es": "Regla de Peduzzi et al. (1996).",
+            "en": "Peduzzi et al. (1996) rule."
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "destino": "opciones.guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar la probabilidad (propensión) a la base",
+            "en": "Add the probability (propensity) to the data"
+          },
+          "ayuda": {
+            "es": "Cubre todos los casos, también los de validación.",
+            "en": "Covers every case, validation cases included."
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "ganancias",
+              "marcada": true,
+              "titulo": {
+                "es": "Curva de ganancias",
+                "en": "Gains curve"
+              }
+            },
+            {
+              "valor": "lift",
+              "marcada": true,
+              "titulo": {
+                "es": "Lift por decil",
+                "en": "Lift by decile"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "ajuste": {
+        "titulo": {
+          "es": "Ajuste del modelo",
+          "en": "Model fit"
+        },
+        "traducir": [
+          "medida"
+        ]
+      },
+      "coeficientes": {
+        "titulo": {
+          "es": "Coeficientes",
+          "en": "Coefficients"
+        },
+        "sin_nota_casos": true,
+        "terminos": true,
+        "traducir": [
+          "termino"
+        ],
+        "nota_referencias": true,
+        "columnas": {
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          }
+        }
+      },
+      "clasificacion": {
+        "titulo": {
+          "es": "Tabla de clasificación",
+          "en": "Classification table"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Punto de corte: {opcion:corte}.",
+          "en": "Cutoff: {opcion:corte}."
+        }
+      },
+      "precision": {
+        "titulo": {
+          "es": "Precisión de la clasificación",
+          "en": "Classification accuracy"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      },
+      "validacion": {
+        "titulo": {
+          "es": "Validación con los casos que el modelo no vio",
+          "en": "Validation with cases the model did not see"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      },
+      "hosmer_lemeshow": {
+        "titulo": {
+          "es": "Grupos de la prueba de Hosmer y Lemeshow",
+          "en": "Hosmer-Lemeshow test groups"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "tablas",
+          "hosmer_lemeshow"
+        ]
+      },
+      "ganancias": {
+        "titulo": {
+          "es": "Ganancias por decil",
+          "en": "Gains by decile"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "tablas",
+          "ganancias"
+        ],
+        "nota": {
+          "es": "Deciles ordenados de mayor a menor probabilidad.",
+          "en": "Deciles sorted from highest to lowest probability."
+        }
+      }
+    },
+    "graficos": {
+      "ganancias": {
+        "mostrar_segun": "graficos"
+      },
+      "lift": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

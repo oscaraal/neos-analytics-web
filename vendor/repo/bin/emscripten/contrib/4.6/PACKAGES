@@ -1,0 +1,458 @@
+Package: bit
+Version: 4.6.0
+Depends: R (>= 3.4.0)
+Suggests: testthat (>= 3.0.0), roxygen2, knitr, markdown, rmarkdown,
+        microbenchmark, bit64 (>= 4.0.0), ff (>= 4.0.0)
+License: GPL-2 | GPL-3
+MD5sum: 34611a4fbe67e7356254cf8b7b4bcc28
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-12 17:56:49 UTC;
+        unix
+File: bit_4.6.0.tgz
+
+Package: bit64
+Version: 4.8.6
+Depends: R (>= 3.5.0)
+Imports: bit (>= 4.0.0), graphics, methods, stats, utils
+Suggests: patrick (>= 0.3.0), testthat (>= 3.3.0), withr
+License: GPL-2 | GPL-3
+MD5sum: 674e866f7c7683090c45f40b70921f23
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-09 14:05:53 UTC;
+        unix
+File: bit64_4.8.6.tgz
+
+Package: cellranger
+Version: 1.1.0
+Depends: R (>= 3.0.0)
+Imports: rematch, tibble
+Suggests: covr, testthat (>= 1.0.0), knitr, rmarkdown
+License: MIT + file LICENSE
+MD5sum: 12bf54b9cf642368f102082b41fa086d
+Built: R 4.6.0; ; 2026-05-12 19:37:47 UTC; unix
+File: cellranger_1.1.0.tgz
+
+Package: cli
+Version: 3.6.6
+Depends: R (>= 3.4)
+Imports: utils
+Suggests: callr, covr, crayon, digest, glue (>= 1.6.0), grDevices,
+        htmltools, htmlwidgets, knitr, methods, processx, ps (>=
+        1.3.4.9000), rlang (>= 1.0.2.9003), rmarkdown, rprojroot,
+        rstudioapi, testthat (>= 3.2.0), tibble, whoami, withr
+License: MIT + file LICENSE
+MD5sum: 9969e89a653cbd6adab0f2272549f629
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-12 20:13:34 UTC;
+        unix
+File: cli_3.6.6.tgz
+
+Package: clipr
+Version: 0.8.1
+Imports: utils
+Suggests: covr, knitr, rmarkdown, rstudioapi (>= 0.5), testthat (>=
+        2.0.0)
+License: GPL-3
+MD5sum: f9ca6bb09965eef86570a65029b70f04
+Built: R 4.6.0; ; 2026-05-28 09:01:55 UTC; unix
+File: clipr_0.8.1.tgz
+
+Package: cluster
+Version: 2.1.8.3
+Priority: recommended
+Depends: R (>= 3.5.0)
+Imports: graphics, grDevices, stats, utils
+Suggests: MASS, Matrix
+Enhances: mvoutlier, fpc, ellipse, sfsmisc
+License: GPL (>= 2)
+MD5sum: 3b62bdbda8f8485691d12f22e8731608
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-09 15:14:29 UTC;
+        unix
+File: cluster_2.1.8.3.tgz
+
+Package: cpp11
+Version: 0.5.5
+Depends: R (>= 4.0.0)
+Suggests: bench, brio, callr, cli, covr, decor, desc, ggplot2, glue,
+        knitr, lobstr, mockery, progress, rmarkdown, scales, Rcpp,
+        testthat (>= 3.2.0), tibble, utils, vctrs, withr
+License: MIT + file LICENSE
+MD5sum: 8936fd80577c137071f8f0bb1ffb3861
+Built: R 4.6.0; ; 2026-05-12 21:43:20 UTC; unix
+File: cpp11_0.5.5.tgz
+
+Package: crayon
+Version: 1.5.3
+Imports: grDevices, methods, utils
+Suggests: mockery, rstudioapi, testthat, withr
+License: MIT + file LICENSE
+MD5sum: e2e843316f9cb55e9d8538f5df779794
+Built: R 4.6.0; ; 2026-05-12 21:49:08 UTC; unix
+File: crayon_1.5.3.tgz
+
+Package: forcats
+Version: 1.0.1
+Depends: R (>= 4.1)
+Imports: cli (>= 3.4.0), glue, lifecycle, magrittr, rlang (>= 1.0.0),
+        tibble
+Suggests: covr, dplyr, ggplot2, knitr, readr, rmarkdown, testthat (>=
+        3.0.0), withr
+License: MIT + file LICENSE
+MD5sum: fc57b90a75f574692a162fc748a3daf5
+Built: R 4.6.0; ; 2026-05-13 03:45:44 UTC; unix
+File: forcats_1.0.1.tgz
+
+Package: glue
+Version: 1.8.1
+Depends: R (>= 4.1)
+Imports: methods
+Suggests: crayon, DBI (>= 1.2.0), dplyr, knitr, rlang, rmarkdown,
+        RSQLite, testthat (>= 3.2.0), vctrs (>= 0.3.0), waldo (>=
+        0.5.3), withr
+License: MIT + file LICENSE
+MD5sum: 4e61fadc9bdd09c8b66fe9b1f8532127
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 06:00:42 UTC;
+        unix
+File: glue_1.8.1.tgz
+
+Package: GPArotation
+Version: 2026.8-2
+Depends: R (>= 3.5.0)
+Imports: stats,grDevices,graphics, utils
+License: GPL (>= 2)
+MD5sum: 4e72bf9e2f27650f71f2e356377821e9
+Built: R 4.6.0; ; 2026-10-10 03:10:40 UTC; unix
+File: GPArotation_2026.8-2.tgz
+
+Package: haven
+Version: 2.5.5
+Depends: R (>= 3.6)
+Imports: cli (>= 3.0.0), forcats (>= 0.2.0), hms, lifecycle, methods,
+        readr (>= 0.1.0), rlang (>= 0.4.0), tibble, tidyselect, vctrs
+        (>= 0.3.0)
+LinkingTo: cpp11
+Suggests: covr, crayon, fs, knitr, pillar (>= 1.4.0), rmarkdown,
+        testthat (>= 3.0.0), utf8
+License: MIT + file LICENSE
+MD5sum: 854ec035c2357ef5ff47de17ff8828f4
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 07:07:43 UTC;
+        unix
+File: haven_2.5.5.tgz
+
+Package: hms
+Version: 1.1.4
+Imports: cli, lifecycle, methods, pkgconfig, rlang (>= 1.0.2), vctrs
+        (>= 0.3.8)
+Suggests: crayon, lubridate, pillar (>= 1.1.0), testthat (>= 3.0.0)
+License: MIT + file LICENSE
+MD5sum: b027a9020c9236eec96d7b8eed5a8700
+Built: R 4.6.0; ; 2026-05-13 07:43:57 UTC; unix
+File: hms_1.1.4.tgz
+
+Package: jsonlite
+Version: 2.0.0
+Depends: methods
+Suggests: httr, vctrs, testthat, knitr, rmarkdown, R.rsp, sf
+License: MIT + file LICENSE
+MD5sum: 4c4a5b39fdf8d03ea1d194080827352e
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 09:48:20 UTC;
+        unix
+File: jsonlite_2.0.0.tgz
+
+Package: lattice
+Version: 0.23-1
+Priority: recommended
+Depends: R (>= 4.0.0)
+Imports: grid, grDevices, graphics, stats, utils
+Suggests: KernSmooth, MASS, latticeExtra, colorspace
+Enhances: chron, zoo
+License: GPL (>= 2)
+MD5sum: 650009c18932375176db0afc690ae06c
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-10 05:36:55 UTC;
+        unix
+File: lattice_0.23-1.tgz
+
+Package: lavaan
+Version: 0.7-3
+Depends: R(>= 3.4)
+Imports: methods, parallel, stats4, stats, utils, graphics, grDevices,
+        MASS, mnormt, pbivnorm, numDeriv, quadprog
+License: GPL (>= 2)
+MD5sum: 20a8ebd1d435f7a7805d8a9841ffacd5
+Built: R 4.6.0; ; 2026-10-10 05:37:13 UTC; unix
+File: lavaan_0.7-3.tgz
+
+Package: lifecycle
+Version: 1.0.5
+Depends: R (>= 3.6)
+Imports: cli (>= 3.4.0), rlang (>= 1.1.0)
+Suggests: covr, knitr, lintr (>= 3.1.0), rmarkdown, testthat (>=
+        3.0.1), tibble, tidyverse, tools, vctrs, withr, xml2
+License: MIT + file LICENSE
+MD5sum: 56e8354c9d8473374c6139f2ed97be80
+Built: R 4.6.0; ; 2026-05-13 10:59:31 UTC; unix
+File: lifecycle_1.0.5.tgz
+
+Package: magrittr
+Version: 2.0.5
+Depends: R (>= 3.4.0)
+Suggests: covr, knitr, rlang, rmarkdown, testthat
+License: MIT + file LICENSE
+MD5sum: b8de5e142ae82a1e9ebdcc8cc60bc885
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 11:55:50 UTC;
+        unix
+File: magrittr_2.0.5.tgz
+
+Package: MASS
+Version: 7.3-66
+Priority: recommended
+Depends: R (>= 4.4.0), grDevices, graphics, stats, utils
+Imports: methods
+Suggests: lattice, nlme, nnet, survival
+License: GPL-2 | GPL-3
+MD5sum: 85b17c99d6e9b9a3558e1ac3d5a1bc7a
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-10 10:27:13 UTC;
+        unix
+File: MASS_7.3-66.tgz
+
+Package: mnormt
+Version: 2.1.1
+Depends: R (>= 2.2.0)
+License: GPL-2 | GPL-3
+MD5sum: d9266619150127203b0367a4fcf635ca
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-12 12:02:24 UTC;
+        unix
+File: mnormt_2.1.1.tgz
+
+Package: nlme
+Version: 3.1-171
+Priority: recommended
+Depends: R (>= 3.6.0)
+Imports: graphics, stats, utils, lattice
+Suggests: MASS
+License: GPL (>= 2)
+MD5sum: 55d1cbc062e3c15137fc8fbd4bacd871
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-10 18:59:05 UTC;
+        unix
+File: nlme_3.1-171.tgz
+
+Package: numDeriv
+Version: 2016.8-1.1
+Depends: R (>= 2.11.1)
+License: GPL-2
+MD5sum: 4cedc70ba377c654e2d1a3c863ba0006
+Built: R 4.6.0; ; 2026-05-13 17:09:10 UTC; unix
+File: numDeriv_2016.8-1.1.tgz
+
+Package: pbivnorm
+Version: 0.6.0
+License: GPL (>= 2)
+MD5sum: ed857893b71ffc4ad4ee03723656b157
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 18:40:38 UTC;
+        unix
+File: pbivnorm_0.6.0.tgz
+
+Package: pillar
+Version: 1.11.1
+Imports: cli (>= 2.3.0), glue, lifecycle, rlang (>= 1.0.2), utf8 (>=
+        1.1.0), utils, vctrs (>= 0.5.0)
+Suggests: bit64, DBI, debugme, DiagrammeR, dplyr, formattable, ggplot2,
+        knitr, lubridate, nanotime, nycflights13, palmerpenguins,
+        rmarkdown, scales, stringi, survival, testthat (>= 3.1.1),
+        tibble, units (>= 0.7.2), vdiffr, withr
+License: MIT + file LICENSE
+MD5sum: 8f3914dfbf8e31befcb5be91e82bb7b0
+Built: R 4.6.0; ; 2026-05-13 19:27:56 UTC; unix
+File: pillar_1.11.1.tgz
+
+Package: pkgconfig
+Version: 2.0.3
+Imports: utils
+Suggests: covr, testthat, disposables (>= 1.0.3)
+License: MIT + file LICENSE
+MD5sum: d4c1433142b2533b9243ec4b41e45505
+Built: R 4.6.0; ; 2026-05-13 19:32:25 UTC; unix
+File: pkgconfig_2.0.3.tgz
+
+Package: prettyunits
+Version: 1.2.0
+Depends: R(>= 2.10)
+Suggests: codetools, covr, testthat
+License: MIT + file LICENSE
+MD5sum: 74097cecdb4ce627aaf926db7ed9a22d
+Built: R 4.6.0; ; 2026-05-13 20:34:09 UTC; unix
+File: prettyunits_1.2.0.tgz
+
+Package: progress
+Version: 1.2.3
+Depends: R (>= 3.6)
+Imports: crayon, hms, prettyunits, R6
+Suggests: Rcpp, testthat (>= 3.0.0), withr
+License: MIT + file LICENSE
+MD5sum: 0fe72e56adf6392eff27700e82e0a32d
+Built: R 4.6.0; ; 2026-05-13 20:47:14 UTC; unix
+File: progress_1.2.3.tgz
+
+Package: psych
+Version: 2.6.9
+Imports:
+        mnormt,parallel,stats,graphics,grDevices,methods,lattice,nlme,GPArotation
+Suggests: psychTools, lavaan, lme4, Rcsdp, graph, knitr, Rgraphviz
+License: GPL (>= 2)
+MD5sum: e10924eed8a1777fc3c68468f68b21c1
+Built: R 4.6.0; ; 2026-10-11 03:11:37 UTC; unix
+File: psych_2.6.9.tgz
+
+Package: quadprog
+Version: 1.5-8
+Depends: R (>= 3.1.0)
+License: GPL (>= 2)
+MD5sum: f36663367072af1a357b98def99beacd
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-20 09:44:14 UTC;
+        unix
+File: quadprog_1.5-8.tgz
+
+Package: R6
+Version: 2.6.1
+Depends: R (>= 3.6)
+Suggests: lobstr, testthat (>= 3.0.0)
+License: MIT + file LICENSE
+MD5sum: 2e7090562ea49b1d39c450c6377b6977
+Built: R 4.6.0; ; 2026-05-13 22:00:12 UTC; unix
+File: R6_2.6.1.tgz
+
+Package: readr
+Version: 2.2.0
+Depends: R (>= 4.1)
+Imports: cli, clipr, crayon, glue, hms (>= 0.4.1), lifecycle, methods,
+        R6, rlang, tibble, utils, vroom (>= 1.7.0), withr
+LinkingTo: cpp11, tzdb (>= 0.1.1)
+Suggests: covr, curl, datasets, knitr, rmarkdown, spelling, stringi,
+        testthat (>= 3.2.0), tzdb (>= 0.1.1), waldo, xml2
+License: MIT + file LICENSE
+MD5sum: 5c8691c3d2e808f90a2e7fd0cfb6d0e5
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 23:21:00 UTC;
+        unix
+File: readr_2.2.0.tgz
+
+Package: readxl
+Version: 1.5.0.1
+Depends: R (>= 4.1)
+Imports: cellranger, tibble (>= 2.0.1), utils
+LinkingTo: cpp11 (>= 0.5.5), progress
+Suggests: covr, knitr, rmarkdown, testthat (>= 3.1.6), withr
+License: MIT + file LICENSE
+MD5sum: f3e3ed8f0d6b58c1b15e090435da75d6
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-11 03:58:08 UTC;
+        unix
+File: readxl_1.5.0.1.tgz
+
+Package: rematch
+Version: 2.0.0
+Suggests: covr, testthat
+License: MIT + file LICENSE
+MD5sum: 27a0471c253afb0c150399f831982eff
+Built: R 4.6.0; ; 2026-05-13 23:45:36 UTC; unix
+File: rematch_2.0.0.tgz
+
+Package: rlang
+Version: 1.3.0
+Depends: R (>= 4.0.0)
+Imports: utils
+Suggests: cli (>= 3.1.0), covr, crayon, desc, fs, glue, knitr,
+        magrittr, methods, pillar, pkgload, rmarkdown, stats, testthat
+        (>= 3.3.2), tibble, usethis, vctrs (>= 0.2.3), withr
+Enhances: winch
+License: MIT + file LICENSE
+MD5sum: a758fe02ecac28000732930e4d7fd69c
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-11 05:07:19 UTC;
+        unix
+File: rlang_1.3.0.tgz
+
+Package: tibble
+Version: 3.3.1
+Depends: R (>= 3.4.0)
+Imports: cli, lifecycle (>= 1.0.0), magrittr, methods, pillar (>=
+        1.8.1), pkgconfig, rlang (>= 1.0.2), utils, vctrs (>= 0.5.0)
+Suggests: bench, bit64, blob, brio, callr, DiagrammeR, dplyr, evaluate,
+        formattable, ggplot2, here, hms, htmltools, knitr, lubridate,
+        nycflights13, pkgload, purrr, rmarkdown, stringi, testthat (>=
+        3.0.2), tidyr, withr
+License: MIT + file LICENSE
+MD5sum: 2158baadd4be00f1e9b7daafd1f46ee3
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-14 08:46:36 UTC;
+        unix
+File: tibble_3.3.1.tgz
+
+Package: tidyselect
+Version: 1.2.1
+Depends: R (>= 3.4)
+Imports: cli (>= 3.3.0), glue (>= 1.3.0), lifecycle (>= 1.0.3), rlang
+        (>= 1.0.4), vctrs (>= 0.5.2), withr
+Suggests: covr, crayon, dplyr, knitr, magrittr, rmarkdown, stringr,
+        testthat (>= 3.1.1), tibble (>= 2.1.3)
+License: MIT + file LICENSE
+MD5sum: 420fa2dbdf489ac69846156133226212
+Built: R 4.6.0; ; 2026-05-14 08:59:59 UTC; unix
+File: tidyselect_1.2.1.tgz
+
+Package: tzdb
+Version: 0.5.0
+Depends: R (>= 4.0.0)
+LinkingTo: cpp11 (>= 0.5.2)
+Suggests: covr, testthat (>= 3.0.0)
+License: MIT + file LICENSE
+MD5sum: 0d828859168a4e014c27153f822488c2
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-14 10:22:07 UTC;
+        unix
+File: tzdb_0.5.0.tgz
+
+Package: utf8
+Version: 1.2.6
+Depends: R (>= 2.10)
+Suggests: cli, covr, knitr, rlang, rmarkdown, testthat (>= 3.0.0),
+        withr
+License: Apache License (== 2.0) | file LICENSE
+MD5sum: 5bfeac36a8dfb027caf5a2457f4c83f8
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-14 10:44:55 UTC;
+        unix
+File: utf8_1.2.6.tgz
+
+Package: vctrs
+Version: 0.7.3
+Depends: R (>= 4.0.0)
+Imports: cli (>= 3.4.0), glue, lifecycle (>= 1.0.3), rlang (>= 1.1.7)
+Suggests: bit64, covr, crayon, dplyr (>= 0.8.5), generics, knitr,
+        pillar (>= 1.4.4), pkgdown (>= 2.0.1), rmarkdown, testthat (>=
+        3.0.0), tibble (>= 3.1.3), waldo (>= 0.2.0), withr, xml2,
+        zeallot
+License: MIT + file LICENSE
+MD5sum: 0987e2b4d65141176b517116bbf51b20
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-14 10:58:38 UTC;
+        unix
+File: vctrs_0.7.3.tgz
+
+Package: vroom
+Version: 1.7.1.9000
+Depends: R (>= 4.1)
+Imports: bit64, cli (>= 3.2.0), crayon, glue, hms, lifecycle (>=
+        1.0.3), methods, rlang (>= 1.1.0), stats, tibble (>= 2.0.0),
+        tidyselect, tzdb (>= 0.1.1), vctrs (>= 0.2.0), withr
+LinkingTo: cpp11 (>= 0.2.0), progress (>= 1.2.3), tzdb (>= 0.1.1)
+Suggests: archive, bench (>= 1.1.0), covr, curl, dplyr, forcats, fs,
+        ggplot2, knitr, patchwork, prettyunits, purrr, rmarkdown,
+        rstudioapi, scales, spelling, testthat (>= 2.1.0), tidyr,
+        utils, waldo, xml2
+License: MIT + file LICENSE
+MD5sum: f2fda2494fffc4785cfc833b6ad65eac
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-12 15:05:04 UTC;
+        unix
+File: vroom_1.7.1.9000.tgz
+
+Package: withr
+Version: 3.0.3
+Depends: R (>= 3.6.0)
+Imports: graphics, grDevices
+Suggests: callr, DBI, knitr, methods, rlang, rmarkdown (>= 2.12),
+        RSQLite, testthat (>= 3.0.0)
+License: MIT + file LICENSE
+MD5sum: b9d1f008c66332e986372b51ff5ded77
+Built: R 4.6.0; ; 2026-10-12 03:20:22 UTC; unix
+File: withr_3.0.3.tgz

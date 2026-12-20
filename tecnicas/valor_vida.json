@@ -1,0 +1,293 @@
+{
+  "tecnica": "valor_vida",
+  "paquetes": [],
+  "guardar_si": "guardar",
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "monto",
+      "destino": "opciones.monto",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Monto por periodo de cada cliente",
+        "en": "Amount per period of each customer"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "retencion",
+      "destino": "opciones.retencion",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "titulo": {
+        "es": "Retención de cada cliente (opcional)",
+        "en": "Retention of each customer (optional)"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "abandono",
+      "destino": "opciones.abandono",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "titulo": {
+        "es": "Probabilidad de abandono de cada cliente (opcional)",
+        "en": "Churn probability of each customer (optional)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "supuestos",
+      "titulo": {
+        "es": "Supuestos",
+        "en": "Assumptions"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "margen",
+          "destino": "opciones.margen",
+          "defecto": null,
+          "minimo": 0.1,
+          "maximo": 100,
+          "titulo": {
+            "es": "Margen sobre el monto",
+            "en": "Margin on the amount"
+          },
+          "escala": 0.01,
+          "sufijo": "%",
+          "requerido": true,
+          "vacio": {
+            "es": "p. ej. 35",
+            "en": "e.g. 35"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "descuento",
+          "destino": "opciones.descuento",
+          "defecto": null,
+          "minimo": 0,
+          "maximo": 100,
+          "titulo": {
+            "es": "Tasa de descuento por periodo",
+            "en": "Discount rate per period"
+          },
+          "ayuda": {
+            "es": "Del mismo periodo que el monto: 12% anual son 5.83% por semestre.",
+            "en": "Same period as the amount: 12% a year is 5.83% per half-year."
+          },
+          "escala": 0.01,
+          "sufijo": "%",
+          "requerido": true,
+          "vacio": {
+            "es": "p. ej. 5.83",
+            "en": "e.g. 5.83"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "retencion_todos",
+          "destino": "opciones.retencion",
+          "defecto": null,
+          "minimo": 0,
+          "maximo": 100,
+          "titulo": {
+            "es": "Retención para todos",
+            "en": "Retention for everyone"
+          },
+          "ayuda": {
+            "es": "Se usa si no eligió una variable de retención ni de abandono.",
+            "en": "Used when no retention or churn variable was chosen."
+          },
+          "escala": 0.01,
+          "sufijo": "%",
+          "requerido": true,
+          "vacio": {
+            "es": "p. ej. 80",
+            "en": "e.g. 80"
+          },
+          "si_vacios": [
+            "retencion",
+            "abandono"
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "horizonte",
+          "destino": "opciones.horizonte",
+          "defecto": null,
+          "minimo": 1,
+          "maximo": 1000,
+          "titulo": {
+            "es": "Horizonte en periodos",
+            "en": "Horizon in periods"
+          },
+          "vacio": {
+            "es": "Sin fin",
+            "en": "Unlimited"
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "escenarios",
+      "titulo": {
+        "es": "Escenarios y concentración",
+        "en": "Scenarios and concentration"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "lista_numeros",
+          "id": "escenarios",
+          "destino": "opciones.escenarios",
+          "escala": 0.01,
+          "defecto": [
+            50,
+            60,
+            70,
+            80,
+            85,
+            90,
+            95
+          ],
+          "minimo": 0,
+          "maximo": 100,
+          "titulo": {
+            "es": "Retenciones para la tabla de multiplicadores (%)",
+            "en": "Retention rates for the multiplier table (%)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "grupos",
+          "destino": "opciones.grupos",
+          "defecto": 10,
+          "minimo": 2,
+          "maximo": 100,
+          "titulo": {
+            "es": "Grupos de concentración",
+            "en": "Concentration groups"
+          },
+          "ayuda": {
+            "es": "10 = deciles: cuánto del valor reúne el 10% de clientes más valioso.",
+            "en": "10 = deciles: how much of the value the most valuable 10% of customers hold."
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar el valor de cada cliente a la base (valor_vida)",
+            "en": "Add each customer's value to the data (valor_vida)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "concentracion",
+              "marcada": true,
+              "titulo": {
+                "es": "Concentración del valor",
+                "en": "Value concentration"
+              }
+            },
+            {
+              "valor": "multiplicadores",
+              "marcada": true,
+              "titulo": {
+                "es": "Multiplicador según la retención",
+                "en": "Multiplier by retention"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "resumen": {
+        "titulo": {
+          "es": "Valor de vida de los clientes",
+          "en": "Customer lifetime value"
+        },
+        "traducir": [
+          "medida"
+        ]
+      },
+      "multiplicadores": {
+        "titulo": {
+          "es": "Multiplicador del margen según la retención",
+          "en": "Margin multiplier by retention"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Multiplicador = r / (1 + d − r) sin horizonte (Gupta y Lehmann, 2003); vida esperada = 1 / (1 − r) periodos.",
+          "en": "Multiplier = r / (1 + d − r) with no horizon (Gupta & Lehmann, 2003); expected lifetime = 1 / (1 − r) periods."
+        }
+      },
+      "concentracion": {
+        "titulo": {
+          "es": "Concentración del valor por grupo",
+          "en": "Value concentration by group"
+        },
+        "sin_nota_casos": true
+      }
+    },
+    "graficos": {
+      "concentracion": {
+        "mostrar_segun": "graficos"
+      },
+      "multiplicadores": {
+        "mostrar_segun": "graficos",
+        "agregar": {
+          "y": [
+            "multiplicador"
+          ],
+          "x_porcentaje": true
+        }
+      }
+    }
+  }
+}

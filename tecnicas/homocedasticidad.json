@@ -1,0 +1,26 @@
+{
+  "tecnica": "homocedasticidad",
+  "paquetes": [],
+  "campos": [
+    { "tipo": "variables", "id": "variables", "destino": "variables", "admite": ["numerica"], "multiple": true, "requerido": true,
+      "titulo": { "es": "Variables", "en": "Variables" } },
+    { "tipo": "variables", "id": "grupo", "destino": "opciones.grupo", "admite": ["texto", "numerica"], "multiple": false, "requerido": true, "maximo_categorias": 50,
+      "titulo": { "es": "Grupos", "en": "Groups" } }
+  ],
+  "secciones": [
+    { "id": "criterios", "titulo": { "es": "Criterios", "en": "Criteria" }, "abierta": true,
+      "campos": [
+        { "tipo": "numero", "id": "alfa", "destino": "opciones.alfa", "defecto": 0.05, "minimo": 0.001, "maximo": 0.2,
+          "titulo": { "es": "Nivel de significancia de Levene", "en": "Levene significance level" } },
+        { "tipo": "numero", "id": "alfa_box", "destino": "opciones.alfa_box", "defecto": 0.001, "minimo": 0.0001, "maximo": 0.2,
+          "titulo": { "es": "Nivel de significancia de la M de Box", "en": "Box's M significance level" },
+          "ayuda": { "es": "La M de Box es muy sensible; Hair et al. (2019) sugieren .001.", "en": "Box's M is very sensitive; Hair et al. (2019) suggest .001." } }
+      ] }
+  ],
+  "resultados": {
+    "tablas": {
+      "levene": { "titulo": { "es": "Prueba de Levene de igualdad de varianzas", "en": "Levene's test of equality of variances" } },
+      "box": { "titulo": { "es": "Prueba M de Box de igualdad de covarianzas", "en": "Box's M test of equality of covariances" }, "sin_nota_casos": true }
+    }
+  }
+}

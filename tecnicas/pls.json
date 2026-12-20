@@ -1,0 +1,464 @@
+{
+  "tecnica": "pls",
+  "paquetes": [],
+  "modelo": {
+    "admite": [
+      "numerica"
+    ]
+  },
+  "campos": [],
+  "secciones": [
+    {
+      "id": "bootstrap",
+      "titulo": {
+        "es": "Bootstrap",
+        "en": "Bootstrap"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "bootstrap",
+          "destino": "opciones.bootstrap",
+          "defecto": 5000,
+          "minimo": 0,
+          "maximo": 100000,
+          "titulo": {
+            "es": "Muestras",
+            "en": "Samples"
+          },
+          "ayuda": {
+            "es": "10,000 como SmartPLS 4; tarda alrededor de un minuto. Con 0 solo se estiman los coeficientes, sin intervalos.",
+            "en": "10,000 as in SmartPLS 4; it takes about a minute. With 0 only the coefficients are estimated, without intervals."
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          },
+          "escala": 0.01,
+          "sufijo": "%"
+        },
+        {
+          "tipo": "numero",
+          "id": "semilla",
+          "destino": "opciones.semilla",
+          "defecto": 25,
+          "minimo": 1,
+          "maximo": 2147483647,
+          "titulo": {
+            "es": "Semilla",
+            "en": "Seed"
+          },
+          "ayuda": {
+            "es": "La misma semilla da los mismos intervalos cada vez.",
+            "en": "The same seed gives the same intervals every time."
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "criterios",
+      "titulo": {
+        "es": "Criterios",
+        "en": "Criteria"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "umbral_carga",
+          "destino": "opciones.umbral_carga",
+          "defecto": 0.708,
+          "minimo": 0,
+          "maximo": 1,
+          "titulo": {
+            "es": "Carga mínima de un indicador",
+            "en": "Minimum indicator loading"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "umbral_htmt",
+          "destino": "opciones.umbral_htmt",
+          "defecto": 0.9,
+          "minimo": 0.5,
+          "maximo": 1,
+          "titulo": {
+            "es": "HTMT máximo",
+            "en": "Maximum HTMT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mostrar",
+      "titulo": {
+        "es": "Tablas",
+        "en": "Tables"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "mostrar",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "medida",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Fiabilidad y validez convergente",
+                "en": "Reliability and convergent validity"
+              }
+            },
+            {
+              "valor": "cargas",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Cargas y pesos",
+                "en": "Loadings and weights"
+              }
+            },
+            {
+              "valor": "discriminante",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Validez discriminante (Fornell y Larcker, HTMT)",
+                "en": "Discriminant validity (Fornell-Larcker, HTMT)"
+              }
+            },
+            {
+              "valor": "efectos",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Efectos indirectos y totales",
+                "en": "Indirect and total effects"
+              }
+            },
+            {
+              "valor": "vif",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Colinealidad entre constructos (FIV)",
+                "en": "Collinearity between constructs (VIF)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "modelo",
+              "marcada": true,
+              "titulo": {
+                "es": "Modelo con sus cifras",
+                "en": "Model with its estimates"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "graficos_arriba": true,
+    "tablas": {
+      "trayectorias": {
+        "titulo": {
+          "es": "Coeficientes de trayectoria",
+          "en": "Path coefficients"
+        },
+        "unir": {
+          "columnas": [
+            "desde",
+            "hacia"
+          ],
+          "nombre": "trayectoria"
+        },
+        "columnas": {
+          "original": {
+            "es": "β",
+            "en": "β"
+          },
+          "media_bootstrap": {
+            "es": "Media bootstrap",
+            "en": "Bootstrap mean"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          },
+          "f2": {
+            "es": "f²",
+            "en": "f²"
+          }
+        },
+        "nota": {
+          "es": "Bootstrap de percentiles con {opcion:bootstrap} muestras (semilla {opcion:semilla}).",
+          "en": "Percentile bootstrap with {opcion:bootstrap} samples (seed {opcion:semilla})."
+        }
+      },
+      "r2": {
+        "titulo": {
+          "es": "Varianza explicada",
+          "en": "Explained variance"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "r2_ajustada": {
+            "es": "R² ajustada",
+            "en": "Adjusted R²"
+          }
+        }
+      },
+      "fiabilidad": {
+        "titulo": {
+          "es": "Fiabilidad y validez convergente",
+          "en": "Reliability and convergent validity"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "medida"
+        ],
+        "columnas": {
+          "alfa": {
+            "es": "α de Cronbach",
+            "en": "Cronbach's α"
+          },
+          "rho_a": {
+            "es": "ρ_A",
+            "en": "ρ_A"
+          },
+          "fiabilidad_compuesta": {
+            "es": "Fiabilidad compuesta (ρ_C)",
+            "en": "Composite reliability (ρ_C)"
+          },
+          "ave": {
+            "es": "AVE",
+            "en": "AVE"
+          }
+        }
+      },
+      "cargas": {
+        "titulo": {
+          "es": "Cargas y pesos de los indicadores",
+          "en": "Indicator loadings and weights"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "cargas"
+        ],
+        "sin_nota_casos": true,
+        "columnas": {
+          "media_bootstrap": {
+            "es": "Media bootstrap",
+            "en": "Bootstrap mean"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          }
+        },
+        "nota": {
+          "es": "Cargas menores que {opcion:umbral_carga} se marcan en los avisos (Hair et al., 2022).",
+          "en": "Loadings below {opcion:umbral_carga} are flagged in the warnings (Hair et al., 2022)."
+        }
+      },
+      "fornell_larcker": {
+        "titulo": {
+          "es": "Validez discriminante: criterio de Fornell y Larcker",
+          "en": "Discriminant validity: Fornell-Larcker criterion"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "discriminante"
+        ],
+        "triangular": true,
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "En la diagonal, la raíz cuadrada de la AVE; debajo, las correlaciones entre constructos. Cada diagonal debe superar a las correlaciones de su fila y su columna.",
+          "en": "The diagonal shows the square root of the AVE; below it, the correlations between constructs. Each diagonal value should exceed the correlations in its row and column."
+        }
+      },
+      "htmt": {
+        "titulo": {
+          "es": "Validez discriminante: HTMT",
+          "en": "Discriminant validity: HTMT"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "discriminante"
+        ],
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "constructo_1",
+            "constructo_2"
+          ],
+          "nombre": "par",
+          "separador": " – "
+        },
+        "nota": {
+          "es": "Valores menores que {opcion:umbral_htmt} indican validez discriminante (Henseler et al., 2015).",
+          "en": "Values below {opcion:umbral_htmt} indicate discriminant validity (Henseler et al., 2015)."
+        }
+      },
+      "efectos_indirectos": {
+        "titulo": {
+          "es": "Efectos indirectos",
+          "en": "Indirect effects"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "efectos"
+        ],
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "desde",
+            "hacia"
+          ],
+          "nombre": "trayectoria"
+        },
+        "columnas": {
+          "original": {
+            "es": "Efecto",
+            "en": "Effect"
+          },
+          "media_bootstrap": {
+            "es": "Media bootstrap",
+            "en": "Bootstrap mean"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          }
+        }
+      },
+      "efectos_totales": {
+        "titulo": {
+          "es": "Efectos totales",
+          "en": "Total effects"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "efectos"
+        ],
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "desde",
+            "hacia"
+          ],
+          "nombre": "trayectoria"
+        },
+        "columnas": {
+          "original": {
+            "es": "Efecto",
+            "en": "Effect"
+          },
+          "media_bootstrap": {
+            "es": "Media bootstrap",
+            "en": "Bootstrap mean"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          },
+          "ic_inferior": {
+            "es": "IC inferior",
+            "en": "CI lower"
+          },
+          "ic_superior": {
+            "es": "IC superior",
+            "en": "CI upper"
+          }
+        }
+      },
+      "vif_internos": {
+        "titulo": {
+          "es": "Colinealidad entre constructos",
+          "en": "Collinearity between constructs"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "vif"
+        ],
+        "sin_nota_casos": true,
+        "unir": {
+          "columnas": [
+            "predictor",
+            "constructo"
+          ],
+          "nombre": "trayectoria"
+        },
+        "nota": {
+          "es": "FIV mayores que 3 sugieren colinealidad entre los antecedentes (Hair et al., 2022).",
+          "en": "VIF above 3 suggests collinearity among the predictors (Hair et al., 2022)."
+        }
+      },
+      "bootstrap": {
+        "ocultar": true
+      }
+    },
+    "graficos": {
+      "modelo": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

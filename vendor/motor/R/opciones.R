@@ -1,0 +1,241 @@
+# Valores por defecto de cada técnica, en un solo lugar (principio 2).
+#
+# Siguen el procedimiento de Hair et al. (2019) y de Malhotra (2020). Si la
+# petición no trae una opción, se usa la de aquí, y el resultado devuelve las
+# opciones con que se calculó.
+
+OPCIONES <- list(
+  kmedias = list(
+    grupos = NULL,                # obligatorio
+    estandarizar = "de_muestral", # "de_muestral" o "ninguna"
+    algoritmo = "Hartigan-Wong",
+    inicios = 100L,
+    iteraciones = 50L,
+    semilla = 25L,
+    codo = list(desde = 1L, hasta = 10L),
+    silueta = TRUE
+  ),
+  jerarquico = list(
+    grupos = NULL,                # opcional: si se da, se forman los grupos
+    metodo = "ward",              # "ward", "promedio", "completo" o "simple"
+    estandarizar = "de_muestral",
+    ultimas = 10L,                # uniones finales que se revisan
+    silueta = TRUE,
+    comparar_kmedias = TRUE
+  ),
+  fiabilidad = list(
+    omega = FALSE,                # alfa por defecto (requerimiento); omega opcional
+    umbral_item_total = 0.30      # Hair et al. (2019)
+  ),
+  factorial = list(
+    factores = NULL,              # NULL: los que sugiere el análisis paralelo
+    matriz = "pearson",           # "pearson" o "policorica"
+    metodo = "maxima_verosimilitud", # o "ejes_principales", "minimos_residuos"
+    rotacion = "promax",          # o "oblimin", "varimax", "ninguna"
+    replicas = 100L,              # análisis paralelo
+    semilla = 25L,
+    umbral_kmo = 0.60,
+    umbral_carga = 0.40,
+    umbral_cruzada = 0.30
+  ),
+  frecuencias = list(
+    maximo_categorias = 50L       # más categorías: se pide agrupar o usar descriptivos
+  ),
+  descriptivos = list(
+    grupo = NULL,                 # variable para separar los descriptivos por grupo
+    percentiles = c(0.25, 0.75)
+  ),
+  prueba_t = list(
+    tipo = "independientes",      # "una_muestra", "independientes" o "relacionadas"
+    grupo = NULL,                 # independientes: variable de grupo
+    niveles = NULL,               # independientes: los dos valores a comparar
+    valor_prueba = 0,             # una muestra
+    confianza = 0.95,
+    alfa_levene = 0.05
+  ),
+  ji_cuadrada = list(
+    alfa = 0.05
+  ),
+  anova = list(
+    grupo = NULL,                 # variable que forma los grupos (obligatoria)
+    confianza = 0.95,
+    alfa = 0.05,
+    alfa_levene = 0.05
+  ),
+  faltantes = list(
+    umbral_variable = 0.10,       # Hair et al. (2019): menos de 10% suele poder ignorarse
+    umbral_caso = 0.50,
+    little = TRUE,
+    alfa = 0.05
+  ),
+  extremos = list(
+    umbral_z = NULL,              # NULL: 2.5 con 80 casos o menos, 4 con más (Hair et al., 2019)
+    alfa_mahalanobis = 0.001,
+    identificador = NULL          # variable que nombra cada caso (por ejemplo, el folio)
+  ),
+  normalidad = list(
+    umbral_z = 2.58               # asimetría y curtosis, al .01
+  ),
+  homocedasticidad = list(
+    grupo = NULL,
+    alfa = 0.05,
+    alfa_box = 0.001              # la M de Box es muy sensible (Hair et al., 2019)
+  ),
+  regresion = list(
+    dependiente = NULL,           # obligatoria
+    referencia = list(),          # categoría de referencia por predictora de texto
+    confianza = 0.95,
+    alfa = 0.05,
+    umbral_vif = 10,              # Hair et al. (2019)
+    umbral_residuo = 3,           # diagnósticos por caso de SPSS
+    casos_por_predictora = 15,    # Hair et al. (2019): 15 a 20 casos por predictora
+    identificador = NULL,
+    pronosticar = NULL,           # lista de valores de las predictoras
+    guardar = FALSE               # devuelve pronósticos y residuos como variables nuevas
+  ),
+  logistica = list(
+    dependiente = NULL,           # obligatoria, con dos valores
+    evento = NULL,                # NULL: el valor mayor, como SPSS
+    referencia = list(),
+    corte = 0.5,
+    confianza = 0.95,
+    alfa = 0.05,
+    grupos_hl = 10L,
+    grupos_ganancias = 10L,
+    eventos_por_predictora = 10,  # regla de Peduzzi et al. (1996)
+    guardar = FALSE,              # devuelve la probabilidad como variable nueva
+    muestra = NULL                # list(variable, estimacion): estima con esos casos y valida con los demás
+  ),
+  discriminante = list(
+    grupo = NULL,                 # obligatoria
+    previas = "iguales",          # como SPSS; o "tamanos"
+    alfa = 0.05,
+    alfa_box = 0.001,
+    umbral_carga = 0.40,          # Hair et al. (2019), matriz de estructura
+    casos_por_grupo = 20,         # Hair et al. (2019)
+    guardar = FALSE
+  ),
+  correspondencias = list(
+    dimensiones = 2L,
+    normalizacion = "simetrica",  # la de SPSS; o "principal", "estandar"
+    alfa = 0.05
+  ),
+  mds = list(
+    entrada = "disimilitudes",    # o "atributos"
+    dimensiones = 2L,
+    estandarizar = TRUE,          # con entrada "atributos"
+    etiqueta = NULL               # variable que nombra cada objeto
+  ),
+  autocorrelacion = list(
+    rezagos = NULL,               # NULL: n/4 hasta 24, como Minitab
+    estacionalidad = NULL
+  ),
+  pronostico = list(
+    metodo = "suavizacion_simple",
+    horizonte = 4L,
+    longitud = 3L,                # promedio móvil
+    alfa = NULL,                  # NULL: el que minimiza el MSD
+    gamma = NULL,
+    delta = NULL,
+    estacionalidad = NULL,        # periodos por ciclo (12 meses, 4 trimestres)
+    tipo_estacional = "multiplicativo",
+    combinar = NULL               # lista de {metodo, peso}
+  ),
+  pls = list(
+    constructos = NULL,           # obligatorio
+    trayectorias = NULL,          # obligatorio
+    bootstrap = 5000L,            # muestras (decisión de Óscar, 2026-12-20: 5,000 es el estándar)
+    semilla = 25L,
+    confianza = 0.95,
+    tolerancia = 1e-7,
+    iteraciones = 300L,
+    umbral_carga = 0.708,         # Hair et al. (2022)
+    umbral_htmt = 0.90
+  ),
+  sem = list(
+    constructos = NULL,           # obligatorio, como en el PLS-SEM
+    trayectorias = NULL,          # obligatorio
+    estimador = "maxima_verosimilitud",
+    confianza = 0.95,
+    alfa = 0.05,
+    umbral_carga = 0.50,
+    umbral_htmt = 0.90,
+    umbral_im = 3.84,             # índice de modificación con p < .05 (1 gl)
+    indices_modificacion = 10L
+  ),
+  valor_vida = list(
+    monto = NULL,                 # obligatorio: variable con el monto por periodo
+    margen = NULL,                # obligatorio: proporción de margen (0.35 = 35%)
+    descuento = NULL,             # obligatorio: tasa de descuento por periodo
+    retencion = NULL,             # una tasa para todos o una variable con la de cada cliente
+    abandono = NULL,              # o una variable con la probabilidad de abandono (r = 1 - p)
+    horizonte = NULL,             # periodos; sin horizonte, la fórmula de vida infinita
+    escenarios = c(0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95),
+    grupos = 10L,                 # deciles de concentración
+    guardar = TRUE,               # devuelve el valor de cada cliente como variable nueva
+    nombre = "valor_vida"
+  ),
+  texto_frecuencias = list(
+    vacias = NULL,                # sin lista: las palabras vacías del Cuaderno 2 (decisión de Óscar, 2026-12-20)
+    minimo_letras = 3L,           # como el cuaderno: palabras de más de dos letras
+    palabras = 15L,
+    grupo = NULL,                 # variable para comparar grupos
+    grupos = NULL                 # list(nombre = valores) para juntar valores del grupo
+  ),
+  texto_tono = list(
+    positivas = NULL,             # sin lista: las del Cuaderno 2, editables
+    negativas = NULL,
+    etiquetas = list(positivo = "Positivo", negativo = "Negativo", neutro = "Neutro"),
+    referencia = NULL,            # variable con la codificación manual
+    guardar = TRUE,
+    nombre = "tono_diccionario"
+  ),
+  texto_clasificador = list(
+    etiqueta = NULL,              # obligatorio: variable con la codificación manual
+    ngramas = c(1L, 2L),          # palabras y pares de palabras
+    minimo_documentos = 2L,       # un término entra si aparece en al menos 2 textos
+    sublineal = TRUE,             # tf = 1 + ln(tf)
+    c = 5,                        # inverso de la penalización L2, como en el cuaderno
+    pliegues = 5L,
+    iteraciones = 3000L,
+    terminos = 10L,               # términos con más peso por clase
+    guardar = TRUE
+  ),
+  correlacion = list(
+    metodo = "pearson",           # o "spearman"
+    confianza = 0.95,
+    alfa = 0.05
+  )
+)
+
+#' Devuelve los valores por defecto de una técnica.
+opciones_por_defecto <- function(tecnica) {
+  OPCIONES[[tecnica]] %||% detener("contrato.tecnica_desconocida", tecnica = tecnica)
+}
+
+combinar_opciones <- function(tecnica, pedidas) {
+  base <- opciones_por_defecto(tecnica)
+  pedidas <- pedidas %||% list()
+  desconocidas <- setdiff(names(pedidas), names(base))
+  if (length(desconocidas) > 0) {
+    detener("contrato.opcion_desconocida", tecnica = tecnica, opciones = desconocidas)
+  }
+  # Un arreglo JSON llega como lista (fromJSON con simplifyVector = FALSE): si
+  # es una lista sin nombres de valores sueltos, se vuelve vector, como el
+  # valor de fábrica (percentiles = c(.25, .75), por ejemplo).
+  pedidas <- lapply(pedidas, function(v) {
+    sueltos <- is.list(v) && length(v) > 0 && is.null(names(v)) &&
+      all(vapply(v, function(x) is.atomic(x) && length(x) == 1, logical(1)))
+    if (sueltos) unlist(v) else v
+  })
+  utils::modifyList(base, pedidas, keep.null = TRUE)
+}
+
+# Traduce el nombre de una opción al valor que usa R, o detiene con una clave
+# si el nombre no existe (con [[ ]] un nombre desconocido daría un error de R).
+elegir <- function(tabla, valor, opcion) {
+  if (!is.character(valor) || length(valor) != 1 || !valor %in% names(tabla)) {
+    detener("contrato.valor_invalido", opcion = opcion, valor = paste(valor, collapse = ","))
+  }
+  tabla[[valor]]
+}

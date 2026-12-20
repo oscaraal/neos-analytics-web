@@ -1,0 +1,122 @@
+# Análisis clúster por k medias.
+#
+# Una sola corrida devuelve el codo desde un grupo con su tabla, los grupos
+# elegidos y qué dice cada criterio sobre el número de grupos (evidencia de
+# JASP, tropiezos 1 a 4). AIC y BIC con las fórmulas de JASP:
+#   AIC = SCD + 2 k p        BIC = SCD + ln(n) k p
+# donde SCD es la suma de cuadrados dentro de los grupos.
+
+tecnica_kmedias <- function(p) {
+  op <- combinar_opciones("kmedias", p$opciones)
+  k <- op$grupos
+  if (is.null(k)) detener("kmedias.faltan_grupos")
+  k <- as.integer(k)
+  prep <- preparar_casos(p$datos, p$variables, p$faltantes %||% "lista")
+  x <- as.matrix(prep$datos)
+  n <- nrow(x)
+  pv <- ncol(x)
+  if (k < 1 || k >= n) detener("kmedias.grupos_invalidos", grupos = k, casos = n)
+
+  z <- estandarizar(x, op$estandarizar)
+  d <- if (isTRUE(op$silueta)) stats::dist(z) else NULL
+
+  correr <- function(g) {
+    set.seed(op$semilla)
+    if (g == 1) {
+      centro <- matrix(colMeans(z), nrow = 1)
+      scd <- sum(sweep(z, 2, centro)^2)
+      return(list(cluster = rep(1L, n), tot.withinss = scd, totss = scd,
+                  size = n, centers = centro, ifault = 0L))
+    }
+    stats::kmeans(z, centers = g, nstart = op$inicios, iter.max = op$iteraciones,
+                  algorithm = op$algoritmo)
+  }
+  silueta <- function(grupo) silueta_media(grupo, d, op$silueta)
+
+  # Codo: de "desde" a "hasta", ampliado si los grupos pedidos caen fuera y
+  # recortado a n - 1 grupos cuando hay pocos casos.
+  hasta <- min(max(op$codo$hasta, k), n - 1)
+  rango <- seq.int(min(op$codo$desde, k), hasta)
+  avisos_codo <- if (hasta < op$codo$hasta) list(aviso("kmedias.codo_recortado", hasta = hasta, casos = n)) else list()
+  corridas <- lapply(rango, correr)
+  scd <- vapply(corridas, function(m) m$tot.withinss, numeric(1))
+  sct <- corridas[[1]]$totss
+  sil <- vapply(corridas, function(m) silueta(m$cluster), numeric(1))
+  codo <- data.frame(
+    grupos = rango,
+    scd = scd,
+    r2 = 1 - scd / sct,
+    aic = scd + 2 * rango * pv,
+    bic = scd + log(n) * rango * pv,
+    silueta = sil
+  )
+
+  # Qué dice cada criterio.
+  sugerido_codo <- NA_integer_
+  if (length(rango) >= 3) {
+    d2 <- diff(diff(scd))                 # cambio de pendiente en cada punto interior
+    sugerido_codo <- rango[which.max(d2) + 1]
+  }
+  sugerido_bic <- rango[which.min(codo$bic)]
+  sugerido_sil <- if (all(is.na(sil))) NA_integer_ else rango[which.max(sil)]
+  criterios <- data.frame(
+    criterio = c("codo", "bic", "silueta"),
+    regla = c("mayor_cambio_de_pendiente", "minimo", "maxima"),
+    grupos_sugeridos = c(sugerido_codo, sugerido_bic, sugerido_sil)
+  )
+
+  # Grupos elegidos, numerados del más grande al más chico.
+  km <- corridas[[match(k, rango)]]
+  grupo <- renumerar_por_tamano(km$cluster)
+  perfil <- perfil_grupos(x, z, grupo)
+
+  fila_k <- codo[codo$grupos == k, ]
+  resumen <- data.frame(
+    medida = c("casos", "variables", "grupos", "r2", "aic", "bic", "silueta", "iteraciones"),
+    valor = c(n, pv, k, fila_k$r2, fila_k$aic, fila_k$bic, fila_k$silueta,
+              if (k == 1) 0 else km$iter)
+  )
+
+  # Avisos.
+  avisos <- avisos_codo
+  sugeridos <- unique(stats::na.omit(criterios$grupos_sugeridos))
+  if (length(sugeridos) == 1) {
+    avisos <- c(avisos, list(aviso("kmedias.criterios_coinciden", grupos = sugeridos)))
+  } else {
+    avisos <- c(avisos, list(aviso("kmedias.criterios_discrepan", codo = sugerido_codo,
+                                   bic = sugerido_bic, silueta = sugerido_sil)))
+  }
+  if (sugerido_bic == max(rango)) {
+    avisos <- c(avisos, list(aviso("kmedias.bic_en_limite", hasta = max(rango))))
+  }
+  if (k > 1 && km$ifault != 0) {
+    avisos <- c(avisos, list(aviso("kmedias.no_convergio", iteraciones = op$iteraciones)))
+  }
+
+  # Interpretación en términos de segmentos.
+  interpretacion <- c(list(aviso("kmedias.ajuste", r2 = fila_k$r2)),
+                      interpretar_perfiles(perfil, n))
+
+  list(
+    casos = prep$casos,
+    opciones = op,
+    tablas = list(
+      tabla("resumen", resumen),
+      tabla("codo", codo),
+      tabla("criterios", criterios),
+      tabla("tamanos", perfil$tamanos),
+      tabla("centros_estandarizados", perfil$centros),
+      tabla("medias", perfil$medias)
+    ),
+    graficos = list(
+      grafico("codo", "linea", "codo", x = "grupos", y = "scd", marcar = k),
+      grafico("silueta", "linea", "codo", x = "grupos", y = "silueta", marcar = k),
+      grafico("perfiles", "perfil", "centros_estandarizados", x = "grupo", y = I(colnames(x)))
+    ),
+    variables_nuevas = list(
+      list(nombre = "grupo_kmedias", filas = prep$filas, valores = grupo)
+    ),
+    avisos = avisos,
+    interpretacion = interpretacion
+  )
+}

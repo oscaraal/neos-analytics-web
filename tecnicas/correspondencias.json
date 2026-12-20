@@ -1,0 +1,172 @@
+{
+  "tecnica": "correspondencias",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "fila",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Filas",
+        "en": "Rows"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "columna",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Columnas",
+        "en": "Columns"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "dimensiones",
+          "destino": "opciones.dimensiones",
+          "defecto": 2,
+          "minimo": 1,
+          "maximo": 10,
+          "titulo": {
+            "es": "Dimensiones",
+            "en": "Dimensions"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "radio",
+          "id": "normalizacion",
+          "destino": "opciones.normalizacion",
+          "defecto": "simetrica",
+          "titulo": {
+            "es": "Normalización",
+            "en": "Normalization"
+          },
+          "opciones": [
+            {
+              "valor": "simetrica",
+              "titulo": {
+                "es": "Simétrica (la de SPSS)",
+                "en": "Symmetric (SPSS default)"
+              }
+            },
+            {
+              "valor": "principal",
+              "titulo": {
+                "es": "Principal",
+                "en": "Principal"
+              }
+            },
+            {
+              "valor": "estandar",
+              "titulo": {
+                "es": "Estándar",
+                "en": "Standard"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa",
+          "destino": "opciones.alfa",
+          "defecto": 0.05,
+          "minimo": 0.001,
+          "maximo": 0.2,
+          "titulo": {
+            "es": "Nivel de significancia",
+            "en": "Significance level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "mapa",
+              "marcada": true,
+              "titulo": {
+                "es": "Mapa perceptual",
+                "en": "Perceptual map"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "total": {
+        "titulo": {
+          "es": "Inercia total y prueba de independencia",
+          "en": "Total inertia and independence test"
+        },
+        "traducir": [
+          "medida"
+        ]
+      },
+      "resumen": {
+        "titulo": {
+          "es": "Inercia por dimensión",
+          "en": "Inertia by dimension"
+        },
+        "sin_nota_casos": true
+      },
+      "puntos": {
+        "titulo": {
+          "es": "Puntos: {grupo}",
+          "en": "Points: {grupo}"
+        },
+        "dividir_por": "tipo",
+        "columnas": {
+          "categoria": {
+            "es": "Categoría",
+            "en": "Category"
+          }
+        }
+      }
+    },
+    "graficos": {
+      "mapa": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

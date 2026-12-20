@@ -1,0 +1,169 @@
+{
+  "tecnica": "mds",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "etiqueta",
+      "destino": "opciones.etiqueta",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "titulo": {
+        "es": "Nombre de cada objeto (opcional)",
+        "en": "Object names (optional)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "entrada",
+      "titulo": {
+        "es": "Datos",
+        "en": "Data"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "entrada",
+          "destino": "opciones.entrada",
+          "defecto": "disimilitudes",
+          "titulo": {
+            "es": "Qué hay en la base",
+            "en": "What the data hold"
+          },
+          "opciones": [
+            {
+              "valor": "disimilitudes",
+              "titulo": {
+                "es": "Una matriz de disimilitudes (una fila y una columna por objeto)",
+                "en": "A dissimilarity matrix (one row and one column per object)"
+              }
+            },
+            {
+              "valor": "atributos",
+              "titulo": {
+                "es": "Atributos de cada objeto (una fila por objeto)",
+                "en": "Attributes of each object (one row per object)"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "interruptor",
+          "id": "estandarizar",
+          "destino": "opciones.estandarizar",
+          "defecto": true,
+          "titulo": {
+            "es": "Estandarizar los atributos",
+            "en": "Standardize the attributes"
+          },
+          "ayuda": {
+            "es": "Solo con atributos: así ninguno pesa más por su escala.",
+            "en": "Attributes only: so none weighs more because of its scale."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "dimensiones",
+          "destino": "opciones.dimensiones",
+          "defecto": 2,
+          "minimo": 1,
+          "maximo": 10,
+          "titulo": {
+            "es": "Dimensiones",
+            "en": "Dimensions"
+          },
+          "entero": true
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "mapa",
+              "marcada": true,
+              "titulo": {
+                "es": "Mapa perceptual",
+                "en": "Perceptual map"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "ajuste": {
+        "titulo": {
+          "es": "Ajuste del mapa",
+          "en": "Map fit"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "nota": {
+          "es": "Estrés de Kruskal: .05 o menos es excelente, hasta .10 bueno y hasta .20 regular.",
+          "en": "Kruskal's stress: .05 or less is excellent, up to .10 good and up to .20 fair."
+        }
+      },
+      "dimensiones": {
+        "titulo": {
+          "es": "Dimensiones",
+          "en": "Dimensions"
+        },
+        "sin_nota_casos": true
+      },
+      "objetos": {
+        "titulo": {
+          "es": "Coordenadas de los objetos",
+          "en": "Object coordinates"
+        },
+        "sin_nota_casos": true
+      },
+      "atributos": {
+        "titulo": {
+          "es": "Correlación de cada atributo con las dimensiones",
+          "en": "Attribute correlations with the dimensions"
+        },
+        "sin_nota_casos": true
+      }
+    },
+    "graficos": {
+      "mapa": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

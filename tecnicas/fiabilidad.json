@@ -1,0 +1,82 @@
+{
+  "tecnica": "fiabilidad",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Afirmaciones de la escala",
+        "en": "Scale items"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "omega",
+          "destino": "opciones.omega",
+          "defecto": false,
+          "titulo": {
+            "es": "Omega de McDonald",
+            "en": "McDonald's omega"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "umbral_item_total",
+          "destino": "opciones.umbral_item_total",
+          "defecto": 0.3,
+          "minimo": 0,
+          "maximo": 0.9,
+          "titulo": {
+            "es": "Correlación elemento-total mínima",
+            "en": "Minimum item-total correlation"
+          },
+          "ayuda": {
+            "es": "Hair et al. (2019) sugieren .30.",
+            "en": "Hair et al. (2019) suggest .30."
+          }
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "resumen": {
+        "titulo": {
+          "es": "Fiabilidad de la escala",
+          "en": "Scale reliability"
+        },
+        "traducir": [
+          "medida"
+        ]
+      },
+      "afirmaciones": {
+        "titulo": {
+          "es": "Estadísticos por afirmación",
+          "en": "Item statistics"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "La correlación elemento-total es con la suma de las demás afirmaciones.",
+          "en": "The item-total correlation is with the sum of the other items."
+        }
+      }
+    }
+  }
+}

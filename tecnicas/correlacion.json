@@ -1,0 +1,155 @@
+{
+  "tecnica": "correlacion",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "metodo",
+          "destino": "opciones.metodo",
+          "defecto": "pearson",
+          "titulo": {
+            "es": "Coeficiente",
+            "en": "Coefficient"
+          },
+          "opciones": [
+            {
+              "valor": "pearson",
+              "titulo": {
+                "es": "Pearson",
+                "en": "Pearson"
+              }
+            },
+            {
+              "valor": "spearman",
+              "titulo": {
+                "es": "Spearman",
+                "en": "Spearman"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "faltantes",
+          "destino": "faltantes",
+          "defecto": "pares",
+          "titulo": {
+            "es": "Casos con datos perdidos",
+            "en": "Cases with missing data"
+          },
+          "opciones": [
+            {
+              "valor": "pares",
+              "titulo": {
+                "es": "Excluir por pares",
+                "en": "Exclude pairwise"
+              }
+            },
+            {
+              "valor": "lista",
+              "titulo": {
+                "es": "Excluir según lista",
+                "en": "Exclude listwise"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "mapa_correlaciones",
+              "marcada": true,
+              "titulo": {
+                "es": "Mapa de correlaciones",
+                "en": "Correlation map"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "correlaciones": {
+        "titulo": {
+          "es": "Correlaciones",
+          "en": "Correlations"
+        },
+        "segun_opcion": [
+          {
+            "opcion": "metodo",
+            "valor": "spearman",
+            "ocultar_columnas": [
+              "ic_inferior",
+              "ic_superior"
+            ],
+            "columnas": {
+              "r": {
+                "es": "ρ",
+                "en": "ρ"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "graficos": {
+      "mapa_correlaciones": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

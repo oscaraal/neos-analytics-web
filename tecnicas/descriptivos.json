@@ -1,0 +1,208 @@
+{
+  "tecnica": "descriptivos",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "grupo",
+      "destino": "opciones.grupo",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Separar por",
+        "en": "Split by"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "estadisticos",
+      "titulo": {
+        "es": "Estadísticos",
+        "en": "Statistics"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "mostrar",
+          "vista": true,
+          "titulo": {
+            "es": "Mostrar en la tabla",
+            "en": "Show in the table"
+          },
+          "opciones": [
+            {
+              "valor": "validos",
+              "marcada": true,
+              "columnas": [
+                "validos",
+                "perdidos"
+              ],
+              "titulo": {
+                "es": "Válidos y perdidos",
+                "en": "Valid and missing"
+              }
+            },
+            {
+              "valor": "media",
+              "marcada": true,
+              "titulo": {
+                "es": "Media",
+                "en": "Mean"
+              }
+            },
+            {
+              "valor": "error_estandar",
+              "marcada": false,
+              "titulo": {
+                "es": "Error estándar de la media",
+                "en": "Std. error of the mean"
+              }
+            },
+            {
+              "valor": "de",
+              "marcada": true,
+              "titulo": {
+                "es": "Desviación estándar",
+                "en": "Std. deviation"
+              }
+            },
+            {
+              "valor": "mediana",
+              "marcada": false,
+              "titulo": {
+                "es": "Mediana",
+                "en": "Median"
+              }
+            },
+            {
+              "valor": "minimo",
+              "marcada": true,
+              "columnas": [
+                "minimo",
+                "maximo"
+              ],
+              "titulo": {
+                "es": "Mínimo y máximo",
+                "en": "Minimum and maximum"
+              }
+            },
+            {
+              "valor": "percentiles",
+              "marcada": false,
+              "columnas_patron": "^p\\d+$",
+              "titulo": {
+                "es": "Percentiles",
+                "en": "Percentiles"
+              }
+            },
+            {
+              "valor": "asimetria",
+              "marcada": false,
+              "columnas": [
+                "asimetria",
+                "ee_asimetria"
+              ],
+              "titulo": {
+                "es": "Asimetría",
+                "en": "Skewness"
+              }
+            },
+            {
+              "valor": "curtosis",
+              "marcada": false,
+              "columnas": [
+                "curtosis",
+                "ee_curtosis"
+              ],
+              "titulo": {
+                "es": "Curtosis",
+                "en": "Kurtosis"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "lista_numeros",
+          "id": "percentiles",
+          "destino": "opciones.percentiles",
+          "escala": 0.01,
+          "defecto": [
+            25,
+            75
+          ],
+          "minimo": 0,
+          "maximo": 100,
+          "titulo": {
+            "es": "Percentiles (separados por coma)",
+            "en": "Percentiles (comma separated)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "cajas",
+              "marcada": true,
+              "titulo": {
+                "es": "Diagrama de cajas (mínimo, cuartiles y máximo)",
+                "en": "Box plot (minimum, quartiles and maximum)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "descriptivos": {
+        "titulo": {
+          "es": "Estadísticos descriptivos",
+          "en": "Descriptive statistics"
+        },
+        "mostrar_segun": "mostrar",
+        "repetidos": [
+          "variable"
+        ]
+      }
+    },
+    "graficos": {
+      "cajas": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

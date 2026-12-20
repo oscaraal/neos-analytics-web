@@ -1,0 +1,376 @@
+{
+  "tecnica": "regresion",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "dependiente",
+      "destino": "opciones.dependiente",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Variable dependiente",
+        "en": "Dependent variable"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "predictoras",
+      "destino": "variables",
+      "admite": [
+        "numerica",
+        "texto"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "maximo_categorias_texto": 20,
+      "titulo": {
+        "es": "Predictoras",
+        "en": "Predictors"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "identificador",
+      "destino": "opciones.identificador",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "titulo": {
+        "es": "Etiqueta de casos (opcional)",
+        "en": "Case labels (optional)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "estadisticos",
+      "titulo": {
+        "es": "Estadísticos",
+        "en": "Statistics"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "estadisticos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "intervalos",
+              "marcada": true,
+              "columnas": [
+                "ic_inferior",
+                "ic_superior"
+              ],
+              "titulo": {
+                "es": "Intervalos de confianza de B",
+                "en": "Confidence intervals for B"
+              }
+            },
+            {
+              "valor": "colinealidad",
+              "marcada": true,
+              "columnas": [
+                "tolerancia",
+                "vif"
+              ],
+              "titulo": {
+                "es": "Diagnóstico de colinealidad",
+                "en": "Collinearity diagnostics"
+              }
+            },
+            {
+              "valor": "supuestos",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Supuestos de los residuos",
+                "en": "Residual assumptions"
+              }
+            },
+            {
+              "valor": "casos",
+              "marcada": true,
+              "columnas": [],
+              "titulo": {
+                "es": "Diagnósticos por caso",
+                "en": "Casewise diagnostics"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          },
+          "escala": 0.01,
+          "sufijo": "%"
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa",
+          "destino": "opciones.alfa",
+          "defecto": 0.05,
+          "minimo": 0.001,
+          "maximo": 0.2,
+          "titulo": {
+            "es": "Nivel de significancia",
+            "en": "Significance level"
+          }
+        }
+      ]
+    },
+    {
+      "id": "referencias",
+      "titulo": {
+        "es": "Categorías de referencia",
+        "en": "Reference categories"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "referencias",
+          "id": "referencia",
+          "depende_de": "predictoras",
+          "destino": "opciones.referencia",
+          "titulo": null,
+          "sin_variable": {
+            "es": "No hay predictoras de texto.",
+            "en": "There are no text predictors."
+          },
+          "ayuda": {
+            "es": "Cada categoría se compara con la de referencia.",
+            "en": "Each category is compared with the reference one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "umbrales",
+      "titulo": {
+        "es": "Umbrales",
+        "en": "Thresholds"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "umbral_residuo",
+          "destino": "opciones.umbral_residuo",
+          "defecto": 3,
+          "minimo": 1,
+          "maximo": 10,
+          "titulo": {
+            "es": "Residuo tipificado mayor que",
+            "en": "Standardized residual above"
+          },
+          "ayuda": {
+            "es": "Marca el caso como atípico, como en SPSS.",
+            "en": "Flags the case as an outlier, as in SPSS."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "umbral_vif",
+          "destino": "opciones.umbral_vif",
+          "defecto": 10,
+          "minimo": 1,
+          "maximo": 100,
+          "titulo": {
+            "es": "FIV mayor que",
+            "en": "VIF above"
+          },
+          "ayuda": {
+            "es": "Avisa colinealidad (Hair et al., 2019).",
+            "en": "Warns of collinearity (Hair et al., 2019)."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "casos_por_predictora",
+          "destino": "opciones.casos_por_predictora",
+          "defecto": 15,
+          "minimo": 1,
+          "maximo": 100,
+          "titulo": {
+            "es": "Casos mínimos por predictora",
+            "en": "Minimum cases per predictor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "destino": "opciones.guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar pronósticos y residuos a la base",
+            "en": "Add predicted values and residuals to the data"
+          },
+          "ayuda": {
+            "es": "Crea dos columnas nuevas con el nombre de la dependiente.",
+            "en": "Creates two new columns named after the dependent variable."
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "residuos_pronosticos",
+              "marcada": true,
+              "titulo": {
+                "es": "Residuos contra pronósticos",
+                "en": "Residuals vs. predicted"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "resumen": {
+        "titulo": {
+          "es": "Resumen del modelo",
+          "en": "Model summary"
+        },
+        "traducir": [
+          "medida"
+        ]
+      },
+      "anova": {
+        "titulo": {
+          "es": "ANOVA del modelo",
+          "en": "Model ANOVA"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "fuente"
+        ]
+      },
+      "coeficientes": {
+        "titulo": {
+          "es": "Coeficientes",
+          "en": "Coefficients"
+        },
+        "sin_nota_casos": true,
+        "terminos": true,
+        "traducir": [
+          "termino"
+        ],
+        "mostrar_segun": "estadisticos",
+        "nota_referencias": true,
+        "columnas": {
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          }
+        }
+      },
+      "condicion": {
+        "titulo": {
+          "es": "Diagnóstico de colinealidad",
+          "en": "Collinearity diagnostics"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "estadisticos",
+          "colinealidad"
+        ]
+      },
+      "diagnosticos": {
+        "titulo": {
+          "es": "Supuestos de los residuos",
+          "en": "Residual assumptions"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "prueba"
+        ],
+        "mostrar_si": [
+          "estadisticos",
+          "supuestos"
+        ],
+        "nota": {
+          "es": "Normalidad: Shapiro-Wilk, Lilliefors y Jarque-Bera. Varianza constante: Breusch-Pagan y White. Independencia: Breusch-Godfrey.",
+          "en": "Normality: Shapiro-Wilk, Lilliefors and Jarque-Bera. Constant variance: Breusch-Pagan and White. Independence: Breusch-Godfrey."
+        }
+      },
+      "casos": {
+        "titulo": {
+          "es": "Diagnósticos por caso",
+          "en": "Casewise diagnostics"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "estadisticos",
+          "casos"
+        ],
+        "ocultar_columnas": [
+          "fila"
+        ],
+        "nota": {
+          "es": "Casos con residuo tipificado mayor que {opcion:umbral_residuo} en valor absoluto o distancia de Cook mayor que 4/n.",
+          "en": "Cases with an absolute standardized residual above {opcion:umbral_residuo} or Cook's distance above 4/n."
+        },
+        "vacia": {
+          "es": "Ningún caso supera los umbrales.",
+          "en": "No case exceeds the thresholds."
+        }
+      },
+      "pronosticos": {
+        "titulo": {
+          "es": "Pronósticos",
+          "en": "Predictions"
+        },
+        "sin_nota_casos": true
+      },
+      "residuos": {
+        "ocultar": true
+      }
+    },
+    "graficos": {
+      "residuos_pronosticos": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

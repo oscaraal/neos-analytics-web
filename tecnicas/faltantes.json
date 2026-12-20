@@ -1,0 +1,170 @@
+{
+  "tecnica": "faltantes",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica",
+        "texto"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "criterios",
+      "titulo": {
+        "es": "Criterios",
+        "en": "Criteria"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "umbral_variable",
+          "destino": "opciones.umbral_variable",
+          "escala": 0.01,
+          "defecto": 10,
+          "minimo": 0,
+          "maximo": 100,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Avisar si a una variable le falta más del",
+            "en": "Warn if a variable is missing more than"
+          },
+          "ayuda": {
+            "es": "Hair et al. (2019): menos de 10% suele poder ignorarse.",
+            "en": "Hair et al. (2019): under 10% can usually be ignored."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "umbral_caso",
+          "destino": "opciones.umbral_caso",
+          "escala": 0.01,
+          "defecto": 50,
+          "minimo": 0,
+          "maximo": 100,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Avisar si a un caso le falta más del",
+            "en": "Warn if a case is missing more than"
+          }
+        },
+        {
+          "tipo": "interruptor",
+          "id": "little",
+          "destino": "opciones.little",
+          "defecto": true,
+          "titulo": {
+            "es": "Prueba MCAR de Little",
+            "en": "Little's MCAR test"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "perdidos",
+              "marcada": true,
+              "titulo": {
+                "es": "Porcentaje perdido por variable",
+                "en": "Percent missing by variable"
+              }
+            },
+            {
+              "valor": "patrones",
+              "marcada": true,
+              "titulo": {
+                "es": "Mapa de patrones",
+                "en": "Pattern map"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "por_variable": {
+        "titulo": {
+          "es": "Datos perdidos por variable",
+          "en": "Missing data by variable"
+        },
+        "columnas": {
+          "porcentaje": {
+            "es": "% perdido",
+            "en": "% missing"
+          }
+        }
+      },
+      "por_caso": {
+        "titulo": {
+          "es": "Casos según el número de variables perdidas",
+          "en": "Cases by number of missing variables"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "porcentaje": {
+            "es": "% de casos",
+            "en": "% of cases"
+          }
+        }
+      },
+      "patrones": {
+        "titulo": {
+          "es": "Patrones de datos perdidos",
+          "en": "Missing data patterns"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "✕ indica dato perdido.",
+          "en": "✕ marks a missing value."
+        },
+        "columnas": {
+          "porcentaje": {
+            "es": "% de casos",
+            "en": "% of cases"
+          }
+        }
+      },
+      "little": {
+        "titulo": {
+          "es": "Prueba MCAR de Little",
+          "en": "Little's MCAR test"
+        },
+        "sin_nota_casos": true
+      }
+    },
+    "graficos": {
+      "perdidos": {
+        "mostrar_segun": "graficos"
+      },
+      "patrones": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}

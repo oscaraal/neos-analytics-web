@@ -1,0 +1,443 @@
+{
+  "tecnica": "pronostico",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "serie",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Serie (filas en orden de tiempo)",
+        "en": "Series (rows in time order)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "metodo",
+      "titulo": {
+        "es": "Método",
+        "en": "Method"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "metodo",
+          "destino": "opciones.metodo",
+          "defecto": "suavizacion_simple",
+          "titulo": {
+            "es": "Método",
+            "en": "Method"
+          },
+          "opciones": [
+            {
+              "valor": "ingenuo",
+              "titulo": {
+                "es": "Ingenuo (el último valor)",
+                "en": "Naive (last value)"
+              }
+            },
+            {
+              "valor": "promedio",
+              "titulo": {
+                "es": "Promedio de toda la serie",
+                "en": "Mean of the whole series"
+              }
+            },
+            {
+              "valor": "promedio_movil",
+              "titulo": {
+                "es": "Promedio móvil",
+                "en": "Moving average"
+              }
+            },
+            {
+              "valor": "suavizacion_simple",
+              "titulo": {
+                "es": "Suavización exponencial simple",
+                "en": "Single exponential smoothing"
+              }
+            },
+            {
+              "valor": "holt",
+              "titulo": {
+                "es": "Holt (con tendencia)",
+                "en": "Holt (with trend)"
+              }
+            },
+            {
+              "valor": "winters",
+              "titulo": {
+                "es": "Winters (tendencia y estacionalidad)",
+                "en": "Winters (trend and seasonality)"
+              }
+            },
+            {
+              "valor": "descomposicion",
+              "titulo": {
+                "es": "Descomposición clásica",
+                "en": "Classical decomposition"
+              }
+            },
+            {
+              "valor": "regresion_tendencia",
+              "titulo": {
+                "es": "Regresión con tendencia",
+                "en": "Trend regression"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "horizonte",
+          "destino": "opciones.horizonte",
+          "defecto": 4,
+          "minimo": 1,
+          "maximo": 120,
+          "titulo": {
+            "es": "Periodos a pronosticar",
+            "en": "Periods to forecast"
+          },
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "longitud",
+          "destino": "opciones.longitud",
+          "defecto": 3,
+          "minimo": 1,
+          "maximo": 120,
+          "titulo": {
+            "es": "Longitud del promedio móvil",
+            "en": "Moving average length"
+          },
+          "visible_si": [
+            "metodo",
+            [
+              "promedio_movil"
+            ]
+          ],
+          "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "estacionalidad",
+          "destino": "opciones.estacionalidad",
+          "defecto": null,
+          "minimo": 2,
+          "maximo": 366,
+          "titulo": {
+            "es": "Periodos por ciclo",
+            "en": "Periods per cycle"
+          },
+          "ayuda": {
+            "es": "12 para meses, 4 para trimestres. Winters y la descomposición lo necesitan; en la regresión agrega una variable por estación.",
+            "en": "12 for months, 4 for quarters. Winters and decomposition need it; in the regression it adds one variable per season."
+          },
+          "vacio": {
+            "es": "Ninguno",
+            "en": "None"
+          },
+          "visible_si": [
+            "metodo",
+            [
+              "winters",
+              "descomposicion",
+              "regresion_tendencia"
+            ]
+          ],
+          "entero": true
+        },
+        {
+          "tipo": "radio",
+          "id": "tipo_estacional",
+          "destino": "opciones.tipo_estacional",
+          "defecto": "multiplicativo",
+          "titulo": {
+            "es": "Estacionalidad",
+            "en": "Seasonality"
+          },
+          "opciones": [
+            {
+              "valor": "multiplicativo",
+              "titulo": {
+                "es": "Multiplicativa (crece con el nivel)",
+                "en": "Multiplicative (grows with the level)"
+              }
+            },
+            {
+              "valor": "aditivo",
+              "titulo": {
+                "es": "Aditiva (del mismo tamaño siempre)",
+                "en": "Additive (always the same size)"
+              }
+            }
+          ],
+          "visible_si": [
+            "metodo",
+            [
+              "winters",
+              "descomposicion"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pesos",
+      "titulo": {
+        "es": "Constantes de suavización",
+        "en": "Smoothing constants"
+      },
+      "abierta": false,
+      "visible_si": [
+        "metodo",
+        [
+          "suavizacion_simple",
+          "holt",
+          "winters"
+        ]
+      ],
+      "campos": [
+        {
+          "tipo": "nota",
+          "id": "nota_pesos",
+          "titulo": null,
+          "ayuda": {
+            "es": "Vacías, se eligen las que dan el menor MSD, como Minitab.",
+            "en": "Left empty, the ones with the lowest MSD are chosen, as in Minitab."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "alfa",
+          "destino": "opciones.alfa",
+          "defecto": null,
+          "minimo": 0,
+          "maximo": 1,
+          "titulo": {
+            "es": "α (nivel)",
+            "en": "α (level)"
+          },
+          "vacio": {
+            "es": "Óptimo",
+            "en": "Optimal"
+          },
+          "visible_si": [
+            "metodo",
+            [
+              "suavizacion_simple",
+              "holt",
+              "winters"
+            ]
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "gamma",
+          "destino": "opciones.gamma",
+          "defecto": null,
+          "minimo": 0,
+          "maximo": 1,
+          "titulo": {
+            "es": "γ (tendencia)",
+            "en": "γ (trend)"
+          },
+          "vacio": {
+            "es": "Óptimo",
+            "en": "Optimal"
+          },
+          "visible_si": [
+            "metodo",
+            [
+              "holt",
+              "winters"
+            ]
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "delta",
+          "destino": "opciones.delta",
+          "defecto": null,
+          "minimo": 0,
+          "maximo": 1,
+          "titulo": {
+            "es": "δ (estacionalidad)",
+            "en": "δ (seasonality)"
+          },
+          "vacio": {
+            "es": "Óptimo",
+            "en": "Optimal"
+          },
+          "visible_si": [
+            "metodo",
+            [
+              "winters"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mostrar",
+      "titulo": {
+        "es": "Tablas y gráficos",
+        "en": "Tables and plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "mostrar",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "serie",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Ajuste periodo por periodo",
+                "en": "Period-by-period fit"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "serie",
+              "marcada": true,
+              "titulo": {
+                "es": "Serie, ajuste y pronóstico",
+                "en": "Series, fit and forecast"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "errores": {
+        "titulo": {
+          "es": "Error de ajuste",
+          "en": "Fit error"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "nota": {
+          "es": "Medidas de Minitab: MAPE en porcentaje; MAD y MSD en las unidades de la serie.",
+          "en": "Minitab measures: MAPE in percent; MAD and MSD in the units of the series."
+        }
+      },
+      "parametros": {
+        "titulo": {
+          "es": "Parámetros del método",
+          "en": "Method parameters"
+        },
+        "traducir": [
+          "parametro"
+        ],
+        "valores": {
+          "alfa": {
+            "es": "α (nivel)",
+            "en": "α (level)"
+          },
+          "gamma": {
+            "es": "γ (tendencia)",
+            "en": "γ (trend)"
+          },
+          "delta": {
+            "es": "δ (estacionalidad)",
+            "en": "δ (seasonality)"
+          },
+          "longitud": {
+            "es": "Longitud del promedio móvil",
+            "en": "Moving average length"
+          },
+          "constante": {
+            "es": "Constante de la tendencia",
+            "en": "Trend intercept"
+          },
+          "pendiente": {
+            "es": "Pendiente de la tendencia",
+            "en": "Trend slope"
+          },
+          "breusch_godfrey_p": {
+            "es": "p de Breusch-Godfrey",
+            "en": "Breusch-Godfrey p"
+          }
+        },
+        "sin_nota_casos": true,
+        "vacia": {
+          "es": "Este método no tiene parámetros.",
+          "en": "This method has no parameters."
+        }
+      },
+      "pronosticos": {
+        "titulo": {
+          "es": "Pronósticos",
+          "en": "Forecasts"
+        },
+        "sin_nota_casos": true
+      },
+      "indices_estacionales": {
+        "titulo": {
+          "es": "Índices estacionales",
+          "en": "Seasonal indices"
+        },
+        "sin_nota_casos": true
+      },
+      "coeficientes": {
+        "titulo": {
+          "es": "Coeficientes de la regresión",
+          "en": "Regression coefficients"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "termino"
+        ],
+        "columnas": {
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          }
+        }
+      },
+      "serie": {
+        "titulo": {
+          "es": "Ajuste periodo por periodo",
+          "en": "Period-by-period fit"
+        },
+        "sin_nota_casos": true,
+        "mostrar_si": [
+          "mostrar",
+          "serie"
+        ]
+      }
+    },
+    "graficos": {
+      "serie": {
+        "mostrar_segun": "graficos",
+        "agregar": {
+          "futuro": "pronosticos"
+        }
+      }
+    }
+  }
+}

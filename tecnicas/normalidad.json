@@ -1,0 +1,92 @@
+{
+  "tecnica": "normalidad",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "requerido": true,
+      "titulo": {
+        "es": "Variables",
+        "en": "Variables"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "criterios",
+      "titulo": {
+        "es": "Criterios",
+        "en": "Criteria"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "umbral_z",
+          "destino": "opciones.umbral_z",
+          "defecto": 2.58,
+          "minimo": 1,
+          "maximo": 5,
+          "titulo": {
+            "es": "Umbral |z| de asimetría y curtosis",
+            "en": "Skewness and kurtosis |z| threshold"
+          },
+          "ayuda": {
+            "es": "2.58 corresponde a .01 y 1.96 a .05 (Hair et al., 2019).",
+            "en": "2.58 matches .01 and 1.96 matches .05 (Hair et al., 2019)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "graficos",
+      "titulo": {
+        "es": "Gráficos",
+        "en": "Plots"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "graficos",
+          "vista": true,
+          "titulo": null,
+          "opciones": [
+            {
+              "valor": "histogramas",
+              "marcada": true,
+              "titulo": {
+                "es": "Histogramas con la curva normal",
+                "en": "Histograms with the normal curve"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "normalidad": {
+        "titulo": {
+          "es": "Pruebas de normalidad",
+          "en": "Normality tests"
+        }
+      },
+      "histograma": {
+        "ocultar": true
+      }
+    },
+    "graficos": {
+      "histogramas": {
+        "mostrar_segun": "graficos"
+      }
+    }
+  }
+}
