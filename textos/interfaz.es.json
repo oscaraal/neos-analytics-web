@@ -718,7 +718,7 @@
   "exportar.sin_portapapeles": "El navegador no dejó copiar. Use Guardar.",
   "exportar.copiar_tabla": "Copiar tabla",
   "exportar.copiar_tabla_ayuda": "Copia la tabla con formato APA para pegarla en Word, Excel o Google Docs",
-  "exportar.tabla_copiada": "Tabla copiada: péguela en Word o Excel",
+  "exportar.tabla_copiada": "Tabla copiada: péguela en Word o Excel. Si en Word sale a doble espacio, use el botón de opciones de pegado y elija \"Conservar formato de origen\".",
   "exportar.sin_portapapeles_tabla": "El navegador no dejó copiar. Use Exportar > Resultados a Word.",
   "exportar.copiar_grafico": "Copiar gráfico",
   "exportar.grafico_copiado": "Gráfico copiado: péguelo en Word o PowerPoint",

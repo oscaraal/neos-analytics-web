@@ -157,7 +157,7 @@ export async function copiarTabla(nodo) {
       sel.removeAllRanges(); marco.remove();
       if (!ok) throw new Error();
     }
-    avisoFlotante(t('exportar.tabla_copiada'));
+    avisoFlotante(t('exportar.tabla_copiada'), 7000);
   } catch {
     avisoFlotante(t('exportar.sin_portapapeles_tabla'), 5000);
   }
@@ -268,6 +268,22 @@ function svgCompleto(svgs, caja, { conTitulo = true } = {}) {
   return { texto: new XMLSerializer().serializeToString(raiz), ancho, alto };
 }
 
+// Marca la resolución del PNG (fragmento pHYs) para que Word lo inserte al
+// tamaño de la pantalla y no tres veces más grande.
+const TABLA_CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+function crc32(bytes) { let c = 0xffffffff; for (const b of bytes) c = TABLA_CRC[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+async function conResolucion(blobPromesa, ppp) {
+  const blob = await blobPromesa;
+  const png = new Uint8Array(await blob.arrayBuffer());
+  const ppm = Math.round(ppp / 0.0254);
+  const trozo = new Uint8Array(21);
+  const v = new DataView(trozo.buffer);
+  v.setUint32(0, 9); trozo.set([0x70, 0x48, 0x59, 0x73], 4); v.setUint32(8, ppm); v.setUint32(12, ppm); trozo[16] = 1;
+  v.setUint32(17, crc32(trozo.subarray(4, 17)));
+  const fin = 33; // firma (8) + IHDR (25)
+  return new Blob([png.subarray(0, fin), trozo, png.subarray(fin)], { type: 'image/png' });
+}
+
 // PNG a 3 veces el tamaño en pantalla (cerca de 300 ppp a su tamaño en Word).
 async function svgAPng(svgs, caja, escala = 3, opciones = {}) {
   const { texto, ancho, alto } = svgCompleto(svgs, caja, opciones);
@@ -280,7 +296,7 @@ async function svgAPng(svgs, caja, escala = 3, opciones = {}) {
     const ctx = lienzo.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
     ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
-    const blob = await new Promise(ok => lienzo.toBlob(ok, 'image/png'));
+    const blob = await conResolucion(await new Promise(ok => lienzo.toBlob(ok, 'image/png')), 96 * escala);
     return { blob, ancho, alto };
   } finally {
     URL.revokeObjectURL(url);

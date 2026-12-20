@@ -718,7 +718,7 @@
   "exportar.sin_portapapeles": "The browser did not allow copying. Use Save.",
   "exportar.copiar_tabla": "Copy table",
   "exportar.copiar_tabla_ayuda": "Copies the table in APA format to paste into Word, Excel or Google Docs",
-  "exportar.tabla_copiada": "Table copied: paste it into Word or Excel",
+  "exportar.tabla_copiada": "Table copied: paste it into Word or Excel. If Word shows it double-spaced, use the paste options button and choose \"Keep Source Formatting\".",
   "exportar.sin_portapapeles_tabla": "The browser did not allow copying. Use Export > Results to Word.",
   "exportar.copiar_grafico": "Copy plot",
   "exportar.grafico_copiado": "Plot copied: paste it into Word or PowerPoint",
