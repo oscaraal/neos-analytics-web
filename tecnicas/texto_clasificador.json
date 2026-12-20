@@ -204,7 +204,13 @@
           "es": "Acierto por clase",
           "en": "Accuracy by class"
         },
-        "sin_nota_casos": true
+        "sin_nota_casos": true,
+        "sin_dato": {
+          "nota": {
+            "es": "— : no se puede calcular porque el clasificador no asignó ningún texto a esa clase.",
+            "en": "— : cannot be computed because the classifier assigned no text to that class."
+          }
+        }
       },
       "distribucion": {
         "titulo": {

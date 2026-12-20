@@ -46,7 +46,7 @@ tecnica_faltantes <- function(p) {
     if (!is.null(l)) {
       tablas <- c(tablas, list(tabla("little", data.frame(ji2 = l$ji2, gl = l$gl, p = l$p, patrones = l$patrones))))
       interpretacion <- list(aviso(if (l$p < op$alfa) "faltantes.no_mcar" else "faltantes.mcar",
-                                   ji2 = round(l$ji2, 2), gl = l$gl, p = l$p))
+                                   ji2 = round(l$ji2, 3), gl = l$gl, p = l$p))
     } else {
       avisos <- c(avisos, list(aviso("faltantes.little_no_calculable")))
     }
@@ -128,9 +128,17 @@ tecnica_extremos <- function(p) {
     detener("datos.variable_no_existe", variables = op$identificador)) else as.character(seq_len(nrow(x)))
   filas <- list()
   resumen <- list()
+  # Una variable sin variación no tiene puntuaciones z: queda en blanco y
+  # fuera de la distancia de Mahalanobis, con un aviso.
+  constantes <- names(x)[vapply(x, function(z) { z <- z[!is.na(z)]; length(z) > 1 && stats::sd(z) == 0 }, logical(1))]
   for (v in names(x)) {
     xv <- x[[v]]; ok <- !is.na(xv); n <- sum(ok)
     umbral <- op$umbral_z %||% if (n <= 80) 2.5 else 4
+    if (v %in% constantes) {
+      resumen[[v]] <- data.frame(variable = v, casos = n, umbral = umbral, extremos = NA_integer_,
+                                 z_minimo = NA_real_, z_maximo = NA_real_)
+      next
+    }
     z <- (xv - mean(xv, na.rm = TRUE)) / stats::sd(xv, na.rm = TRUE)
     marcados <- which(ok & abs(z) > umbral)
     resumen[[v]] <- data.frame(variable = v, casos = n, umbral = umbral, extremos = length(marcados),
@@ -144,9 +152,11 @@ tecnica_extremos <- function(p) {
     data.frame(variable = character(), caso = character(), fila = integer(), valor = numeric(), z = numeric())
   tablas <- list(tabla("resumen_univariado", do.call(rbind, resumen)), tabla("univariados", univariados))
   avisos <- list(); interpretacion <- list()
-  completos <- stats::complete.cases(x)
-  if (ncol(x) >= 2 && sum(completos) > ncol(x) + 1) {
-    xc <- as.matrix(x[completos, , drop = FALSE])
+  if (length(constantes) > 0) avisos <- c(avisos, list(aviso("extremos.sin_variacion", variables = constantes)))
+  xm <- x[setdiff(names(x), constantes)]
+  completos <- stats::complete.cases(xm)
+  if (ncol(xm) >= 2 && sum(completos) > ncol(xm) + 1) {
+    xc <- as.matrix(xm[completos, , drop = FALSE])
     s <- stats::cov(xc)
     if (det(s) <= 0) {
       avisos <- c(avisos, list(aviso("extremos.matriz_singular")))
@@ -168,8 +178,9 @@ tecnica_extremos <- function(p) {
                                                      casos = nrow(xc), porcentaje = length(sel) / nrow(xc))))
     }
   }
-  interpretacion <- c(list(aviso("extremos.univariados", extremos = nrow(univariados),
-                                 variables = length(unique(univariados$variable)))), interpretacion)
+  interpretacion <- c(list(if (nrow(univariados) == 0) aviso("extremos.sin_univariados") else
+    aviso("extremos.univariados", extremos = nrow(univariados), variables = length(unique(univariados$variable)))),
+    interpretacion)
   list(casos = prep$casos, opciones = op, tablas = tablas,
        graficos = list(grafico("rango_z", "rango", "resumen_univariado", x = "variable",
                                y = c("z_minimo", "z_maximo"), umbral = "umbral")),
@@ -289,8 +300,10 @@ tecnica_homocedasticidad <- function(p) {
   if (length(sin_error) > 0) avisos <- c(avisos, list(aviso("homocedasticidad.levene_no_calculable", variables = sin_error)))
   distintas <- lev$variable[which(lev$p < op$alfa)]
   calculadas <- lev$variable[!is.na(lev$p)]
-  interpretacion <- if (length(calculadas) == 0) list() else list(aviso(if (length(distintas) > 0) "homocedasticidad.levene_distintas" else
-    "homocedasticidad.levene_iguales", variables = distintas, grupo = op$grupo))
+  interpretacion <- if (length(calculadas) == 0) list() else if (length(distintas) > 0)
+    list(aviso("homocedasticidad.levene_distintas", variables = distintas, grupo = op$grupo)) else if (length(sin_error) > 0)
+    list(aviso("homocedasticidad.levene_iguales_en", variables = calculadas, grupo = op$grupo)) else
+    list(aviso("homocedasticidad.levene_iguales", variables = distintas, grupo = op$grupo))
   if (length(variables) >= 2) {
     bm <- m_box(as.matrix(x), g)
     if (is.null(bm)) {

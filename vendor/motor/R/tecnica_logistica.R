@@ -125,7 +125,7 @@ tecnica_logistica <- function(p) {
   if (!is.na(hl$p) && hl$p < op$alfa) avisos <- c(avisos, list(aviso("logistica.hosmer_lemeshow_rechaza", p = hl$p)))
   interpretacion <- list(
     aviso(if (ajuste$valor[4] < op$alfa) "logistica.modelo_significativo" else "logistica.modelo_no_significativo",
-          dependiente = op$dependiente, evento = as.character(evento), ji2 = round(omnibus, 2), gl = k,
+          dependiente = op$dependiente, evento = as.character(evento), ji2 = round(omnibus, 3), gl = k,
           p = ajuste$valor[4], r2 = nagel),
     aviso(if (acierto > 1.25 * azar) "logistica.clasifica_mejor_que_azar" else "logistica.clasifica_como_azar",
           acierto = acierto, azar = 1.25 * azar))

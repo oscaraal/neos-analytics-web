@@ -260,8 +260,8 @@ button { font: inherit; color: inherit; }
 .ayuda-campo { font-size: 11px; color: var(--texto-suave); margin-top: 3px; line-height: 1.4; }
 .tabla-vacia { color: var(--texto-suave); font-style: italic; margin: 2px 0 0; }
 .tabla-apa tbody td.logico { text-align: center; color: #1f4f99; }
-.leyenda { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #444; margin-top: 4px; }
-.leyenda .muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 10px; }
+.leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #444; margin-top: 4px; }
+.leyenda .muestra { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 3px; margin-left: 10px; }
 .leyenda .muestra:first-child { margin-left: 0; }
 .leyenda .muestra.redonda { border-radius: 50%; }
 .leyenda .muestra.linea { height: 2px; width: 16px; border-radius: 0; }

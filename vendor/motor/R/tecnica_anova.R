@@ -19,7 +19,9 @@ tecnica_anova <- function(p) {
   if (k < 2) detener("anova.pocos_grupos", grupos = k)
   ns <- as.vector(table(g))
   if (any(ns < 2)) detener("anova.grupo_pequeno", grupos = levels(g)[ns < 2])
+  if (stats::sd(y) == 0) detener("anova.sin_variacion", variable = variables)
   medias <- tapply(y, g, mean); des <- tapply(y, g, stats::sd)
+  if (all(des == 0)) detener("anova.sin_variacion_dentro", variable = variables, grupo = op$grupo)
   q_t <- stats::qt(1 - (1 - op$confianza) / 2, ns - 1)
   grupos <- data.frame(grupo = levels(g), casos = ns, media = as.vector(medias), de = as.vector(des),
                        error_estandar = as.vector(des / sqrt(ns)),

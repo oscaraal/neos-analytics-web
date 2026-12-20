@@ -97,7 +97,7 @@ function traducirValor(v, propios = {}) {
   return texto === `valor.${v}` ? v : texto;
 }
 
-function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {} }) {
+function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null }) {
   if (filas.length === 0) {
     return el('div', { class: 'tabla-apa' }, titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
       el('p', { class: 'tabla-vacia' }, vacia || t('tabla.vacia')));
@@ -123,6 +123,7 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
       if (repetidos.includes(c) && !nuevoBloque) texto = '';
       if (enBlanco && enBlanco(c, v)) texto = '';
       if (c === 'valor' && !porFila && (v === null || v === undefined)) texto = t('tabla.perdidos');
+      else if (sinDato && (v === null || v === undefined) && formatos[k] !== 'texto') texto = sinDato;
       tr.append(el('td', { class: formatos[k] === 'texto' || (c === 'valor' && !porFila) ? 'texto' : (formatos[k] === 'logico' ? 'logico' : '') }, texto));
     });
     anterior = clave;
@@ -305,19 +306,25 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
       grupos.forEach((g, k) => nodos.push(dibujarTabla({
         titulo: local(p.titulo).replace('{grupo}', traducirValor(g, p.valores)), columnas: tb.columnas,
         filas: tb.filas.filter(f => f[i] === g), ocultas, total: p.total, propios: columnasPropias,
-        nota: k === grupos.length - 1 && !notaPuesta ? nota : null
+        nota: k === grupos.length - 1 ? [notaPuesta ? null : nota, notaConOpciones(local(p.nota), contexto.peticion) || null].filter(Boolean).join(' ') || null : null
       })));
     } else {
       const suprimidas = celdasEnBlanco(p, vista, contexto.peticion, resultado.opciones?.[p.suprimir?.opcion]);
+      // sin_dato: lo que se escribe en una celda que no se puede calcular
+      // (por ejemplo, la precisión de una clase a la que no se asignó ningún
+      // texto), con su nota solo si aparece.
+      const iTexto = tb.columnas.map((c, j) => tb.filas.some(f => typeof f[j] === 'string'));
+      const conHueco = p.sin_dato && tb.filas.some(f => f.some((v, j) => (v === null || v === undefined) && !iTexto[j] && !ocultas.has(tb.columnas[j])));
       const notas = [notaPuesta || p.sin_nota_casos ? null : nota, notaConOpciones(local(p.nota), contexto.peticion) || null,
         suprimidas ? notaConOpciones(local(p.suprimir.nota), contexto.peticion) : null,
+        conHueco ? local(p.sin_dato.nota) : null,
         p.nota_referencias ? notaReferencias(contexto.peticion, contexto.base) : null].filter(Boolean).join(' ');
       nodos.push(dibujarTabla({
         titulo: local(p.titulo) || tituloColumna(tb.id), columnas: tb.columnas, filas: tb.filas, ocultas,
         repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
         nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
         traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,
-        enBlanco: suprimidas
+        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null
       }));
       if (p.sin_nota_casos) continue;
     }
