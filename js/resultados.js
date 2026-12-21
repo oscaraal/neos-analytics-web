@@ -19,7 +19,7 @@ const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|propor
 
 // Columnas que no pasan de 1 (correlaciones, R², alfa, KMO...): APA las
 // escribe sin cero inicial (.670). Solo si de verdad ningún valor pasa de 1.
-const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr|comunalidad|unicidad|carga|masa|inercia|valor_singular|cambio_r2|shapiro_w|lilliefors_d|probabilidad_media|probabilidad_minima)$/;
+const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr|comunalidad|unicidad|carga|masa|inercia|valor_singular|cambio_r2|shapiro_w|lilliefors_d|probabilidad_media|probabilidad_minima|tolerancia|r1_residuos)$/;
 const acotado = (columna, numeros) => ACOTADOS.test(columna) && numeros.length > 0 && numeros.every(v => Math.abs(v) <= 1);
 
 function formatoDe(columna, valores) {
@@ -120,6 +120,7 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
   const visibles = columnas.map((c, i) => ({ c, i })).filter(({ c }) => !ocultas.has(c));
   // Tablas de dos columnas (medida o parámetro, valor): formato por fila.
   const iMedida = columnas.indexOf('medida') >= 0 ? columnas.indexOf('medida') : columnas.indexOf('parametro');
+  const iEstimacion = columnas.indexOf('estimacion');
   // todo_porcentaje: tablas cuyas columnas numéricas son todas proporciones
   // aunque se llamen como los grupos (respuesta múltiple por grupo).
   const formatos = visibles.map(({ c, i }) => {
@@ -138,7 +139,10 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
     visibles.forEach(({ c, i }, k) => {
       let v = traducir.includes(c) ? traducirValor(f[i], valores, c) : rotulo(f[i]);
       const porFila = ['valor', 'prueba', 'estimacion'].includes(c) && iMedida >= 0;
-      let texto = formatear(v, porFila ? formatoMedida(f[iMedida], v) : formatos[k]);
+      let formato = porFila ? formatoMedida(f[iMedida], v) : formatos[k];
+      // EE e intervalo de una fila acotada (proporción que cumplió) van igual que su estimación.
+      if (!porFila && iMedida >= 0 && iEstimacion >= 0 && typeof v === 'number' && Math.abs(v) <= 1 && /^(error_estandar|ic_inferior|ic_superior|ic_wald_\w+|ic_wilson_\w+)$/.test(c) && formatoMedida(f[iMedida], f[iEstimacion]) === 'acotado') formato = 'acotado';
+      let texto = formatear(v, formato);
       // con_no: columnas lógicas que dicen "No" en vez de quedar en blanco.
       if (v === false && conNo.includes(c)) texto = t('tabla.no');
       if (repetidos.includes(c) && !nuevoBloque) texto = '';
@@ -157,7 +161,7 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
       let texto = '';
       if (k === 0) texto = t('tabla.total');
       else if (c === 'frecuencia') texto = entero(suma(i));
-      else if (c === 'frecuencia_ponderada') texto = numero(suma(i), 3);
+      else if (c === 'frecuencia_ponderada') { const s = suma(i); texto = Number.isInteger(Math.round(s * 1e9) / 1e9) ? entero(Math.round(s)) : numero(s, 3); }
       else if (c === 'porcentaje' || c === 'porcentaje_valido') texto = porcentaje(suma(i));
       tr.append(el('td', { class: k === 0 ? 'texto' : '' }, texto));
     });

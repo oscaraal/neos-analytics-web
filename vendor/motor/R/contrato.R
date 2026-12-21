@@ -4,7 +4,7 @@
 # R llega como mensaje de R: se captura y se devuelve como clave.
 
 VERSION_CONTRATO <- "1.0"
-VERSION_MOTOR <- "1.1.2"
+VERSION_MOTOR <- "1.1.3"
 
 tecnicas_disponibles <- function() {
   list(
