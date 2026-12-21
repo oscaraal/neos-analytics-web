@@ -138,7 +138,7 @@
   "homocedasticidad.levene_iguales": "Levene's test does not reject equal variances across the groups of {grupo} for any variable.",
   "homocedasticidad.levene_iguales_en": "Levene's test does not reject equal variances across the groups of {grupo} for {variables}.",
   "homocedasticidad.levene_no_calculable": "In {variables}, every case deviates from its group mean by the same amount within the groups: Levene's test cannot be computed and is left blank.",
-  "jerarquico.acuerdo_kmedias": "K-means with the same number of clusters assigns the cases almost the same way: the adjusted Rand index is {rand_ajustado:.2}. A value close to 1 indicates a stable solution.",
+  "jerarquico.acuerdo_kmedias": "K-means with the same number of groups assigns the cases almost the same way: the adjusted Rand index is {rand_ajustado:.2}. A value close to 1 indicates a stable solution.",
   "jerarquico.criterios_coinciden": "The dendrogram jump and the silhouette agree on {grupos} clusters.",
   "jerarquico.criterios_discrepan": "The criteria disagree: the dendrogram jump suggests {salto} {salto|cluster|clusters} and the silhouette {silueta}. Decide by interpretation: a cluster marketing cannot name or serve is of no use.",
   "jerarquico.grupos_invalidos": "{grupos} clusters cannot be formed with {casos} cases.",
@@ -315,8 +315,8 @@
   "planeacion.dos_proporciones_efecto": "With {n} cases per group and {p1}% in the comparison group, the smallest change detected with {potencia}% power is {p2}% (a difference of {puntos} points).",
   "proporcion.una_variable": "Choose a single variable.",
   "proporcion.valor_invalido": "The test value must be between 0 and 1 (for example, 0.30 for 30%); received {valor}.",
-  "proporcion.distinta": "The proportion of “{categoria}” in {variable} ({proporcion}%, CI {inferior}% to {superior}%) differs from {valor}% (p = {p}).",
-  "proporcion.igual": "The proportion of “{categoria}” in {variable} ({proporcion}%, CI {inferior}% to {superior}%) cannot be told apart from {valor}% (p = {p}).",
+  "proporcion.distinta": "The proportion of “{categoria}” in {variable} ({proporcion:%}, CI {inferior:%} to {superior:%}) differs from {valor:%} (p = {p:p}).",
+  "proporcion.igual": "The proportion of “{categoria}” in {variable} ({proporcion:%}, CI {inferior:%} to {superior:%}) cannot be told apart from {valor:%} (p = {p:p}).",
   "proporcion.pocos_casos": "There are fewer than 5 expected successes or failures: use the exact binomial test, not the z test.",
   "agrupaciones.dos_variables": "Choose two different group variables.",
   "agrupaciones.casi_igual": "{a} and {b} form almost the same groups (adjusted Rand = {ari}).",
@@ -336,5 +336,11 @@
   "pasos.no_es_fecha": "The date function got something that does not look like a date. Use a variable with dates such as 2024-01-31 or 31/01/2024.",
   "regresion.prueba_muy_larga": "With {periodos} test periods too few cases are left to estimate (there are {casos}). Use fewer test periods.",
   "series.covariables_cortas": "The covariates are missing values for the periods to forecast.",
-  "series.covariable_futura_cero": "{variable} has no values for the periods to forecast: 0 was assumed. To use other values, add those periods at the end of the data with the series empty."
+  "series.covariable_futura_cero": "{variable} has no values for the periods to forecast: 0 was assumed. To use other values, add those periods at the end of the data with the series empty.",
+  "jerarquico.acuerdo_kmedias_parcial": "K-means with the same number of groups agrees only in part with this solution: the adjusted Rand index is {rand_ajustado:.2} (.65 or more is considered acceptable agreement).",
+  "jerarquico.acuerdo_kmedias_bajo": "K-means with the same number of groups assigns the cases differently: the adjusted Rand index is {rand_ajustado:.2} (near 0 is what chance would give). The solution depends on the method.",
+  "prueba_t.sentido_invertido": "The difference is the mean of {primero} minus that of {segundo}. To subtract in the original order, uncheck \"Subtract in the other order\".",
+  "regresion.autocorrelacion_orden": "If the rows are ordered in time, the residuals are autocorrelated (Durbin-Watson = {dw}). If the order means nothing (a survey ID), disregard this warning.",
+  "proporcion.mayor": "The proportion of “{categoria}” in {variable} ({proporcion:%}, CI {inferior:%} to {superior:%}) is greater than {valor:%} (one-tailed p = {p:p}).",
+  "proporcion.menor": "The proportion of “{categoria}” in {variable} ({proporcion:%}, CI {inferior:%} to {superior:%}) is less than {valor:%} (one-tailed p = {p:p})."
 }

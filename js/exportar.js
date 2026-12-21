@@ -389,7 +389,7 @@ function tablaSvg(tb) {
     const m = /^(Nota\.|Note\.)\s*/.exec(tb.nota);
     renglones(tb.nota, false).forEach((r, j) => {
       y += 16;
-      const z = j === 0 && m ? [{ texto: m[1], cursiva: true }, { texto: ' ' + r.slice(m[0].length) }] : [{ texto: r }];
+      const z = j === 0 && m ? [{ texto: m[1], cursiva: true }, { texto: '\u00a0' + r.slice(m[0].length) }] : [{ texto: r }];
       cuerpo.push(texto(z, margen, y, 'left', 'font-size:12px'));
     });
   }

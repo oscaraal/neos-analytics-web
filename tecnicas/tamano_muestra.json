@@ -304,7 +304,16 @@
         "sin_nota_casos": true,
         "traducir": [
           "medida"
-        ]
+        ],
+        "titulo_segun": {
+          "opcion": "calcular",
+          "valores": {
+            "efecto": {
+              "es": "Margen de error o efecto mínimo con los casos dados",
+              "en": "Margin of error or minimum effect with the given cases"
+            }
+          }
+        }
       }
     }
   }

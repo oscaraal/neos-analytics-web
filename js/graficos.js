@@ -212,7 +212,7 @@ export function dibujarBarras(grafico, tabla) {
       // Barras horizontales: las categorías se leen completas a la izquierda.
       const largo = Math.max(...datos.map(f => String(f[grafico.x]).length));
       const m = { izq: Math.min(260, 16 + largo * 7), der: 24, arr: 10, aba: 34 };
-      const fila = 30, ancho = 680, alto = m.arr + m.aba + fila * datos.length;
+      const fila = 30, ancho = Math.max(380, Math.min(560, m.izq + 300)), alto = m.arr + m.aba + fila * datos.length;
       const { lista, paso } = marcas(0, maximo, 5, enteros && !enPorcentaje);
       const tope = lista[lista.length - 1];
       const X = v => m.izq + (ancho - m.izq - m.der) * v / tope;
@@ -602,7 +602,9 @@ function mezclar(a, b, k) {
   return `#${c(ra, rb)}${c(ga, gb)}${c(ba, bb)}`;
 }
 export function dibujarMapaCalor(grafico, tabla) {
-  if (Array.isArray(grafico.x)) return dibujarMatrizCargas(grafico, tabla);
+  // Cargas factoriales: x es la lista de factores (con un solo factor llega
+  // como texto suelto); el mapa de correlaciones trae la columna del valor.
+  if (Array.isArray(grafico.x) || !grafico.valor) return dibujarMatrizCargas({ ...grafico, x: [].concat(grafico.x) }, tabla);
   const filas = filasComoObjetos(tabla);
   if (!filas.length || typeof grafico.x !== 'string') return null;
   const variables = [...new Set(filas.flatMap(f => [f[grafico.x], f[grafico.y]]))];
@@ -1269,7 +1271,7 @@ export function dibujarDiagramaTrayectorias(grafico, tabla, tablas, contexto) {
     const g = svg('g', {},
       svg('ellipse', { cx: c.x, cy: c.y, rx: ELIPSE.rx, ry: ELIPSE.ry, fill: '#eaf2fc', stroke: SERIE, 'stroke-width': 1.6 }),
       svg('text', { x: c.x, y: c.y + (tieneR2 ? -1 : 4), 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: TINTA }, c.nombre),
-      tieneR2 ? svg('text', { x: c.x, y: c.y + 13, 'text-anchor': 'middle', 'font-size': 11, fill: TINTA_SUAVE }, `R² = ${numero(r2[c.nombre], 3)}`) : null);
+      tieneR2 ? svg('text', { x: c.x, y: c.y + 13, 'text-anchor': 'middle', 'font-size': 11, fill: TINTA_SUAVE }, `R² = ${numero(r2[c.nombre], 3).replace(/^0\./, '.')}`) : null);
     g.addEventListener('mousemove', e => ayuda.mostrar(e, [c.nombre, tieneR2 ? `R²: ${numero(r2[c.nombre])}` : '',
       `${t('grafico.indicadores')}: ${(indicadores[c.nombre] || []).join(', ')}`]));
     g.addEventListener('mouseleave', () => ayuda.ocultar());

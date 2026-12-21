@@ -405,7 +405,10 @@
         "nota": {
           "es": "En la diagonal, la raíz cuadrada de la AVE; debajo, las correlaciones entre constructos. Cada diagonal debe superar a las correlaciones de su fila y su columna.",
           "en": "The diagonal shows the square root of the AVE; below it, the correlations between constructs. Each diagonal value should exceed the correlations in its row and column."
-        }
+        },
+        "acotadas": [
+          "*"
+        ]
       },
       "htmt": {
         "titulo": {

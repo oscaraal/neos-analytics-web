@@ -146,6 +146,10 @@
           "diferencia": {
             "es": "Diferencia",
             "en": "Difference"
+          },
+          "proporcion": {
+            "es": "Porcentaje",
+            "en": "Percentage"
           }
         },
         "nota": {

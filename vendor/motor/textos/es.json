@@ -315,8 +315,8 @@
   "planeacion.dos_proporciones_efecto": "Con {n} casos por grupo y {p1}% en el grupo de comparación, lo más pequeño que se detecta con {potencia}% de potencia es {p2}% (una diferencia de {puntos} puntos).",
   "proporcion.una_variable": "Elija una sola variable.",
   "proporcion.valor_invalido": "El valor de prueba debe estar entre 0 y 1 (por ejemplo, 0.30 para 30%); se recibió {valor}.",
-  "proporcion.distinta": "La proporción de «{categoria}» en {variable} ({proporcion}%, IC de {inferior}% a {superior}%) es distinta de {valor}% (p = {p}).",
-  "proporcion.igual": "La proporción de «{categoria}» en {variable} ({proporcion}%, IC de {inferior}% a {superior}%) no se distingue de {valor}% (p = {p}).",
+  "proporcion.distinta": "La proporción de «{categoria}» en {variable} ({proporcion:%}, IC de {inferior:%} a {superior:%}) es distinta de {valor:%} (p = {p:p}).",
+  "proporcion.igual": "La proporción de «{categoria}» en {variable} ({proporcion:%}, IC de {inferior:%} a {superior:%}) no se distingue de {valor:%} (p = {p:p}).",
   "proporcion.pocos_casos": "Hay menos de 5 éxitos o fracasos esperados: use la prueba binomial exacta, no la z.",
   "agrupaciones.dos_variables": "Elija dos variables de grupo distintas.",
   "agrupaciones.casi_igual": "{a} y {b} forman casi los mismos grupos (Rand ajustado = {ari}).",
@@ -336,5 +336,11 @@
   "pasos.no_es_fecha": "La función de fecha recibió algo que no parece fecha. Use una variable con fechas como 2024-01-31 o 31/01/2024.",
   "regresion.prueba_muy_larga": "Con {periodos} periodos de prueba quedan muy pocos casos para estimar (hay {casos}). Use menos periodos de prueba.",
   "series.covariables_cortas": "Faltan valores de las covariables para los periodos por pronosticar.",
-  "series.covariable_futura_cero": "{variable} no tiene valores para los periodos por pronosticar: se supuso 0. Para usar otros valores, agregue esos periodos al final de la base con la serie vacía."
+  "series.covariable_futura_cero": "{variable} no tiene valores para los periodos por pronosticar: se supuso 0. Para usar otros valores, agregue esos periodos al final de la base con la serie vacía.",
+  "jerarquico.acuerdo_kmedias_parcial": "K medias con el mismo número de grupos coincide solo en parte con esta solución: el índice de Rand ajustado es {rand_ajustado:.2} (de .65 en adelante se considera un acuerdo aceptable).",
+  "jerarquico.acuerdo_kmedias_bajo": "K medias con el mismo número de grupos reparte a los casos de otra manera: el índice de Rand ajustado es {rand_ajustado:.2} (cerca de 0 es lo que daría el azar). La solución depende del método.",
+  "prueba_t.sentido_invertido": "La diferencia es la media de {primero} menos la de {segundo}. Para restar en el orden original, desmarque \"Restar en el otro orden\".",
+  "regresion.autocorrelacion_orden": "Si las filas de la base están ordenadas en el tiempo, los residuos están autocorrelacionados (Durbin-Watson = {dw}). Si el orden no significa nada (un folio de encuesta), no tome en cuenta este aviso.",
+  "proporcion.mayor": "La proporción de «{categoria}» en {variable} ({proporcion:%}, IC de {inferior:%} a {superior:%}) es mayor que {valor:%} (p de una cola = {p:p}).",
+  "proporcion.menor": "La proporción de «{categoria}» en {variable} ({proporcion:%}, IC de {inferior:%} a {superior:%}) es menor que {valor:%} (p de una cola = {p:p})."
 }

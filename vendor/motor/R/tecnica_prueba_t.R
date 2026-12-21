@@ -56,7 +56,8 @@ tecnica_prueba_t <- function(p) {
     if (isTRUE(op$invertir)) niveles <- rev(niveles)
     # La diferencia es primero − segundo: se dice en qué sentido se restó.
     nombres <- etiquetas_valores(niveles, op$grupo, p$datos)
-    avisos <- c(avisos, list(aviso("prueba_t.sentido", primero = nombres[1], segundo = nombres[2])))
+    avisos <- c(avisos, list(aviso(if (isTRUE(op$invertir)) "prueba_t.sentido_invertido" else "prueba_t.sentido",
+                                    primero = nombres[1], segundo = nombres[2])))
     sin_grupo <- sum(is.na(g))
     if (sin_grupo > 0) avisos <- c(avisos, list(aviso("datos.sin_grupo", casos = sin_grupo, grupo = op$grupo)))
     desc <- list(); lev <- list(); pr <- list(); interpretacion <- list()

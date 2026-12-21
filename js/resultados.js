@@ -1,6 +1,6 @@
 // Resultados en formato APA: tablas con líneas horizontales, nota de casos,
 // avisos e interpretación traducidos desde las claves del motor.
-import { t, local, numero, entero, valorP, porcentaje, mensaje, rotulo } from './i18n.js';
+import { t, local, numero, entero, valorP, porcentaje, mensaje, rotulo, esVariable } from './i18n.js';
 import { el } from './util.js';
 import { DIBUJOS } from './graficos.js';
 
@@ -19,7 +19,7 @@ const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|propor
 
 // Columnas que no pasan de 1 (correlaciones, R², alfa, KMO...): APA las
 // escribe sin cero inicial (.670). Solo si de verdad ningún valor pasa de 1.
-const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+)$/;
+const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr)$/;
 const acotado = (columna, numeros) => ACOTADOS.test(columna) && numeros.length > 0 && numeros.every(v => Math.abs(v) <= 1);
 
 function formatoDe(columna, valores) {
@@ -41,6 +41,7 @@ function formatoDe(columna, valores) {
 // aciertos como porcentaje.
 function formatoMedida(medida, valor) {
   if (typeof valor !== 'number') return 'texto';
+  if ((medida === 'poblacion' || medida === 'desviacion_supuesta') && Number.isInteger(valor)) return 'entero';
   if (ENTEROS.has(medida) || /^casos/.test(medida) || medida === 'variables' || medida === 'iteraciones' || medida === 'longitud' || medida === 'periodos' || /(^|_)gl\d?$/.test(medida) || /^(verdaderos|falsos)_/.test(medida)) return 'entero';
   if (PORCENTAJES.test(medida)) return 'porcentaje';
   if (medida === 'p' || /_p$/.test(medida) || /^p_/.test(medida)) return 'p';
@@ -95,9 +96,13 @@ function encabezado(texto) {
 
 // Valores de texto que vienen del motor como códigos (student, welch,
 // entre_grupos): se traducen con valor.<código> si existe.
-function traducirValor(v, propios = {}) {
+const COLUMNAS_DE_CODIGOS = new Set(['medida', 'parametro', 'prueba', 'criterio', 'estadistico', 'fuente', 'muestra']);
+function traducirValor(v, propios = {}, columna = null) {
   if (typeof v !== 'string') return v;
   if (propios[v]) return local(propios[v]);
+  // El nombre de una variable de la base no pasa por el diccionario de la
+  // interfaz (una variable "confianza" no es "Nivel de confianza").
+  if (esVariable(v) && !COLUMNAS_DE_CODIGOS.has(columna)) return rotulo(v);
   // "estacion:2" → valor.estacion_n con n = 2.
   const conNumero = /^([a-z_]+):(.+)$/.exec(v);
   if (conNumero && t(`valor.${conNumero[1]}_n`) !== `valor.${conNumero[1]}_n`) return t(`valor.${conNumero[1]}_n`, { n: conNumero[2] });
@@ -119,7 +124,7 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
   // aunque se llamen como los grupos (respuesta múltiple por grupo).
   const formatos = visibles.map(({ c, i }) => {
     const col = filas.map(fila => fila[i]);
-    const f = porcentajes.includes(c) ? 'porcentaje' : acotadas.includes(c) && col.every(v => typeof v !== 'number' || Math.abs(v) <= 1) && col.some(v => typeof v === 'number') ? 'acotado' : formatoDe(c, col);
+    const f = porcentajes.includes(c) ? 'porcentaje' : (acotadas.includes(c) || acotadas.includes('*')) && col.every(v => typeof v !== 'number' || Math.abs(v) <= 1) && col.some(v => typeof v === 'number') ? 'acotado' : formatoDe(c, col);
     return todoPorcentaje && f !== 'texto' ? 'porcentaje' : f;
   });
   const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, encabezado(tituloColumna(c, propios)))));
@@ -131,8 +136,8 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
     const clases = [nuevoBloque && anterior !== null ? 'inicio-bloque' : '', iDestacar >= 0 && f[iDestacar] === true ? 'destacada' : ''].join(' ').trim();
     const tr = el('tr', { class: clases || null });
     visibles.forEach(({ c, i }, k) => {
-      let v = traducir.includes(c) ? traducirValor(f[i], valores) : rotulo(f[i]);
-      const porFila = (c === 'valor' || c === 'prueba') && iMedida >= 0;
+      let v = traducir.includes(c) ? traducirValor(f[i], valores, c) : rotulo(f[i]);
+      const porFila = ['valor', 'prueba', 'estimacion'].includes(c) && iMedida >= 0;
       let texto = formatear(v, porFila ? formatoMedida(f[iMedida], v) : formatos[k]);
       // con_no: columnas lógicas que dicen "No" en vez de quedar en blanco.
       if (v === false && conNo.includes(c)) texto = t('tabla.no');
@@ -225,8 +230,11 @@ function notaConOpciones(texto, peticion) {
 }
 
 // Nota que depende de una opción: nota_segun = { opcion, valores: { valor: texto } }.
-function notaSegunOpcion(ns, opciones) {
+function notaSegunOpcion(ns, opciones, vista = {}) {
   if (!ns) return null;
+  // solo_si: [casillas, [valores]]: la nota sale si alguna de esas casillas
+  // está marcada (la del método de percentiles, si se muestran percentiles).
+  if (ns.solo_si && !(vista[ns.solo_si[0]] || []).some(x => ns.solo_si[1].includes(x))) return null;
   const v = opciones?.[ns.opcion];
   return v === undefined || v === null ? null : local(ns.valores?.[v]) || null;
 }
@@ -337,7 +345,7 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
       grupos.forEach((g, k) => nodos.push(dibujarTabla({
         titulo: local(p.titulo).replace('{grupo}', traducirValor(g, p.valores)), columnas: tb.columnas,
         filas: tb.filas.filter(f => f[i] === g), ocultas, total: p.total, propios: columnasPropias, porcentajes: p.porcentajes || [], acotadas: p.acotadas || [],
-        nota: k === grupos.length - 1 ? [notaPuesta ? null : nota, notaConOpciones(local(p.nota), contexto.peticion) || null].filter(Boolean).join(' ') || null : null
+        nota: k === grupos.length - 1 ? [notaPuesta ? null : nota, notaConOpciones(local(p.nota), contexto.peticion) || null, notaSegunOpcion(p.nota_segun, resultado.opciones, vista)].filter(Boolean).join(' ') || null : null
       })));
     } else {
       const suprimidas = celdasEnBlanco(p, vista, contexto.peticion, resultado.opciones?.[p.suprimir?.opcion]);
@@ -350,9 +358,9 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
         suprimidas ? notaConOpciones(local(p.suprimir.nota), contexto.peticion) : null,
         conHueco ? local(p.sin_dato.nota) : null,
         p.nota_referencias ? notaReferencias(contexto.peticion, contexto.base) : null,
-        notaSegunOpcion(p.nota_segun, resultado.opciones)].filter(Boolean).join(' ');
+        notaSegunOpcion(p.nota_segun, resultado.opciones, vista)].filter(Boolean).join(' ');
       nodos.push(dibujarTabla({
-        titulo: notaConOpciones(local(p.titulo), contexto.peticion) || tituloColumna(tb.id), columnas: tb.columnas, filas: tb.filas, ocultas,
+        titulo: notaConOpciones(local(p.titulo_segun?.valores?.[contexto.peticion?.opciones?.[p.titulo_segun.opcion]] ?? p.titulo), contexto.peticion) || tituloColumna(tb.id), columnas: tb.columnas, filas: tb.filas, ocultas,
         repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
         nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
         traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,

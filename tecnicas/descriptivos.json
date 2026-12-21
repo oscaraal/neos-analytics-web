@@ -335,14 +335,25 @@
               "es": "Percentiles con el método lineal de Excel y pandas, 1 + (n − 1)p.",
               "en": "Percentiles with the linear method of Excel and pandas, 1 + (n − 1)p."
             }
-          }
+          },
+          "solo_si": [
+            "mostrar",
+            [
+              "percentiles",
+              "mediana"
+            ]
+          ]
         }
       },
       "medias": {
         "titulo": {
           "es": "Medias e intervalos de confianza",
           "en": "Means and confidence intervals"
-        }
+        },
+        "mostrar_si": [
+          "graficos",
+          "medias_variables"
+        ]
       },
       "pesos": {
         "titulo": {

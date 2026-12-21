@@ -128,6 +128,12 @@
         "nota": {
           "es": "Efecto en quienes la recibieron = intención de tratar ÷ proporción que cumplió (Angrist, Imbens y Rubin, 1996). Error estándar robusto de variables instrumentales.",
           "en": "Effect on receivers = intention to treat ÷ compliance (Angrist, Imbens and Rubin, 1996). Robust instrumental-variables standard error."
+        },
+        "columnas": {
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          }
         }
       }
     }

@@ -120,7 +120,7 @@ export function loQueFalta(spec, estado) {
 
 // Petición del contrato, o null si falta algo obligatorio.
 export function armarPeticion(spec, estado, base) {
-  const p = { contrato: '1.0', tecnica: spec.tecnica, datos: base?.nombre ?? null, variables: [], opciones: {} };
+  const p = { contrato: '1.0', tecnica: spec.tecnica, datos: spec.sin_datos ? null : base?.nombre ?? null, variables: [], opciones: {} };
   if (spec.modelo) {
     const modelo = modeloElegido(estado);
     if (!modelo) return null;

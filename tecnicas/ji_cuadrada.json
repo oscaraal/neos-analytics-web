@@ -232,6 +232,12 @@
         "nota": {
           "es": "Intervalo de confianza de Wilson.",
           "en": "Wilson confidence interval."
+        },
+        "columnas": {
+          "proporcion": {
+            "es": "Porcentaje",
+            "en": "Percentage"
+          }
         }
       }
     },

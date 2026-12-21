@@ -32,9 +32,12 @@ export const idiomaActual = () => idioma;
 // datos > Etiquetas y orden de categorías o traídas de SPSS. Los títulos, los
 // ejes, las tablas y las frases muestran la etiqueta donde iría el nombre.
 let rotulos = new Map();
+let nombres = new Set();
 export function ponerRotulos(variables = []) {
   rotulos = new Map(variables.filter(v => v.etiqueta).map(v => [v.nombre, String([].concat(v.etiqueta)[0])]));
+  nombres = new Set(variables.map(v => v.nombre));
 }
+export const esVariable = v => typeof v === 'string' && nombres.has(v);
 export const rotulo = v => (typeof v === 'string' && rotulos.get(v)) || v;
 
 // Texto de la interfaz. Si la clave falta, se ve la clave (así se nota).
@@ -106,6 +109,8 @@ function numeroSuelto(x) {
 // {x:codigo} texto de la clave codigo.<valor>. "= {x:p}" con p < .001 se
 // escribe "< .001". {x|uno|varios} elige la forma singular o plural según
 // cuántos elementos trae x (una lista) o cuánto vale (un número).
+const ACOTADOS_FRASE = /^(r|r2|v|eta|kappa|ari|rand_ajustado|auc|auc_estimacion|cfi|tli|rmsea|srmr|kmo|estres|lambda|alfa|silueta)$/;
+
 export function mensaje({ clave, valores = {} }) {
   let plantilla = motor[clave];
   if (plantilla === undefined) return clave;
@@ -129,7 +134,10 @@ export function mensaje({ clave, valores = {} }) {
     // {x:a3}: coeficiente que no pasa de 1 (alfa de Cronbach), tres decimales sin cero inicial.
     if (formato === 'a3' && typeof v === 'number') return v.toFixed(3).replace(/^(-?)0\./, '$1.');
     // {x:.2}: número con esos decimales fijos.
-    if (formato && formato.startsWith('.') && typeof v === 'number') return numero(v, Number(formato.slice(1)));
+    if (formato && formato.startsWith('.') && typeof v === 'number') {
+      const x = numero(v, Number(formato.slice(1)));
+      return ACOTADOS_FRASE.test(n) && Math.abs(v) < 1 ? x.replace(/^([−-]?)0\./, '$1.') : x;
+    }
     // En una frase, "10%" y no "10.0%".
     const enFrase = x => porcentaje(x).replace(/\.0%$/, '%');
     if (formato === '%') return Array.isArray(v) ? lista(v.map(enFrase)) : enFrase(v);
@@ -139,6 +147,8 @@ export function mensaje({ clave, valores = {} }) {
       return Array.isArray(v) ? lista(v.map(unir)) : unir(v);
     }
     if (Array.isArray(v)) return lista(v.map(rotulo));
+    // APA: sin cero inicial en lo que no pasa de 1 (r = .67, V = .219).
+    if (typeof v === 'number' && ACOTADOS_FRASE.test(n) && Math.abs(v) < 1) return numeroSuelto(v).replace(/^([−-]?)0\./, '$1.');
     return typeof v === 'number' ? numeroSuelto(v) : String(rotulo(v));
   });
 }

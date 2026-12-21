@@ -55,10 +55,10 @@ tecnica_proporcion <- function(p) {
                         ic_wald_inferior = wa[1], ic_wald_superior = wa[2], margen_error = margen)
   pruebas <- data.frame(prueba = c("binomial_exacta", "z"), estadistico = c(NA_real_, z), p = c(bt$p.value, pz))
   rechaza <- bt$p.value < (1 - conf)
-  interpretacion <- list(aviso(if (rechaza) "proporcion.distinta" else "proporcion.igual",
-                               variable = v, categoria = categoria, proporcion = round(ph * 100, 1),
-                               valor = round(p0 * 100, 1), p = bt$p.value, lado = op$lado,
-                               inferior = round(w[1] * 100, 1), superior = round(w[2] * 100, 1)))
+  # Con una hipótesis de una cola, la frase dice "mayor" o "menor".
+  clave <- if (!rechaza) "proporcion.igual" else switch(op$lado, dos = "proporcion.distinta", mayor = "proporcion.mayor", menor = "proporcion.menor")
+  interpretacion <- list(aviso(clave, variable = v, categoria = categoria, proporcion = ph, valor = p0, p = bt$p.value,
+                               lado = op$lado, inferior = w[1], superior = w[2]))
   avisos <- list()
   if (n * p0 < 5 || n * (1 - p0) < 5) avisos <- c(avisos, list(aviso("proporcion.pocos_casos")))
   op$categoria <- categoria

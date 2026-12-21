@@ -108,7 +108,10 @@ tecnica_jerarquico <- function(p) {
         medida = c("rand_ajustado", "silueta_kmedias"),
         valor = c(acuerdo, silueta_media(km$cluster, d, op$silueta))
       ))))
-      avisos <- c(avisos, list(aviso("jerarquico.acuerdo_kmedias", rand_ajustado = acuerdo)))
+      # Por tramos (Steinley, 2004): .65 o más es un acuerdo aceptable.
+      clave <- if (is.na(acuerdo)) NULL else if (acuerdo >= 0.65) "jerarquico.acuerdo_kmedias" else
+        if (acuerdo >= 0.3) "jerarquico.acuerdo_kmedias_parcial" else "jerarquico.acuerdo_kmedias_bajo"
+      if (!is.null(clave)) avisos <- c(avisos, list(aviso(clave, rand_ajustado = acuerdo)))
     }
   }
 

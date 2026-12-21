@@ -213,7 +213,20 @@
         "porcentajes": [
           "ic_inferior",
           "ic_superior"
-        ]
+        ],
+        "nota_segun": {
+          "opcion": "intervalo",
+          "valores": {
+            "wilson": {
+              "es": "Intervalo de confianza de Wilson.",
+              "en": "Wilson confidence interval."
+            },
+            "wald": {
+              "es": "Intervalo de confianza de Wald (p ± z·EE).",
+              "en": "Wald confidence interval (p ± z·SE)."
+            }
+          }
+        }
       },
       "pesos": {
         "titulo": {
