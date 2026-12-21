@@ -426,6 +426,7 @@
           "es": "Cargas factoriales",
           "en": "Factor loadings"
         },
+        "acotadas": ["*"],
         "sin_nota_casos": true,
         "suprimir": {
           "si": [
@@ -448,6 +449,7 @@
         "sin_nota_casos": true
       },
       "correlaciones_factores": {
+        "acotadas": ["*"],
         "titulo": {
           "es": "Correlaciones entre factores",
           "en": "Factor correlations"

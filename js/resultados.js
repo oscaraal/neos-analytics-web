@@ -19,7 +19,7 @@ const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|propor
 
 // Columnas que no pasan de 1 (correlaciones, R², alfa, KMO...): APA las
 // escribe sin cero inicial (.670). Solo si de verdad ningún valor pasa de 1.
-const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr)$/;
+const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr|comunalidad|unicidad|carga|masa|inercia|valor_singular|cambio_r2|shapiro_w|lilliefors_d|probabilidad_media|probabilidad_minima)$/;
 const acotado = (columna, numeros) => ACOTADOS.test(columna) && numeros.length > 0 && numeros.every(v => Math.abs(v) <= 1);
 
 function formatoDe(columna, valores) {
