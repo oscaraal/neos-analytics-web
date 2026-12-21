@@ -44,7 +44,13 @@ OPCIONES <- list(
     nombre_puntuaciones = "factor" # las variables se llaman factor_F1, factor_F2...
   ),
   frecuencias = list(
-    maximo_categorias = 50L       # más categorías: se pide agrupar o usar descriptivos
+    maximo_categorias = 50L,      # más categorías: se pide agrupar o usar descriptivos
+    intervalo = "ninguno",        # "ninguno", "wilson" o "wald": IC de cada proporción
+    confianza = 0.95,
+    peso = NULL,                  # variable de peso de los casos
+    tope_pesos = NULL,            # recortar pesos mayores que tope × el promedio
+    orden = "variable",           # "variable", "descendente" o "ascendente" (por frecuencia)
+    horizontal = FALSE            # barras horizontales en el gráfico
   ),
   respuesta_multiple = list(
     valor = NULL,                 # lo que cuenta como marcado; sin valor: 1, Sí o Yes
@@ -54,7 +60,12 @@ OPCIONES <- list(
   ),
   descriptivos = list(
     grupo = NULL,                 # variable para separar los descriptivos por grupo
-    percentiles = c(0.25, 0.75)
+    percentiles = c(0.25, 0.75),
+    peso = NULL,                  # variable de peso de los casos
+    tope_pesos = NULL,
+    confianza = 0.95,             # intervalo de las medias del gráfico
+    orden_medias = "variable",    # "variable", "descendente" o "ascendente"
+    cuartiles = "spss"            # "spss" (tipo 6: SPSS y Minitab) o "lineal" (tipo 7: Excel y pandas)
   ),
   prueba_t = list(
     tipo = "independientes",      # "una_muestra", "independientes" o "relacionadas"
@@ -66,7 +77,10 @@ OPCIONES <- list(
     alfa_levene = 0.05
   ),
   ji_cuadrada = list(
-    alfa = 0.05
+    alfa = 0.05,
+    categoria = NULL,             # una categoría de las filas: su % en cada grupo de las columnas, con IC
+    confianza = 0.95,
+    destacar = NULL               # grupo de las columnas que va en color (los demás en gris)
   ),
   anova = list(
     grupo = NULL,                 # variable que forma los grupos (obligatoria)
@@ -87,6 +101,33 @@ OPCIONES <- list(
     escala = "original",          # "original" o "logaritmo"
     alfa_mahalanobis = 0.001,
     identificador = NULL          # variable que nombra cada caso (por ejemplo, el folio)
+  ),
+  tamano_muestra = list(
+    pregunta = "proporcion",      # "proporcion", "media", "dos_medias" o "dos_proporciones"
+    calcular = "n",               # "n" (casos necesarios) o "efecto" (margen o efecto mínimo con n dado)
+    confianza = 0.95,
+    potencia = 0.80,
+    proporcion = 0.5,             # proporción supuesta (o la del grupo de control)
+    proporcion_2 = NULL,          # dos_proporciones: la proporción del otro grupo
+    margen = NULL,                # margen de error (proporción: 0.05 = 5 puntos)
+    desviacion = NULL,            # desviación estándar supuesta
+    diferencia = NULL,            # diferencia de medias que se quiere detectar
+    casos = NULL,                 # tamaño dado (por grupo en dos grupos)
+    poblacion = NULL              # tamaño de la población, para la corrección finita
+  ),
+  proporcion = list(
+    categoria = NULL,             # la categoría que se cuenta (0/1: el 1)
+    valor_prueba = 0.5,
+    lado = "dos",                 # "dos", "mayor" o "menor"
+    confianza = 0.95
+  ),
+  comparar_agrupaciones = list(
+    segunda = NULL                # la segunda variable de grupo
+  ),
+  cumplidores = list(
+    asignacion = NULL,            # 0/1: a quién se le asignó la acción (el sorteo)
+    recibio = NULL,               # 0/1: quién la recibió de verdad
+    confianza = 0.95
   ),
   dispersion = list(
     grupo = NULL,                 # variable que colorea los puntos
@@ -115,7 +156,8 @@ OPCIONES <- list(
     metodo = "introducir",        # introducir, pasos_sucesivos, hacia_adelante, hacia_atras (SPSS)
     p_entrada = 0.05,             # criterios de SPSS para la selección de predictoras
     p_salida = 0.10,
-    guardar = FALSE               # devuelve pronósticos y residuos como variables nuevas
+    guardar = FALSE,              # devuelve pronósticos y residuos como variables nuevas
+    prueba = 0L                   # últimos casos fuera de la estimación, para medir el error de pronóstico
   ),
   logistica = list(
     dependiente = NULL,           # obligatoria, con dos valores
@@ -171,6 +213,10 @@ OPCIONES <- list(
     evaluar_desde = NULL,         # ventana de evaluación (periodos); NULL: toda la serie
     evaluar_hasta = NULL,
     prueba = 0L,                  # últimos periodos que se guardan para la prueba fuera de la muestra
+    excluir_periodos = NULL,      # descomposición: periodos atípicos fuera de los índices estacionales
+    estacion_por = "periodo",     # regresión: ficticias por "periodo" del ciclo o por "mes" de una fecha
+    fecha = NULL,                 # variable con la fecha de cada periodo (para estacion_por = "mes")
+    covariables = NULL,           # regresión: variables de la base (promociones, calendario)
     guardar = FALSE               # agregar a la base el pronóstico y el error de cada periodo
   ),
   pls = list(
@@ -183,7 +229,8 @@ OPCIONES <- list(
     iteraciones = 300L,
     umbral_carga = 0.708,         # Hair et al. (2022)
     umbral_htmt = 0.90,
-    consistente = FALSE           # PLSc (Dijkstra y Henseler, 2015)
+    consistente = FALSE,          # PLSc (Dijkstra y Henseler, 2015)
+    intervalo = "percentil"       # "percentil" o "bca" (agrega los BCa; pide el jackknife: n estimaciones más)
   ),
   sem = list(
     constructos = NULL,           # obligatorio, como en el PLS-SEM

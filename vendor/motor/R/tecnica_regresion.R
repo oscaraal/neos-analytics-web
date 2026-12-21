@@ -34,6 +34,19 @@ tecnica_regresion <- function(p) {
     if (!ref %in% niveles) detener("contrato.valor_invalido", opcion = "referencia", valor = ref)
     d[[v]] <- stats::relevel(factor(d[[v]], levels = niveles), ref = ref)
   }
+  # Periodos de prueba al final: los últimos casos (en el orden de la base)
+  # no se usan para estimar; se pronostican y se miden sus errores, como en
+  # Pronóstico (prueba honesta).
+  prueba_n <- as.integer(op$prueba %||% 0L)
+  d_prueba <- NULL
+  if (prueba_n > 0) {
+    if (prueba_n > nrow(d) - length(predictoras) - 3) detener("regresion.prueba_muy_larga", periodos = prueba_n, casos = nrow(d))
+    cola <- seq(nrow(d) - prueba_n + 1L, nrow(d))
+    d_prueba <- d[cola, , drop = FALSE]
+    filas_prueba <- prep$filas[cola]
+    d <- d[-cola, , drop = FALSE]
+    prep$filas <- prep$filas[-cola]
+  }
   y <- d[[op$dependiente]]
   # Selección de predictoras (pasos sucesivos, hacia adelante o hacia atrás),
   # con los criterios de probabilidad de F de SPSS. Una predictora de texto
@@ -182,6 +195,21 @@ tecnica_regresion <- function(p) {
         ic_inferior = pc[, 2], ic_superior = pc[, 3], ip_inferior = pp[, 2], ip_superior = pp[, 3],
         check.names = FALSE, row.names = NULL, stringsAsFactors = FALSE))))
     }
+  }
+  if (!is.null(d_prueba)) {
+    nuevos <- d_prueba[predictoras]
+    for (v in categoricas) if (any(!as.character(nuevos[[v]]) %in% levels(droplevels(d[[v]])))) detener("regresion.categoria_nueva")
+    pp <- stats::predict(m, nuevos, interval = "prediction", level = op$confianza)
+    y_p <- d_prueba[[op$dependiente]]
+    e_p <- y_p - pp[, 1]
+    med <- rbind(medidas_error(y, e), medidas_error(y_p, e_p))
+    tablas <- c(tablas, list(
+      tabla("errores_prueba", data.frame(medida = c("mape", "mad", "msd", "rmse", "mpe", "periodos"),
+                                         estimacion = med[1, ], prueba = med[2, ], stringsAsFactors = FALSE)),
+      tabla("pronosticos_prueba", data.frame(
+        caso = if (!is.null(op$identificador)) as.character(base[[op$identificador]][filas_prueba]) else as.character(filas_prueba),
+        observado = y_p, pronostico = pp[, 1], error = e_p, ip_inferior = pp[, 2], ip_superior = pp[, 3],
+        row.names = NULL, stringsAsFactors = FALSE))))
   }
   if (!is.null(pasos_tab)) tablas <- c(list(tabla("pasos", pasos_tab)), tablas)
 

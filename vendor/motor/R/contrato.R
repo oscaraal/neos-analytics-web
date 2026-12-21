@@ -4,7 +4,7 @@
 # R llega como mensaje de R: se captura y se devuelve como clave.
 
 VERSION_CONTRATO <- "1.0"
-VERSION_MOTOR <- "1.0.3"
+VERSION_MOTOR <- "1.1.0"
 
 tecnicas_disponibles <- function() {
   list(
@@ -36,7 +36,11 @@ tecnicas_disponibles <- function() {
     texto_tono = tecnica_texto_tono,
     texto_clasificador = tecnica_texto_clasificador,
     respuesta_multiple = tecnica_respuesta_multiple,
-    dispersion = tecnica_dispersion
+    dispersion = tecnica_dispersion,
+    tamano_muestra = tecnica_tamano_muestra,
+    proporcion = tecnica_proporcion,
+    comparar_agrupaciones = tecnica_comparar_agrupaciones,
+    cumplidores = tecnica_cumplidores
   )
 }
 
@@ -59,7 +63,7 @@ ejecutar <- function(peticion) {
       .neos$base_activa <- p$datos
       salida <- funcion(p)
       # Con un filtro puesto, el resultado dice cuántos casos de la base entraron.
-      filtro <- filtro_de(p$datos)
+      filtro <- if (is.null(p$datos)) NULL else filtro_de(p$datos)
       if (!is.null(filtro) && !all(filtro)) {
         salida$avisos <- c(list(aviso("datos.filtro_activo", incluidos = sum(filtro), total = length(filtro))),
                            salida$avisos)
@@ -113,6 +117,8 @@ validar_peticion <- function(p) {
   if (is.null(p$tecnica) || is.null(tecnicas_disponibles()[[p$tecnica]])) {
     detener("contrato.tecnica_desconocida", tecnica = p$tecnica %||% "")
   }
+  # El tamaño de muestra se calcula antes de tener datos.
+  if (identical(p$tecnica, "tamano_muestra")) return(invisible(TRUE))
   if (is.null(p$datos)) detener("contrato.falta_campo", campo = "datos")
   if (is.null(p$variables)) detener("contrato.falta_campo", campo = "variables")
   invisible(TRUE)

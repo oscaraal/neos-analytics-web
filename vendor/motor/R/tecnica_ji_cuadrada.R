@@ -64,10 +64,27 @@ tecnica_ji_cuadrada <- function(p) {
             fila = fila[[1]], columna = fila[[2]], residuo = round(fila$residuo_ajustado, 2))
     }))
   }
-  list(casos = prep$casos, opciones = op,
-       tablas = list(tabla("contingencia", contingencia), tabla("pruebas", pruebas), tabla("efecto", efecto)),
-       graficos = list(grafico("barras_agrupadas", "barras_agrupadas", "contingencia", x = variables[1],
-                               y = "porcentaje_fila", color = variables[2])),
+  tablas <- list(tabla("contingencia", contingencia), tabla("pruebas", pruebas), tabla("efecto", efecto))
+  graficos <- list(grafico("barras_agrupadas", "barras_agrupadas", "contingencia", x = variables[1],
+                           y = "porcentaje_fila", color = variables[2]))
+  # Una sola categoría de las filas en cada grupo de las columnas (el % de
+  # "Sí, seguro" por grupo de edad), con su intervalo de Wilson.
+  categoria <- unlist(op$categoria)
+  if (length(categoria) > 0) {
+    categoria <- as.character(categoria[1])
+    if (!categoria %in% rownames(obs)) detener("contrato.valor_invalido", opcion = "categoria", valor = categoria)
+    x <- obs[categoria, ]; tot <- colSums(obs)
+    ic <- t(vapply(seq_along(x), function(j) ic_wilson(x[[j]], tot[[j]], op$confianza), numeric(2)))
+    por_grupo <- data.frame(grupo = colnames(obs), proporcion = as.numeric(x / tot), ic_inferior = ic[, 1], ic_superior = ic[, 2],
+                            casos = as.numeric(x), total = as.numeric(tot), stringsAsFactors = FALSE)
+    tablas <- c(tablas, list(tabla("categoria_por_grupo", por_grupo)))
+    destacar <- unlist(op$destacar)
+    graficos <- c(graficos, list(grafico("categoria_por_grupo", "medias_con_intervalo", "categoria_por_grupo", x = "grupo",
+                                         y = "proporcion", inferior = "ic_inferior", superior = "ic_superior", porcentaje = TRUE,
+                                         categoria = categoria, variable = variables[2],
+                                         destacar = if (length(destacar)) as.character(destacar[1]) else NULL)))
+  }
+  list(casos = prep$casos, opciones = op, tablas = tablas, graficos = graficos,
        variables_nuevas = list(), avisos = avisos, interpretacion = interpretacion)
 }
 

@@ -62,6 +62,22 @@
             "en": "Parallel analysis replications"
           },
           "entero": true
+        },
+        {
+          "tipo": "numero",
+          "id": "semilla",
+          "destino": "opciones.semilla",
+          "defecto": 25,
+          "titulo": {
+            "es": "Semilla del análisis paralelo",
+            "en": "Parallel analysis seed"
+          },
+          "entero": true,
+          "minimo": 1,
+          "ayuda": {
+            "es": "El mismo número da las mismas réplicas. Cámbielo para ver cuánto mueve el azar los percentiles.",
+            "en": "The same number gives the same replicates. Change it to see how much chance moves the percentiles."
+          }
         }
       ]
     },
@@ -464,5 +480,10 @@
         "mostrar_segun": "graficos"
       }
     }
-  }
+  },
+  "recordar": [
+    "metodo",
+    "rotacion",
+    "matriz"
+  ]
 }

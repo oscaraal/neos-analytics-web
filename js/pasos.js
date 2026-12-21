@@ -22,7 +22,9 @@ const FUNCIONES = [
   ['media_columna', 'media_columna(x)'], ['de_columna', 'de_columna(x)'],
   ['duplicado', 'duplicado(id)'], ['duplicado_excepto', 'duplicado_excepto(id)'], ['linea_recta', 'linea_recta(P01:P22)'],
   ['en', 'x %in% c("a", "b")'], ['fila', 'fila()'], ['rezago', 'rezago(x, 1)'], ['diferencia', 'diferencia(x, 1)'],
-  ['numero', 'numero(x)'], ['NA', 'NA']
+  ['numero', 'numero(x)'], ['anio', 'anio(fecha)'], ['mes', 'mes(fecha)'], ['mes_nombre', 'mes_nombre(fecha)'],
+  ['trimestre', 'trimestre(fecha)'], ['semana_del_anio', 'semana_del_anio(fecha)'], ['dia_semana', 'dia_semana(fecha)'],
+  ['dia', 'dia(fecha)'], ['dias_entre', 'dias_entre(desde, hasta)'], ['NA', 'NA']
 ];
 const OPERADORES = ['+', '-', '*', '/', '^', '==', '!=', '<', '<=', '>', '>=', '&', '|', '!', '(', ')'];
 
@@ -296,8 +298,17 @@ export class EditorPaso {
         lista.append(el('li', { class: 'paso-categoria', 'data-valor': c }, el('span', { class: 'paso-categoria-valor' }, c), etiqueta, subir, bajar));
       });
     };
-    const variable = this.selectorVariable(p.variable, valor => { p.variable = valor; p.orden = []; p.etiquetas = {}; dibujarLista(); });
-    cuerpo.append(this.campo(t('paso.variable'), variable), this.campo(t('paso.orden_etiquetas'), lista));
+    // Etiqueta de la variable ("Precio" para sat_precio): la usan los
+    // títulos, los ejes y las tablas.
+    const rotulo = el('input', { type: 'text', class: 'entrada-texto paso-etiqueta-variable', placeholder: t('paso.etiqueta_variable_ejemplo') });
+    const ponerRotulo = () => {
+      const v = this.base.variables.find(x => x.nombre === p.variable);
+      rotulo.value = p.etiqueta_variable ?? v?.etiqueta ?? '';
+    };
+    rotulo.addEventListener('input', () => { p.etiqueta_variable = rotulo.value; });
+    const variable = this.selectorVariable(p.variable, valor => { p.variable = valor; p.orden = []; p.etiquetas = {}; delete p.etiqueta_variable; ponerRotulo(); dibujarLista(); });
+    cuerpo.append(this.campo(t('paso.variable'), variable), this.campo(t('paso.etiqueta_variable'), rotulo), this.campo(t('paso.orden_etiquetas'), lista));
+    ponerRotulo();
     dibujarLista();
   }
 

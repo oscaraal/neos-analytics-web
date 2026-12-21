@@ -63,12 +63,15 @@ cargar_datos <- function(nombre, ruta, formato = NULL) {
 etiquetas_spss <- function(df) {
   meta <- list()
   for (v in names(df)) {
+    # Etiqueta de la variable ("Satisfacción con el precio").
+    rotulo <- attr(df[[v]], "label", exact = TRUE)
+    if (is.character(rotulo) && length(rotulo) == 1 && nzchar(rotulo) && rotulo != v) meta[[v]]$etiqueta_variable <- rotulo
     et <- attr(df[[v]], "labels", exact = TRUE)
     if (is.null(et) || length(et) == 0) next
     codigos <- as.vector(unclass(et))
     orden <- order(codigos)
-    meta[[v]] <- list(orden = as.list(codigos[orden]),
-                      etiquetas = stats::setNames(as.list(names(et)[orden]), as.character(codigos[orden])))
+    meta[[v]] <- c(meta[[v]], list(orden = as.list(codigos[orden]),
+                   etiquetas = stats::setNames(as.list(names(et)[orden]), as.character(codigos[orden]))))
   }
   meta
 }
@@ -128,7 +131,8 @@ describir_base <- function(nombre, maximo_categorias = 50L) {
          ausentes = sum(is.na(x)), distintos = distintos,
          categorias = if (pocas) as.character(niveles) else list(),
          etiquetas = if (pocas && length(m$etiquetas)) etiquetas_valores(niveles, v, nombre) else list(),
-         orden_fijado = length(m$orden) > 0)
+         orden_fijado = length(m$orden) > 0,
+         etiqueta = m$etiqueta_variable %||% NULL)
   })
   list(nombre = nombre, filas = nrow(df), columnas = ncol(df), variables = variables,
        incluidas = if (is.null(filtro)) nrow(df) else sum(filtro))

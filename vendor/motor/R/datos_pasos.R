@@ -161,8 +161,26 @@ funciones_expresion <- function(df, incluidos = rep(TRUE, nrow(df)), filtro = FA
     rezago = function(x, k = 1) c(rep(NA, k), utils::head(x, -k)),
     diferencia = function(x, k = 1) x - c(rep(NA, k), utils::head(x, -k)),
     numero = function(x) suppressWarnings(as.numeric(x)),
-    texto = function(x) as.character(x)
+    texto = function(x) as.character(x),
+    # Fechas: aceptan texto año-mes-día, día/mes/año... La semana es la ISO
+    # 8601 (empieza en lunes; la semana 1 tiene el primer jueves del año).
+    anio = function(f) as.integer(format(como_fecha(f), "%Y")),
+    mes = function(f) as.integer(format(como_fecha(f), "%m")),
+    mes_nombre = function(f) { d <- como_fecha(f); ifelse(is.na(d), NA_character_, sprintf("%02d %s", as.integer(format(d, "%m")), MESES_CORTOS[as.integer(format(d, "%m"))])) },
+    trimestre = function(f) (as.integer(format(como_fecha(f), "%m")) - 1L) %/% 3L + 1L,
+    semana_del_anio = function(f) as.integer(format(como_fecha(f), "%V")),
+    dia_semana = function(f) as.integer(format(como_fecha(f), "%u")),
+    dia = function(f) as.integer(format(como_fecha(f), "%d")),
+    dias_entre = function(desde, hasta) as.numeric(como_fecha(hasta) - como_fecha(desde))
   )
+}
+
+MESES_CORTOS <- c("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+
+como_fecha <- function(x) {
+  d <- leer_fecha(x)
+  if (is.null(d)) detener("pasos.no_es_fecha")
+  d
 }
 
 # Igualdad entre texto y número sin sorpresas: "1" == 1.
@@ -378,6 +396,11 @@ aplicar_paso <- function(nombre, paso) {
       etiquetas <- paso$etiquetas
       etiquetas <- etiquetas[vapply(etiquetas, function(e) !is.null(e) && nzchar(as.character(e)), logical(1))]
       actual$etiquetas <- if (length(etiquetas)) lapply(etiquetas, as.character) else NULL
+    }
+    # Etiqueta de la variable: la usan los títulos, los ejes y las tablas.
+    if (!is.null(paso$etiqueta_variable)) {
+      e <- trimws(as.character(paso$etiqueta_variable))
+      actual$etiqueta_variable <- if (length(e) == 1 && nzchar(e)) e else NULL
     }
     m[[v]] <- actual
     .neos$meta[[nombre]] <- m

@@ -30,6 +30,23 @@
         "es": "Separar por",
         "en": "Split by"
       }
+    },
+    {
+      "tipo": "variables",
+      "id": "peso",
+      "destino": "opciones.peso",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "titulo": {
+        "es": "Variable de peso (opcional)",
+        "en": "Weight variable (optional)"
+      },
+      "ayuda": {
+        "es": "Cada caso cuenta según su peso, como en una muestra ponderada por cuotas.",
+        "en": "Each case counts by its weight, as in a quota-weighted sample."
+      }
     }
   ],
   "secciones": [
@@ -156,6 +173,108 @@
             "es": "Percentiles (separados por coma)",
             "en": "Percentiles (comma separated)"
           }
+        },
+        {
+          "tipo": "radio",
+          "id": "cuartiles",
+          "destino": "opciones.cuartiles",
+          "defecto": "spss",
+          "titulo": {
+            "es": "Cálculo de percentiles y cuartiles",
+            "en": "Percentile and quartile method"
+          },
+          "opciones": [
+            {
+              "valor": "spss",
+              "titulo": {
+                "es": "Como SPSS y Minitab (promedio ponderado en (n + 1)p)",
+                "en": "As in SPSS and Minitab (weighted average at (n + 1)p)"
+              }
+            },
+            {
+              "valor": "lineal",
+              "titulo": {
+                "es": "Lineal, como Excel y pandas (en 1 + (n − 1)p)",
+                "en": "Linear, as in Excel and pandas (at 1 + (n − 1)p)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medias",
+      "titulo": {
+        "es": "Medias de varias variables y pesos",
+        "en": "Means of several variables and weights"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "orden_medias",
+          "destino": "opciones.orden_medias",
+          "defecto": "variable",
+          "titulo": {
+            "es": "Orden en la tabla y el gráfico de medias",
+            "en": "Order in the means table and chart"
+          },
+          "opciones": [
+            {
+              "valor": "variable",
+              "titulo": {
+                "es": "Como se eligieron las variables",
+                "en": "As the variables were chosen"
+              }
+            },
+            {
+              "valor": "descendente",
+              "titulo": {
+                "es": "De mayor a menor media",
+                "en": "From highest to lowest mean"
+              }
+            },
+            {
+              "valor": "ascendente",
+              "titulo": {
+                "es": "De menor a mayor media",
+                "en": "From lowest to highest mean"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "tope_pesos",
+          "destino": "opciones.tope_pesos",
+          "minimo": 1,
+          "maximo": 100,
+          "vacio": {
+            "es": "Sin tope",
+            "en": "No cap"
+          },
+          "titulo": {
+            "es": "Recortar pesos mayores que (veces el peso promedio)",
+            "en": "Trim weights above (times the mean weight)"
+          },
+          "ayuda": {
+            "es": "Por ejemplo 3 o 5. Recortar pesos muy grandes baja la varianza a cambio de algo de sesgo.",
+            "en": "For example 3 or 5. Trimming very large weights lowers variance at the cost of some bias."
+          }
         }
       ]
     },
@@ -180,6 +299,14 @@
                 "es": "Diagrama de cajas (mínimo, cuartiles y máximo)",
                 "en": "Box plot (minimum, quartiles and maximum)"
               }
+            },
+            {
+              "valor": "medias_variables",
+              "marcada": false,
+              "titulo": {
+                "es": "Medias con intervalo de confianza, una por variable",
+                "en": "Means with confidence interval, one per variable"
+              }
             }
           ]
         }
@@ -196,11 +323,46 @@
         "mostrar_segun": "mostrar",
         "repetidos": [
           "variable"
-        ]
+        ],
+        "nota_segun": {
+          "opcion": "cuartiles",
+          "valores": {
+            "spss": {
+              "es": "Percentiles con el método de SPSS y Minitab, (n + 1)p.",
+              "en": "Percentiles with the SPSS and Minitab method, (n + 1)p."
+            },
+            "lineal": {
+              "es": "Percentiles con el método lineal de Excel y pandas, 1 + (n − 1)p.",
+              "en": "Percentiles with the linear method of Excel and pandas, 1 + (n − 1)p."
+            }
+          }
+        }
+      },
+      "medias": {
+        "titulo": {
+          "es": "Medias e intervalos de confianza",
+          "en": "Means and confidence intervals"
+        }
+      },
+      "pesos": {
+        "titulo": {
+          "es": "Resumen de los pesos",
+          "en": "Weights summary"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "nota": {
+          "es": "Efecto de diseño de Kish = n·Σw²/(Σw)²; n efectivo = n / efecto de diseño.",
+          "en": "Kish design effect = n·Σw²/(Σw)²; effective n = n / design effect."
+        }
       }
     },
     "graficos": {
       "cajas": {
+        "mostrar_segun": "graficos"
+      },
+      "medias_variables": {
         "mostrar_segun": "graficos"
       }
     }

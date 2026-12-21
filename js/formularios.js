@@ -120,7 +120,7 @@ export function loQueFalta(spec, estado) {
 
 // Petición del contrato, o null si falta algo obligatorio.
 export function armarPeticion(spec, estado, base) {
-  const p = { contrato: '1.0', tecnica: spec.tecnica, datos: base.nombre, variables: [], opciones: {} };
+  const p = { contrato: '1.0', tecnica: spec.tecnica, datos: base?.nombre ?? null, variables: [], opciones: {} };
   if (spec.modelo) {
     const modelo = modeloElegido(estado);
     if (!modelo) return null;
@@ -207,7 +207,7 @@ export class Formulario {
     this.titulo = titulo;
     this.campos = spec.modelo ? camposDelModelo(spec, estado) : spec.campos;
     this.seleccion = { caja: null, nombres: new Set(), ancla: null };
-    const porNombre = new Map(base.variables.map(v => [v.nombre, v]));
+    const porNombre = new Map((base?.variables || []).map(v => [v.nombre, v]));
     // Si la base cambió, se quitan las variables que ya no están.
     for (const id of Object.keys(estado.campos)) estado.campos[id] = estado.campos[id].filter(n => porNombre.has(n));
     this.porNombre = porNombre;
@@ -241,8 +241,9 @@ export class Formulario {
     this.dependientes = [];
     this.condicionales = [];
     const secciones = (spec.secciones || []).map(s => this.crearSeccion(s));
-    this.contenedor.replaceChildren(cabecera, selector, ...secciones);
-    this.refrescarCajas();
+    // Sin datos (tamaño de muestra): solo las opciones, sin la lista de variables.
+    this.contenedor.replaceChildren(cabecera, ...(spec.sin_datos ? [] : [selector]), ...secciones);
+    if (!spec.sin_datos) this.refrescarCajas();
     this.refrescarDependientes();
     this.actualizarVisibles();
   }
@@ -583,7 +584,7 @@ export class Formulario {
       const mensaje = el('div', { class: 'mensaje-campo', hidden: true }, t('opciones.percentiles_invalidos'));
       entrada.addEventListener('change', () => {
         const partes = entrada.value.split(/[,;\s]+/).filter(Boolean).map(Number);
-        const bien = partes.length > 0 && partes.every(x => Number.isFinite(x) && x >= (c.minimo ?? -Infinity) && x <= (c.maximo ?? Infinity));
+        const bien = (partes.length > 0 || c.puede_vacia) && partes.every(x => Number.isFinite(x) && x >= (c.minimo ?? -Infinity) && x <= (c.maximo ?? Infinity));
         entrada.classList.toggle('invalida', !bien);
         mensaje.hidden = bien;
         if (!bien) return;

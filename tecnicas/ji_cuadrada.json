@@ -103,6 +103,64 @@
       ]
     },
     {
+      "id": "categoria",
+      "titulo": {
+        "es": "Una categoría por grupo",
+        "en": "One category by group"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "categorias",
+          "id": "categoria",
+          "depende_de": "fila",
+          "unico": true,
+          "destino": "opciones.categoria",
+          "titulo": {
+            "es": "Categoría de las filas para comparar entre los grupos",
+            "en": "Row category to compare across groups"
+          },
+          "sin_variable": {
+            "es": "Ponga una variable en Filas.",
+            "en": "Put a variable in Rows."
+          },
+          "ayuda": {
+            "es": "Por ejemplo, el % de \"Sí, seguro\" en cada grupo de edad, con su intervalo de Wilson.",
+            "en": "For example, the % of \"Yes, sure\" in each age group, with its Wilson interval."
+          }
+        },
+        {
+          "tipo": "categorias",
+          "id": "destacar",
+          "depende_de": "columna",
+          "unico": true,
+          "destino": "opciones.destacar",
+          "titulo": {
+            "es": "Grupo destacado en color (los demás en gris)",
+            "en": "Group highlighted in color (the rest in gray)"
+          },
+          "sin_variable": {
+            "es": "Ponga una variable en Columnas.",
+            "en": "Put a variable in Columns."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        }
+      ]
+    },
+    {
       "id": "graficos",
       "titulo": {
         "es": "Gráficos",
@@ -159,6 +217,22 @@
         "traducir": [
           "medida"
         ]
+      },
+      "categoria_por_grupo": {
+        "titulo": {
+          "es": "Porcentaje de {opcion:categoria} en cada grupo",
+          "en": "Percentage of {opcion:categoria} in each group"
+        },
+        "porcentajes": [
+          "proporcion",
+          "ic_inferior",
+          "ic_superior"
+        ],
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Intervalo de confianza de Wilson.",
+          "en": "Wilson confidence interval."
+        }
       }
     },
     "graficos": {
@@ -172,7 +246,8 @@
           "y": "porcentaje_columna",
           "intercambiar": true
         }
-      }
+      },
+      "categoria_por_grupo": {}
     }
   }
 }

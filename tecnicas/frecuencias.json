@@ -16,9 +16,142 @@
         "es": "Variables",
         "en": "Variables"
       }
+    },
+    {
+      "tipo": "variables",
+      "id": "peso",
+      "destino": "opciones.peso",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "titulo": {
+        "es": "Variable de peso (opcional)",
+        "en": "Weight variable (optional)"
+      },
+      "ayuda": {
+        "es": "Cada caso cuenta según su peso, como en una muestra ponderada por cuotas.",
+        "en": "Each case counts by its weight, as in a quota-weighted sample."
+      }
     }
   ],
   "secciones": [
+    {
+      "id": "intervalos",
+      "titulo": {
+        "es": "Orden, intervalos y pesos",
+        "en": "Order, intervals and weights"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "orden",
+          "destino": "opciones.orden",
+          "defecto": "variable",
+          "titulo": {
+            "es": "Orden de las categorías",
+            "en": "Category order"
+          },
+          "opciones": [
+            {
+              "valor": "variable",
+              "titulo": {
+                "es": "Como en la variable",
+                "en": "As in the variable"
+              }
+            },
+            {
+              "valor": "descendente",
+              "titulo": {
+                "es": "De mayor a menor frecuencia",
+                "en": "From most to least frequent"
+              }
+            },
+            {
+              "valor": "ascendente",
+              "titulo": {
+                "es": "De menor a mayor frecuencia",
+                "en": "From least to most frequent"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "radio",
+          "id": "intervalo",
+          "destino": "opciones.intervalo",
+          "defecto": "ninguno",
+          "titulo": {
+            "es": "Intervalo de confianza de cada porcentaje",
+            "en": "Confidence interval for each percentage"
+          },
+          "opciones": [
+            {
+              "valor": "ninguno",
+              "titulo": {
+                "es": "Ninguno",
+                "en": "None"
+              }
+            },
+            {
+              "valor": "wilson",
+              "titulo": {
+                "es": "Wilson (recomendado, sirve con porcentajes chicos)",
+                "en": "Wilson (recommended, works with small percentages)"
+              }
+            },
+            {
+              "valor": "wald",
+              "titulo": {
+                "es": "Wald (p ± z·EE, el de los libros)",
+                "en": "Wald (p ± z·SE, the textbook one)"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          },
+          "visible_si": [
+            "intervalo",
+            [
+              "wilson",
+              "wald"
+            ]
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "tope_pesos",
+          "destino": "opciones.tope_pesos",
+          "minimo": 1,
+          "maximo": 100,
+          "vacio": {
+            "es": "Sin tope",
+            "en": "No cap"
+          },
+          "titulo": {
+            "es": "Recortar pesos mayores que (veces el peso promedio)",
+            "en": "Trim weights above (times the mean weight)"
+          },
+          "ayuda": {
+            "es": "Por ejemplo 3 o 5. Recortar pesos muy grandes baja la varianza a cambio de algo de sesgo.",
+            "en": "For example 3 or 5. Trimming very large weights lowers variance at the cost of some bias."
+          }
+        }
+      ]
+    },
     {
       "id": "graficos",
       "titulo": {
@@ -50,6 +183,20 @@
               }
             }
           ]
+        },
+        {
+          "tipo": "interruptor",
+          "id": "horizontal",
+          "destino": "opciones.horizontal",
+          "defecto": false,
+          "titulo": {
+            "es": "Barras horizontales",
+            "en": "Horizontal bars"
+          },
+          "ayuda": {
+            "es": "Útil con categorías de nombre largo.",
+            "en": "Useful with long category names."
+          }
         }
       ]
     }
@@ -62,7 +209,24 @@
           "en": "Frequencies for {grupo}"
         },
         "dividir_por": "variable",
-        "total": true
+        "total": true,
+        "porcentajes": [
+          "ic_inferior",
+          "ic_superior"
+        ]
+      },
+      "pesos": {
+        "titulo": {
+          "es": "Resumen de los pesos",
+          "en": "Weights summary"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "nota": {
+          "es": "Efecto de diseño de Kish = n·Σw²/(Σw)²; n efectivo = n / efecto de diseño.",
+          "en": "Kish design effect = n·Σw²/(Σw)²; effective n = n / design effect."
+        }
       }
     },
     "graficos": {

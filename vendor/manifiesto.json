@@ -1,6 +1,6 @@
 {
   "webr": "0.6.1",
-  "motor": "1.0.3",
+  "motor": "1.1.0",
   "archivosR": [
     "avisos.R",
     "contrato.R",
@@ -11,7 +11,9 @@
     "tablas.R",
     "tecnica_analisis_previo.R",
     "tecnica_anova.R",
+    "tecnica_comparar_agrupaciones.R",
     "tecnica_correlacion.R",
+    "tecnica_cumplidores.R",
     "tecnica_descriptivos.R",
     "tecnica_discriminante.R",
     "tecnica_dispersion.R",
@@ -22,7 +24,9 @@
     "tecnica_kmedias.R",
     "tecnica_logistica.R",
     "tecnica_mapas.R",
+    "tecnica_planeacion.R",
     "tecnica_pls.R",
+    "tecnica_proporcion.R",
     "tecnica_prueba_t.R",
     "tecnica_regresion.R",
     "tecnica_respuesta_multiple.R",
@@ -32,5 +36,5 @@
     "tecnica_valor_vida.R",
     "texto_listas.R"
   ],
-  "preparado": "2026-12-20T23:44:36.234Z"
+  "preparado": "2026-12-21T04:35:55.309Z"
 }

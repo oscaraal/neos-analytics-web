@@ -1,0 +1,311 @@
+{
+  "tecnica": "tamano_muestra",
+  "sin_datos": true,
+  "paquetes": [],
+  "campos": [],
+  "secciones": [
+    {
+      "id": "pregunta",
+      "titulo": {
+        "es": "¿Qué quiere calcular?",
+        "en": "What do you want to calculate?"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "pregunta",
+          "destino": "opciones.pregunta",
+          "defecto": "proporcion",
+          "titulo": {
+            "es": "Para",
+            "en": "For"
+          },
+          "opciones": [
+            {
+              "valor": "proporcion",
+              "titulo": {
+                "es": "Estimar una proporción (encuesta)",
+                "en": "Estimate a proportion (survey)"
+              }
+            },
+            {
+              "valor": "media",
+              "titulo": {
+                "es": "Estimar una media",
+                "en": "Estimate a mean"
+              }
+            },
+            {
+              "valor": "dos_medias",
+              "titulo": {
+                "es": "Comparar dos medias (experimento o dos grupos)",
+                "en": "Compare two means (experiment or two groups)"
+              }
+            },
+            {
+              "valor": "dos_proporciones",
+              "titulo": {
+                "es": "Comparar dos proporciones",
+                "en": "Compare two proportions"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "radio",
+          "id": "calcular",
+          "destino": "opciones.calcular",
+          "defecto": "n",
+          "titulo": {
+            "es": "Calcular",
+            "en": "Calculate"
+          },
+          "opciones": [
+            {
+              "valor": "n",
+              "titulo": {
+                "es": "Los casos que hacen falta",
+                "en": "The cases needed"
+              }
+            },
+            {
+              "valor": "efecto",
+              "titulo": {
+                "es": "El margen de error o el efecto mínimo detectable con un tamaño dado",
+                "en": "The margin of error or minimum detectable effect for a given size"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datos",
+      "titulo": {
+        "es": "Supuestos",
+        "en": "Assumptions"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "proporcion",
+          "destino": "opciones.proporcion",
+          "escala": 0.01,
+          "defecto": 50,
+          "minimo": 0.1,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "visible_si": [
+            "pregunta",
+            [
+              "proporcion",
+              "dos_proporciones"
+            ]
+          ],
+          "titulo": {
+            "es": "Proporción supuesta (50% si no se sabe; en dos grupos, la del grupo de comparación)",
+            "en": "Assumed proportion (50% if unknown; with two groups, the comparison group's)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "proporcion_2",
+          "destino": "opciones.proporcion_2",
+          "escala": 0.01,
+          "defecto": null,
+          "vacio": {
+            "es": "p. ej. 40",
+            "en": "e.g. 40"
+          },
+          "minimo": 0.1,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "visible_si": [
+            "pregunta",
+            [
+              "dos_proporciones"
+            ]
+          ],
+          "titulo": {
+            "es": "Proporción que se quiere poder distinguir en el otro grupo",
+            "en": "Proportion to be detected in the other group"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "desviacion",
+          "destino": "opciones.desviacion",
+          "defecto": null,
+          "vacio": {
+            "es": "p. ej. 15",
+            "en": "e.g. 15"
+          },
+          "minimo": 0,
+          "visible_si": [
+            "pregunta",
+            [
+              "media",
+              "dos_medias"
+            ]
+          ],
+          "titulo": {
+            "es": "Desviación estándar supuesta (de un estudio previo o de una prueba piloto)",
+            "en": "Assumed standard deviation (from a previous study or a pilot)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "margen",
+          "destino": "opciones.margen",
+          "escala": 0.01,
+          "defecto": 5,
+          "minimo": 0.01,
+          "maximo": 50,
+          "sufijo": "%",
+          "visible_si": [
+            "pregunta",
+            [
+              "proporcion"
+            ]
+          ],
+          "titulo": {
+            "es": "Margen de error deseado (±)",
+            "en": "Desired margin of error (±)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "margen_media",
+          "destino": "opciones.margen",
+          "defecto": null,
+          "vacio": {
+            "es": "p. ej. 2",
+            "en": "e.g. 2"
+          },
+          "minimo": 0,
+          "visible_si": [
+            "pregunta",
+            [
+              "media"
+            ]
+          ],
+          "titulo": {
+            "es": "Margen de error deseado (±, en unidades de la variable)",
+            "en": "Desired margin of error (±, in the variable's units)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "diferencia",
+          "destino": "opciones.diferencia",
+          "defecto": null,
+          "vacio": {
+            "es": "p. ej. 5",
+            "en": "e.g. 5"
+          },
+          "minimo": 0,
+          "visible_si": [
+            "pregunta",
+            [
+              "dos_medias"
+            ]
+          ],
+          "titulo": {
+            "es": "Diferencia de medias que se quiere poder detectar",
+            "en": "Difference in means to be detected"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "casos",
+          "destino": "opciones.casos",
+          "defecto": null,
+          "vacio": {
+            "es": "p. ej. 400",
+            "en": "e.g. 400"
+          },
+          "minimo": 2,
+          "entero": true,
+          "titulo": {
+            "es": "Casos con que se cuenta (por grupo al comparar dos grupos; solo para calcular el margen o el efecto)",
+            "en": "Available cases (per group when comparing two groups; only to calculate the margin or effect)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "poblacion",
+          "destino": "opciones.poblacion",
+          "defecto": null,
+          "vacio": {
+            "es": "Vacío: población grande",
+            "en": "Empty: large population"
+          },
+          "minimo": 2,
+          "entero": true,
+          "visible_si": [
+            "pregunta",
+            [
+              "proporcion",
+              "media"
+            ]
+          ],
+          "titulo": {
+            "es": "Tamaño de la población (opcional, para la corrección por población finita)",
+            "en": "Population size (optional, for the finite population correction)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "potencia",
+          "destino": "opciones.potencia",
+          "escala": 0.01,
+          "defecto": 80,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "visible_si": [
+            "pregunta",
+            [
+              "dos_medias",
+              "dos_proporciones"
+            ]
+          ],
+          "titulo": {
+            "es": "Potencia",
+            "en": "Power"
+          }
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "planeacion": {
+        "titulo": {
+          "es": "Tamaño de muestra",
+          "en": "Sample size"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ]
+      }
+    }
+  }
+}

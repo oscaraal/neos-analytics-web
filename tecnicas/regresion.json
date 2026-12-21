@@ -342,6 +342,23 @@
             "es": "Como agregar los casos en SPSS: deje vacía la dependiente y llene las predictoras.",
             "en": "As when adding cases in SPSS: leave the dependent empty and fill in the predictors."
           }
+        },
+        {
+          "tipo": "numero",
+          "id": "prueba",
+          "destino": "opciones.prueba",
+          "defecto": 0,
+          "minimo": 0,
+          "maximo": 10000,
+          "entero": true,
+          "titulo": {
+            "es": "Periodos de prueba al final",
+            "en": "Test periods at the end"
+          },
+          "ayuda": {
+            "es": "Los últimos casos de la base no se usan para estimar: se pronostican y se miden sus errores (MAPE, MAD, RMSE, MPE), como en Pronóstico.",
+            "en": "The last cases are not used to estimate: they are forecast and their errors are measured (MAPE, MAD, RMSE, MPE), as in Forecasting."
+          }
         }
       ]
     },
@@ -543,6 +560,27 @@
       },
       "qq_residuos_rectas": {
         "ocultar": true
+      },
+      "errores_prueba": {
+        "titulo": {
+          "es": "Errores de pronóstico: estimación y prueba",
+          "en": "Forecast errors: estimation and test"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "Prueba: los últimos {opcion:prueba} casos, pronosticados con el modelo estimado sin ellos. MAPE y MPE en porcentaje; el error es real menos pronóstico.",
+          "en": "Test: the last {opcion:prueba} cases, forecast with the model estimated without them. MAPE and MPE in percent; error is actual minus forecast."
+        }
+      },
+      "pronosticos_prueba": {
+        "titulo": {
+          "es": "Pronósticos de los periodos de prueba",
+          "en": "Forecasts for the test periods"
+        },
+        "sin_nota_casos": true
       }
     },
     "graficos": {

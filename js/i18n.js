@@ -28,11 +28,20 @@ export function idiomaGuardado() {
 
 export const idiomaActual = () => idioma;
 
+// Etiquetas de variable ("Precio" para sat_precio), puestas en Preparar
+// datos > Etiquetas y orden de categorías o traídas de SPSS. Los títulos, los
+// ejes, las tablas y las frases muestran la etiqueta donde iría el nombre.
+let rotulos = new Map();
+export function ponerRotulos(variables = []) {
+  rotulos = new Map(variables.filter(v => v.etiqueta).map(v => [v.nombre, String([].concat(v.etiqueta)[0])]));
+}
+export const rotulo = v => (typeof v === 'string' && rotulos.get(v)) || v;
+
 // Texto de la interfaz. Si la clave falta, se ve la clave (así se nota).
 export function t(clave, valores = {}) {
   const plantilla = interfaz[clave];
   if (plantilla === undefined) return clave;
-  return plantilla.replace(/\{(\w+)\}/g, (_, n) => (valores[n] ?? `{${n}}`));
+  return plantilla.replace(/\{(\w+)\}/g, (_, n) => (rotulo(valores[n]) ?? `{${n}}`));
 }
 
 // Texto opcional de un objeto {es, en} (los formularios de técnica).
@@ -129,7 +138,7 @@ export function mensaje({ clave, valores = {} }) {
       const unir = x => motor[`codigo.${x}`] ?? String(x);
       return Array.isArray(v) ? lista(v.map(unir)) : unir(v);
     }
-    if (Array.isArray(v)) return lista(v);
-    return typeof v === 'number' ? numeroSuelto(v) : String(v);
+    if (Array.isArray(v)) return lista(v.map(rotulo));
+    return typeof v === 'number' ? numeroSuelto(v) : String(rotulo(v));
   });
 }

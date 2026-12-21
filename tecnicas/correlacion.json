@@ -143,6 +143,10 @@
               }
             }
           }
+        ],
+        "acotadas": [
+          "ic_inferior",
+          "ic_superior"
         ]
       }
     },

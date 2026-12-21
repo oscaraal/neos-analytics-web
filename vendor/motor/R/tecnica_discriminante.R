@@ -122,8 +122,8 @@ tecnica_discriminante <- function(p) {
   azar <- sum((ng / n)^2)
   q_press <- function(correctos, nn = n) (nn - correctos * kg)^2 / (nn * (kg - 1))
   precision <- data.frame(medida = c("acierto_original", "acierto_validacion_cruzada", "azar_proporcional",
-                                     "azar_proporcional_125", "azar_maximo", "q_press", "q_press_p"),
-                          valor = c(acierto, acierto_cv, azar, 1.25 * azar, max(ng) / n, q_press(sum(pred_cv == g)),
+                                     "azar_proporcional_125", "azar_maximo", "azar_maximo_125", "q_press", "q_press_p"),
+                          valor = c(acierto, acierto_cv, azar, 1.25 * azar, max(ng) / n, 1.25 * max(ng) / n, q_press(sum(pred_cv == g)),
                                     stats::pchisq(q_press(sum(pred_cv == g)), 1, lower.tail = FALSE)))
   # Muestra de retención: se clasifica con las funciones de la de análisis y
   # el azar se calcula con las proporciones de la retención (Hair et al., 2019).

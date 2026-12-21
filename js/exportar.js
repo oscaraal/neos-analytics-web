@@ -286,7 +286,124 @@ async function conResolucion(blobPromesa, ppp) {
 
 // PNG a 3 veces el tamaño en pantalla (cerca de 300 ppp a su tamaño en Word).
 async function svgAPng(svgs, caja, escala = 3, opciones = {}) {
-  const { texto, ancho, alto } = svgCompleto(svgs, caja, opciones);
+  const dibujo = svgCompleto(svgs, caja, opciones);
+  return { blob: await textoSvgAPng(dibujo, escala), ancho: dibujo.ancho, alto: dibujo.alto };
+}
+
+// ---------- Tablas como imagen ----------
+
+// La tabla APA dibujada en SVG: número, título en cursiva, líneas arriba, bajo
+// el encabezado y abajo, y la nota. Para presentaciones; Copiar tabla sigue
+// dando la tabla editable para Word.
+function tablaSvg(tb) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const fuente = 'Arial, Helvetica, sans-serif';
+  const lienzo = document.createElement('canvas').getContext('2d');
+  const medir = (texto, cursiva = false, negrita = false) => {
+    lienzo.font = `${cursiva ? 'italic ' : ''}${negrita ? 'bold ' : ''}13px ${fuente}`;
+    return lienzo.measureText(texto).width;
+  };
+  const medirTrozos = c => c.trozos.reduce((a, x) => a + medir(x.texto, x.cursiva), 0);
+  const filas = [...tb.encabezados.map(f => ({ celdas: f, encabezado: true })), ...tb.filas.map(f => ({ celdas: f.celdas, encabezado: false, total: f.total }))];
+  const columnas = Math.max(...filas.map(f => f.celdas.reduce((a, c) => a + c.abarca, 0)));
+  const relleno = 10;
+  const anchos = Array(columnas).fill(0);
+  const derecha = Array(columnas).fill(false);
+  for (const f of filas) {
+    let k = 0;
+    for (const c of f.celdas) {
+      if (c.abarca === 1) {
+        anchos[k] = Math.max(anchos[k], medirTrozos(c) + 2 * relleno);
+        if (!f.encabezado && c.derecha) derecha[k] = true;
+      }
+      k += c.abarca;
+    }
+  }
+  // Una celda que abarca varias columnas reparte lo que le falte.
+  for (const f of filas) {
+    let k = 0;
+    for (const c of f.celdas) {
+      if (c.abarca > 1) {
+        const tiene = anchos.slice(k, k + c.abarca).reduce((a, b) => a + b, 0);
+        const falta = medirTrozos(c) + 2 * relleno - tiene;
+        if (falta > 0) for (let j = k; j < k + c.abarca; j++) anchos[j] += falta / c.abarca;
+      }
+      k += c.abarca;
+    }
+  }
+  const anchoTabla = Math.ceil(anchos.reduce((a, b) => a + b, 0));
+  const margen = 12;
+  const ancho = Math.max(anchoTabla, 260) + 2 * margen;
+  const raiz = document.createElementNS(NS, 'svg');
+  const texto = (trozosTexto, x, y, alinear, extra = '') => {
+    const tx = document.createElementNS(NS, 'text');
+    tx.setAttribute('x', x); tx.setAttribute('y', y);
+    tx.setAttribute('text-anchor', alinear === 'right' ? 'end' : alinear === 'center' ? 'middle' : 'start');
+    tx.setAttribute('style', `font-family:${fuente};font-size:13px;fill:#000;${extra}`);
+    for (const z of trozosTexto) {
+      const ts = document.createElementNS(NS, 'tspan');
+      if (z.cursiva) ts.setAttribute('font-style', 'italic');
+      ts.textContent = z.texto;
+      tx.append(ts);
+    }
+    return tx;
+  };
+  const linea = (y, grosor = 1) => {
+    const l = document.createElementNS(NS, 'line');
+    Object.entries({ x1: margen, x2: margen + anchoTabla, y1: y, y2: y, stroke: '#000', 'stroke-width': grosor }).forEach(([k, v]) => l.setAttribute(k, v));
+    return l;
+  };
+  // Texto largo (título, nota) en renglones que quepan en el ancho.
+  const renglones = (contenido, cursiva) => {
+    const salida = []; let actual = '';
+    for (const w of contenido.split(/\s+/)) {
+      const prueba = actual ? `${actual} ${w}` : w;
+      if (medir(prueba, cursiva) > ancho - 2 * margen && actual) { salida.push(actual); actual = w; } else actual = prueba;
+    }
+    if (actual) salida.push(actual);
+    return salida;
+  };
+  const cuerpo = [];
+  let y = 8;
+  if (tb.numero) { y += 16; cuerpo.push(texto([{ texto: t('exportar.tabla_n', { n: tb.numero }) }], margen, y, 'left', 'font-weight:bold')); y += 4; }
+  if (tb.titulo) for (const r of renglones(tb.titulo, true)) { y += 17; cuerpo.push(texto([{ texto: r, cursiva: true }], margen, y, 'left')); }
+  y += 10;
+  cuerpo.push(linea(y));
+  const alto = 22;
+  filas.forEach((f, i) => {
+    let k = 0, x = margen;
+    for (const c of f.celdas) {
+      const w = anchos.slice(k, k + c.abarca).reduce((a, b) => a + b, 0);
+      const alinear = c.abarca > 1 || c.centrado ? 'center' : (derecha[k] ? 'right' : 'left');
+      const tx = alinear === 'right' ? x + w - relleno : alinear === 'center' ? x + w / 2 : x + relleno;
+      cuerpo.push(texto(c.trozos, tx, y + 15, alinear, f.total ? 'font-weight:bold' : ''));
+      x += w; k += c.abarca;
+    }
+    y += alto;
+    const ultimoEncabezado = f.encabezado && !(filas[i + 1]?.encabezado);
+    if (ultimoEncabezado) cuerpo.push(linea(y));
+  });
+  cuerpo.push(linea(y));
+  if (tb.nota) {
+    y += 4;
+    const m = /^(Nota\.|Note\.)\s*/.exec(tb.nota);
+    renglones(tb.nota, false).forEach((r, j) => {
+      y += 16;
+      const z = j === 0 && m ? [{ texto: m[1], cursiva: true }, { texto: ' ' + r.slice(m[0].length) }] : [{ texto: r }];
+      cuerpo.push(texto(z, margen, y, 'left', 'font-size:12px'));
+    });
+  }
+  const altoTotal = Math.ceil(y + 10);
+  raiz.setAttribute('xmlns', NS);
+  raiz.setAttribute('viewBox', `0 0 ${ancho} ${altoTotal}`);
+  raiz.setAttribute('width', ancho); raiz.setAttribute('height', altoTotal);
+  const fondo = document.createElementNS(NS, 'rect');
+  Object.entries({ x: 0, y: 0, width: ancho, height: altoTotal, fill: '#ffffff' }).forEach(([k, v]) => fondo.setAttribute(k, v));
+  raiz.append(fondo, ...cuerpo);
+  return { texto: new XMLSerializer().serializeToString(raiz), ancho, alto: altoTotal };
+}
+
+async function textoSvgAPng({ texto, ancho, alto }, escala = 3) {
   const url = URL.createObjectURL(new Blob([texto], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const img = new Image();
@@ -296,10 +413,33 @@ async function svgAPng(svgs, caja, escala = 3, opciones = {}) {
     const ctx = lienzo.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lienzo.width, lienzo.height);
     ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
-    const blob = await conResolucion(await new Promise(ok => lienzo.toBlob(ok, 'image/png')), 96 * escala);
-    return { blob, ancho, alto };
+    return await conResolucion(await new Promise(ok => lienzo.toBlob(ok, 'image/png')), 96 * escala);
   } finally {
     URL.revokeObjectURL(url);
+  }
+}
+
+function tablaParaImagen(nodo) {
+  const tb = leerTabla(nodo);
+  tb.numero = numeroTabla(nodo);
+  return tb;
+}
+
+export async function guardarTablaImagen(nodo, formato) {
+  const tb = tablaParaImagen(nodo);
+  const nombre = nombreArchivo(tb.titulo || 'tabla');
+  const dibujo = tablaSvg(tb);
+  if (formato === 'svg') descargar(new Blob([dibujo.texto], { type: 'image/svg+xml' }), nombre + '.svg');
+  else descargar(await textoSvgAPng(dibujo), nombre + '.png');
+}
+
+export async function copiarTablaImagen(nodo) {
+  try {
+    const blob = await textoSvgAPng(tablaSvg(tablaParaImagen(nodo)));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    avisoFlotante(t('exportar.tabla_imagen_copiada'));
+  } catch {
+    avisoFlotante(t('exportar.sin_portapapeles_grafico'), 5000);
   }
 }
 
@@ -328,7 +468,11 @@ export function ponerAcciones(cuerpo) {
     if (!tb.querySelector('table') || tb.querySelector(':scope > .exportar-acciones')) continue;
     const copiar = el('button', { type: 'button', class: 'accion', 'data-exportar': 'copiar-tabla', title: t('exportar.copiar_tabla_ayuda') }, t('exportar.copiar_tabla'));
     copiar.addEventListener('click', () => copiarTabla(tb));
-    tb.append(el('div', { class: 'exportar-acciones' }, copiar));
+    const boton = (clave, accion, fn, ayuda = null) => { const b = el('button', { type: 'button', class: 'accion', 'data-exportar': accion, title: ayuda }, t(clave)); b.addEventListener('click', fn); return b; };
+    tb.append(el('div', { class: 'exportar-acciones' }, copiar,
+      boton('exportar.copiar_imagen', 'copiar-tabla-imagen', () => copiarTablaImagen(tb), t('exportar.copiar_imagen_ayuda')),
+      boton('exportar.png', 'tabla-png', () => guardarTablaImagen(tb, 'png')),
+      boton('exportar.svg', 'tabla-svg', () => guardarTablaImagen(tb, 'svg'))));
   }
   for (const g of cuerpo.querySelectorAll('.grafico')) {
     if (!svgsDe(g).length || g.querySelector(':scope > .exportar-acciones')) continue;

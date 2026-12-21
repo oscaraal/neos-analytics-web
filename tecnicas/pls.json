@@ -87,6 +87,36 @@
             "en": "The same seed gives the same intervals every time."
           },
           "entero": true
+        },
+        {
+          "tipo": "radio",
+          "id": "intervalo",
+          "destino": "opciones.intervalo",
+          "defecto": "percentil",
+          "titulo": {
+            "es": "Intervalos de confianza",
+            "en": "Confidence intervals"
+          },
+          "opciones": [
+            {
+              "valor": "percentil",
+              "titulo": {
+                "es": "Percentiles (SmartPLS por defecto)",
+                "en": "Percentile (SmartPLS default)"
+              }
+            },
+            {
+              "valor": "bca",
+              "titulo": {
+                "es": "Percentiles y BCa (corregidos por sesgo y aceleración; tarda un poco más)",
+                "en": "Percentile and BCa (bias-corrected and accelerated; takes a bit longer)"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "BCa estima el modelo además sin cada caso (jackknife) para corregir la asimetría, como el cuaderno de Python y SmartPLS con la opción BCa.",
+            "en": "BCa also estimates the model without each case (jackknife) to correct skewness, as the Python notebook and SmartPLS's BCa option do."
+          }
         }
       ]
     },

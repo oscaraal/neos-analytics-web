@@ -1,6 +1,6 @@
 // NEOS Analytics: estado de la ventana y coordinación entre paneles.
 import { Motor } from './motor.js';
-import { cambiarIdioma, idiomaGuardado, idiomaActual, t, entero, mensaje } from './i18n.js';
+import { cambiarIdioma, idiomaGuardado, idiomaActual, t, entero, mensaje, ponerRotulos } from './i18n.js';
 import { el, avisoFlotante, retrasar } from './util.js';
 import { leerArchivo, dibujarBienvenida, activarSoltar, Rejilla } from './datos.js';
 import { cargarFormulario, estadoInicial, armarPeticion, loQueFalta, Formulario } from './formularios.js';
@@ -191,7 +191,7 @@ function cerrarProyecto() {
   if (!app.base) return;
   if ((app.analisis.length > 0 || app.pasos.length > 0) && !window.confirm(t('proyecto.cerrar_pregunta'))) return;
   app.analisis.forEach(a => { if (a.calculando) app.motor.detenerSiEs(a.id); });
-  app.base = null; app.archivo = null; app.analisis = []; app.activo = null;
+  app.base = null; ponerRotulos([]); app.archivo = null; app.analisis = []; app.activo = null;
   app.pasos = []; app.estadosPasos = []; app.auxiliares = {};
   app.rejilla = null; app.nodoRejilla = null; app.nodoPasos = null;
   document.querySelector('.area').classList.remove('solo-datos');
@@ -340,6 +340,7 @@ function ponerBase(descripcion) {
   descripcion.variables = [].concat(descripcion.variables ?? []);
   descripcion.variables.forEach(v => { v.categorias = [].concat(v.categorias ?? []); v.etiquetas = [].concat(v.etiquetas ?? []); });
   app.base = descripcion;
+  ponerRotulos(descripcion.variables);
   traducirEstaticos();
 }
 
@@ -370,13 +371,20 @@ async function sincronizarVariables(a, nuevas) {
 // ---------- Análisis ----------
 
 async function nuevoAnalisis(tecnica) {
-  if (!app.base) { avisoFlotante(t('menu.sin_datos')); return; }
   const spec = await cargarFormulario(tecnica);
   if (!spec) return;
+  if (!app.base && !spec.sin_datos) { avisoFlotante(t('menu.sin_datos')); return; }
   const a = { id: app.siguienteId++, tecnica, spec, estado: estadoInicial(spec), resultado: null, turno: 0 };
+  // recordar: opciones que un análisis nuevo toma del último de la misma
+  // técnica en la sesión (el método y la rotación del factorial).
+  const previo = app.recordados?.[tecnica];
+  if (previo) for (const id of spec.recordar || []) if (id in previo) a.estado.valores[id] = structuredClone(previo[id]);
   app.analisis.push(a);
   dibujarResultados();
   editar(a.id);
+  // Una técnica sin datos (la calculadora de tamaño de muestra) da su
+  // resultado desde que se abre, con los valores por omisión.
+  if (spec.sin_datos) calcular(a);
   // Un análisis nuevo se ve desde su título.
   a.nodo?.scrollIntoView({ block: 'start' });
 }
@@ -428,6 +436,10 @@ function calcularPronto(a) {
 
 async function calcular(a) {
   const peticion = armarPeticion(a.spec, a.estado, app.base);
+  if (a.spec.recordar?.length) {
+    app.recordados = app.recordados || {};
+    app.recordados[a.tecnica] = Object.fromEntries(a.spec.recordar.map(id => [id, structuredClone(a.estado.valores[id])]));
+  }
   const turno = ++a.turno;
   // Lo que se estaba calculando para este análisis ya no sirve.
   if (a.calculando) app.motor.detenerSiEs(a.id);

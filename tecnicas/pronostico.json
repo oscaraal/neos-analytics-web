@@ -15,6 +15,49 @@
         "es": "Serie (filas en orden de tiempo)",
         "en": "Series (rows in time order)"
       }
+    },
+    {
+      "tipo": "variables",
+      "id": "fecha",
+      "destino": "opciones.fecha",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "visible_si": [
+        "metodo",
+        [
+          "regresion_tendencia"
+        ]
+      ],
+      "titulo": {
+        "es": "Fecha de cada periodo (para ficticias de mes)",
+        "en": "Date of each period (for month dummies)"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "covariables",
+      "destino": "opciones.covariables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "visible_si": [
+        "metodo",
+        [
+          "regresion_tendencia"
+        ]
+      ],
+      "titulo": {
+        "es": "Covariables (promociones, quincenas, festivos)",
+        "en": "Covariates (promotions, paydays, holidays)"
+      },
+      "ayuda": {
+        "es": "Para los periodos por pronosticar se usan los renglones del final de la base con la serie vacía; si no hay, se supone 0.",
+        "en": "For the periods to forecast, the rows at the end of the data with the series empty are used; if there are none, 0 is assumed."
+      }
     }
   ],
   "secciones": [
@@ -195,6 +238,62 @@
               "descomposicion"
             ]
           ]
+        },
+        {
+          "tipo": "radio",
+          "id": "estacion_por",
+          "destino": "opciones.estacion_por",
+          "defecto": "periodo",
+          "visible_si": [
+            "metodo",
+            [
+              "regresion_tendencia"
+            ]
+          ],
+          "titulo": {
+            "es": "Estacionalidad de la regresión",
+            "en": "Seasonality in the regression"
+          },
+          "opciones": [
+            {
+              "valor": "periodo",
+              "titulo": {
+                "es": "Una ficticia por periodo del ciclo (51 con 52 semanas)",
+                "en": "One dummy per period of the cycle (51 with 52 weeks)"
+              }
+            },
+            {
+              "valor": "mes",
+              "titulo": {
+                "es": "Ficticias de mes, desde la fecha (11 en una serie semanal)",
+                "en": "Month dummies, from the date (11 in a weekly series)"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "lista_numeros",
+          "id": "excluir_periodos",
+          "destino": "opciones.excluir_periodos",
+          "defecto": [],
+          "minimo": 1,
+          "maximo": 100000,
+          "visible_si": [
+            "metodo",
+            [
+              "descomposicion"
+            ]
+          ],
+          "titulo": {
+            "es": "Periodos atípicos fuera de los índices (separados por coma)",
+            "en": "Atypical periods left out of the indices (comma separated)"
+          },
+          "ayuda": {
+            "es": "Por ejemplo 60 si esa semana la tienda cerró. El periodo sigue en la serie, pero no cuenta para su índice estacional.",
+            "en": "For example 60 if the store closed that week. The period stays in the series, but does not count for its seasonal index."
+          },
+          "puede_vacia": true,
+          "entero": true
         }
       ]
     },
@@ -378,15 +477,15 @@
             {
               "valor": "minitab",
               "titulo": {
-                "es": "Como Minitab (promedio de los primeros datos o recta de tendencia)",
-                "en": "As in Minitab (mean of the first data or trend line)"
+                "es": "Promedio inicial, como Minitab (promedio de los primeros datos o recta de tendencia)",
+                "en": "Initial average, as in Minitab (mean of the first data or trend line)"
               }
             },
             {
               "valor": "primer_valor",
               "titulo": {
-                "es": "Como el libro (el primer pronóstico es el primer dato; Winters, el primer ciclo)",
-                "en": "As in the textbook (first forecast is the first value; Winters, the first cycle)"
+                "es": "Primer dato (el primer pronóstico es el primer dato; en Winters, el primer ciclo)",
+                "en": "First value (first forecast is the first value; in Winters, the first cycle)"
               }
             }
           ]
@@ -524,6 +623,10 @@
             "es": "Pendiente de la tendencia",
             "en": "Trend slope"
           },
+          "msd_minimizado": {
+            "es": "MSD del ajuste (lo que se minimizó)",
+            "en": "Fit MSD (what was minimized)"
+          },
           "breusch_godfrey_p": {
             "es": "p de Breusch-Godfrey",
             "en": "Breusch-Godfrey p"
@@ -610,6 +713,58 @@
         "nota": {
           "es": "Pronósticos hechos desde el último periodo de ajuste, sin ver los periodos de prueba.",
           "en": "Forecasts made from the last fitting period, without seeing the test periods."
+        }
+      },
+      "parametros_prueba": {
+        "titulo": {
+          "es": "Parámetros con que se pronosticó la prueba",
+          "en": "Parameters used to forecast the test"
+        },
+        "traducir": [
+          "parametro"
+        ],
+        "valores": {
+          "alfa": {
+            "es": "α (nivel)",
+            "en": "α (level)"
+          },
+          "gamma": {
+            "es": "γ (tendencia)",
+            "en": "γ (trend)"
+          },
+          "delta": {
+            "es": "δ (estacionalidad)",
+            "en": "δ (seasonality)"
+          },
+          "longitud": {
+            "es": "Longitud del promedio móvil",
+            "en": "Moving average length"
+          },
+          "constante": {
+            "es": "Constante de la tendencia",
+            "en": "Trend intercept"
+          },
+          "pendiente": {
+            "es": "Pendiente de la tendencia",
+            "en": "Trend slope"
+          },
+          "msd_minimizado": {
+            "es": "MSD del ajuste (lo que se minimizó)",
+            "en": "Fit MSD (what was minimized)"
+          },
+          "breusch_godfrey_p": {
+            "es": "p de Breusch-Godfrey",
+            "en": "Breusch-Godfrey p"
+          }
+        },
+        "sin_nota_casos": true,
+        "vacia": {
+          "es": "Este método no tiene parámetros.",
+          "en": "This method has no parameters."
+        },
+        "nota": {
+          "es": "Ajustados solo con los periodos anteriores a la prueba. Con ellos se reproduce el pronóstico de prueba.",
+          "en": "Fitted only with the periods before the test. They reproduce the test forecast."
         }
       },
       "pesos": {

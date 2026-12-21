@@ -1,0 +1,135 @@
+{
+  "tecnica": "cumplidores",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Resultado",
+        "en": "Outcome"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "asignacion",
+      "destino": "opciones.asignacion",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Asignación por sorteo (0/1)",
+        "en": "Random assignment (0/1)"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "recibio",
+      "destino": "opciones.recibio",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "titulo": {
+        "es": "Recibió la acción (0/1)",
+        "en": "Received the action (0/1)"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "grupos": {
+        "titulo": {
+          "es": "Grupos del sorteo",
+          "en": "Randomized groups"
+        },
+        "traducir": [
+          "grupo"
+        ],
+        "valores": {
+          "asignados": {
+            "es": "Asignados (1)",
+            "en": "Assigned (1)"
+          },
+          "no_asignados": {
+            "es": "No asignados (0)",
+            "en": "Not assigned (0)"
+          }
+        },
+        "columnas": {
+          "media_resultado": {
+            "es": "Media del resultado",
+            "en": "Outcome mean"
+          },
+          "proporcion_recibio": {
+            "es": "Recibió la acción",
+            "en": "Received the action"
+          }
+        }
+      },
+      "efectos": {
+        "titulo": {
+          "es": "Efectos",
+          "en": "Effects"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "medida"
+        ],
+        "valores": {
+          "itt": {
+            "es": "Intención de tratar (asignados − no asignados)",
+            "en": "Intention to treat (assigned − not assigned)"
+          },
+          "cumplimiento": {
+            "es": "Proporción que cumplió (diferencia en recibir)",
+            "en": "Compliance (difference in receiving)"
+          },
+          "efecto_receptores": {
+            "es": "Efecto en quienes recibieron la acción (Wald)",
+            "en": "Effect on those who received the action (Wald)"
+          }
+        },
+        "nota": {
+          "es": "Efecto en quienes la recibieron = intención de tratar ÷ proporción que cumplió (Angrist, Imbens y Rubin, 1996). Error estándar robusto de variables instrumentales.",
+          "en": "Effect on receivers = intention to treat ÷ compliance (Angrist, Imbens and Rubin, 1996). Robust instrumental-variables standard error."
+        }
+      }
+    }
+  }
+}

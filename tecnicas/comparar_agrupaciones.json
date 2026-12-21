@@ -1,0 +1,63 @@
+{
+  "tecnica": "comparar_agrupaciones",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Primera agrupación",
+        "en": "First grouping"
+      }
+    },
+    {
+      "tipo": "variables",
+      "id": "segunda",
+      "destino": "opciones.segunda",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Segunda agrupación",
+        "en": "Second grouping"
+      }
+    }
+  ],
+  "secciones": [],
+  "resultados": {
+    "tablas": {
+      "coincidencia": {
+        "titulo": {
+          "es": "Coincidencia entre las dos agrupaciones",
+          "en": "Agreement between the two groupings"
+        },
+        "traducir": [
+          "medida"
+        ],
+        "nota": {
+          "es": "Rand ajustado: 1 = los mismos grupos; cerca de 0 = lo que daría el azar. No importa cómo se numeren los grupos.",
+          "en": "Adjusted Rand: 1 = the same groups; near 0 = what chance would give. Group numbering does not matter."
+        }
+      },
+      "cruzada": {
+        "titulo": {
+          "es": "Casos por grupo en las dos agrupaciones",
+          "en": "Cases by group in both groupings"
+        },
+        "sin_nota_casos": true
+      }
+    }
+  }
+}

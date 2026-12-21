@@ -11,6 +11,10 @@ serie_de <- function(p) {
   if (!variables %in% names(base)) detener("datos.variable_no_existe", variables = variables)
   y <- base[[variables]]
   if (!is.numeric(y)) detener("datos.variable_no_numerica", variables = variables)
+  # Periodos vacíos al final (por pronosticar, con sus covariables): no son
+  # parte de la serie.
+  ultimo <- max(c(0L, which(!is.na(y))))
+  y <- y[seq_len(ultimo)]
   if (anyNA(y)) detener("series.valores_ausentes", variable = variables, ausentes = sum(is.na(y)))
   list(y = y, nombre = variables,
        casos = list(total = length(y), usados = length(y), excluidos = 0L, tratamiento = "ninguno"))
@@ -89,6 +93,7 @@ tecnica_pronostico <- function(p) {
     if (desde > hasta) detener("series.ventana_invalida", desde = desde, hasta = hasta, casos = n)
   }
   ventana_para <- function(m) { v <- seq_len(m) >= desde & seq_len(m) <= hasta; v }
+  calendario <- if (op$metodo == "regresion_tendencia") calendario_regresion(p, op, n) else NULL
   ajuste_metodo <- function(metodo, y, h) {
     v <- ventana_para(length(y))
     switch(metodo,
@@ -99,8 +104,8 @@ tecnica_pronostico <- function(p) {
            suavizacion_simple = pron_ses(y, h, op$alfa, op$inicio, v),
            holt = pron_holt(y, h, op$alfa, op$gamma, op$inicio, v),
            winters = pron_winters(y, h, op$alfa, op$gamma, op$delta, periodo(op), op$tipo_estacional, op$inicio, v),
-           descomposicion = pron_descomposicion(y, h, periodo(op), op$tipo_estacional),
-           regresion_tendencia = pron_regresion(y, h, op$estacionalidad),
+           descomposicion = pron_descomposicion(y, h, periodo(op), op$tipo_estacional, as.integer(unlist(op$excluir_periodos))),
+           regresion_tendencia = pron_regresion(y, h, op$estacionalidad, calendario$x),
            detener("contrato.valor_invalido", opcion = "metodo", valor = metodo))
   }
   ajustar <- function(y, h) {
@@ -147,6 +152,7 @@ tecnica_pronostico <- function(p) {
     mp <- medidas_error(real, ep)
     errores$prueba <- c(mp[1:5], mp[2] / esc_p, mp[6])
     prueba_tab <- data.frame(periodo = n - prueba + seq_len(prueba), observado = real, pronostico = rp$futuro, error = ep)
+    parametros_prueba <- rp$parametros
   }
   # Periodo a periodo, como la tabla de la actividad 3.1: error, error
   # absoluto, al cuadrado y en porcentaje del valor real.
@@ -157,6 +163,9 @@ tecnica_pronostico <- function(p) {
   tablas <- list(tabla("errores", errores), tabla("parametros", r$parametros), tabla("serie", serie_tab),
                  tabla("pronosticos", futuro))
   if (!is.null(prueba_tab)) tablas <- c(tablas, list(tabla("prueba", prueba_tab)))
+  # Los parámetros con que se pronosticó la prueba (ajustados sin ella), para
+  # que el pronóstico de prueba se pueda reproducir a mano.
+  if (!is.null(prueba_tab) && !is.null(parametros_prueba)) tablas <- c(tablas, list(tabla("parametros_prueba", parametros_prueba)))
   if (!is.null(r$extra)) tablas <- c(tablas, r$extra)
   # Pesos de la suavización exponencial simple: cuánto pesa cada dato pasado
   # en el pronóstico, alfa (1 - alfa)^k, hasta juntar el 99 % (máximo 30).
@@ -174,6 +183,7 @@ tecnica_pronostico <- function(p) {
   }
   avisos <- list()
   if (!is.null(r$avisos)) avisos <- c(avisos, r$avisos)
+  if (!is.null(calendario)) avisos <- c(avisos, calendario$avisos)
   if (any(y[ok] == 0)) avisos <- c(avisos, list(aviso("series.mape_con_ceros")))
   if (desde > 1 || hasta < n) avisos <- c(avisos, list(aviso("series.ventana", desde = desde, hasta = hasta)))
   if (cruza_prueba) avisos <- c(avisos, list(aviso("series.ventana_cruza_prueba", hasta = hasta, inicio = n - prueba + 1)))
@@ -245,6 +255,39 @@ pron_promedio_movil <- function(y, h, k) {
 # peso fijo. "primer_valor": el pronóstico del periodo 2 es el dato del
 # periodo 1 (el libro y ewm(adjust = False) de pandas); el periodo 1 queda sin
 # pronóstico. Si no se da alfa, se elige la que minimiza el MSD en la ventana.
+# Elige las constantes (entre 0 y 1) que minimizan el MSD del ajuste en la
+# ventana: primero una rejilla y luego L-BFGS-B, acotado a [0, 1], desde los
+# mejores puntos de la rejilla, para no quedarse en un óptimo local. Devuelve
+# las constantes y el MSD que se minimizó.
+optimizar_constantes <- function(criterio, k) {
+  paso <- if (k == 1) 0.02 else if (k == 2) 0.05 else 0.1
+  rejilla <- as.matrix(expand.grid(rep(list(seq(0, 1, by = paso)), k)))
+  valor <- apply(rejilla, 1, function(v) { r <- criterio(v); if (is.finite(r)) r else Inf })
+  inicios <- rejilla[order(valor)[seq_len(min(3, nrow(rejilla)))], , drop = FALSE]
+  mejor <- list(par = rejilla[which.min(valor), ], value = min(valor))
+  for (i in seq_len(nrow(inicios))) {
+    o <- tryCatch(stats::optim(inicios[i, ], function(v) { r <- criterio(v); if (is.finite(r)) r else 1e300 },
+                               method = "L-BFGS-B", lower = rep(0, k), upper = rep(1, k)), error = function(e) NULL)
+    if (!is.null(o) && o$value < mejor$value) mejor <- list(par = o$par, value = o$value)
+  }
+  list(par = unname(mejor$par), msd = mejor$value)
+}
+
+# Tabla de constantes; si el programa las eligió, también el MSD del ajuste
+# que se minimizó (el criterio), para que se pueda comparar con otras.
+parametros_con_criterio <- function(nombres, valores, criterio) {
+  d <- data.frame(parametro = nombres, valor = valores)
+  if (!is.null(criterio)) d <- rbind(d, data.frame(parametro = "msd_minimizado", valor = criterio))
+  d
+}
+
+# Aviso cuando una constante elegida por el programa queda en el borde.
+avisos_borde <- function(nombres, valores) {
+  b <- nombres[valores <= 0.01 | valores >= 0.99]
+  if (length(b) == 0) return(list())
+  list(aviso("series.constante_borde", constantes = paste(paste0(b, " = ", round(valores[nombres %in% b], 3)), collapse = ", ")))
+}
+
 pron_ses <- function(y, h, alfa, inicio = "minitab", ventana = rep(TRUE, length(y))) {
   primero <- identical(inicio, "primer_valor")
   inicial <- if (primero) y[1] else mean(y[seq_len(min(6, length(y)))])
@@ -257,9 +300,15 @@ pron_ses <- function(y, h, alfa, inicio = "minitab", ventana = rep(TRUE, length(
     if (primero) s[1] <- NA
     list(ajustado = s, siguiente = prev)
   }
-  if (is.null(alfa)) alfa <- stats::optimize(function(a) msd_en(y, correr(a)$ajustado, ventana), c(0.001, 0.999))$minimum
+  avisos <- list(); criterio <- NULL
+  if (is.null(alfa)) {
+    o <- optimizar_constantes(function(v) msd_en(y, correr(v[1])$ajustado, ventana), 1)
+    alfa <- o$par[1]; criterio <- o$msd
+    avisos <- avisos_borde("alfa", alfa)
+  }
   r <- correr(alfa)
-  list(ajustado = r$ajustado, futuro = rep(r$siguiente, h), parametros = data.frame(parametro = "alfa", valor = alfa))
+  list(ajustado = r$ajustado, futuro = rep(r$siguiente, h), avisos = avisos,
+       parametros = parametros_con_criterio(c("alfa"), c(alfa), criterio))
 }
 
 # Holt. Valores iniciales: constante y pendiente de la regresión lineal de
@@ -280,16 +329,17 @@ pron_holt <- function(y, h, alfa, gamma, inicio = "minitab", ventana = rep(TRUE,
     }
     list(ajustado = aj, nivel = nivel, tend = tend)
   }
+  avisos <- list(); criterio <- NULL
   if (is.null(alfa) || is.null(gamma)) {
-    o <- stats::optim(c(0.3, 0.1), function(v) {
-      if (any(v <= 0 | v >= 1)) return(1e300)
-      msd_en(y, correr(v[1], v[2])$ajustado, ventana)
-    })
-    alfa <- alfa %||% o$par[1]; gamma <- gamma %||% o$par[2]
+    dados <- c(alfa %||% NA, gamma %||% NA)
+    libres <- is.na(dados)
+    o <- optimizar_constantes(function(v) { w <- dados; w[libres] <- v; msd_en(y, correr(w[1], w[2])$ajustado, ventana) }, sum(libres))
+    dados[libres] <- o$par; alfa <- dados[1]; gamma <- dados[2]; criterio <- o$msd
+    avisos <- avisos_borde(c("alfa", "gamma")[libres], dados[libres])
   }
   r <- correr(alfa, gamma)
-  list(ajustado = r$ajustado, futuro = r$nivel + r$tend * seq_len(h),
-       parametros = data.frame(parametro = c("alfa", "gamma"), valor = c(alfa, gamma)))
+  list(ajustado = r$ajustado, futuro = r$nivel + r$tend * seq_len(h), avisos = avisos,
+       parametros = parametros_con_criterio(c("alfa", "gamma"), c(alfa, gamma), criterio))
 }
 
 # Winters. Valores iniciales de la descomposición de los datos: nivel y
@@ -318,18 +368,19 @@ pron_winters <- function(y, h, alfa, gamma, delta, L, tipo, inicio = "minitab", 
     }
     list(ajustado = aj, nivel = nivel, tend = tend, est = est)
   }
+  avisos <- list(); criterio <- NULL
   if (is.null(alfa) || is.null(gamma) || is.null(delta)) {
-    o <- stats::optim(c(0.2, 0.2, 0.2), function(v) {
-      if (any(v <= 0 | v >= 1)) return(1e300)
-      msd_en(y, correr(v[1], v[2], v[3])$ajustado, ventana)
-    })
-    alfa <- alfa %||% o$par[1]; gamma <- gamma %||% o$par[2]; delta <- delta %||% o$par[3]
+    dados <- c(alfa %||% NA, gamma %||% NA, delta %||% NA)
+    libres <- is.na(dados)
+    o <- optimizar_constantes(function(v) { w <- dados; w[libres] <- v; msd_en(y, correr(w[1], w[2], w[3])$ajustado, ventana) }, sum(libres))
+    dados[libres] <- o$par; alfa <- dados[1]; gamma <- dados[2]; delta <- dados[3]; criterio <- o$msd
+    avisos <- avisos_borde(c("alfa", "gamma", "delta")[libres], dados[libres])
   }
   r <- correr(alfa, gamma, delta)
   pasos <- seq_len(h); j <- (n + pasos - 1) %% L + 1
   futuro <- if (mult) (r$nivel + r$tend * pasos) * r$est[j] else r$nivel + r$tend * pasos + r$est[j]
-  list(ajustado = r$ajustado, futuro = futuro,
-       parametros = data.frame(parametro = c("alfa", "gamma", "delta"), valor = c(alfa, gamma, delta)))
+  list(ajustado = r$ajustado, futuro = futuro, avisos = avisos,
+       parametros = parametros_con_criterio(c("alfa", "gamma", "delta"), c(alfa, gamma, delta), criterio))
 }
 
 # Descomposición clásica (Minitab): recta de tendencia por mínimos
@@ -337,7 +388,7 @@ pron_winters <- function(y, h, alfa, gamma, delta, L, tipo, inicio = "minitab", 
 # centrado de longitud L; los índices son las medianas, por estación, de la
 # razón (o la diferencia) entre los datos y ese promedio, normalizadas para
 # sumar L (o 0).
-descomponer <- function(y, L, tipo) {
+descomponer <- function(y, L, tipo, excluir = integer(0)) {
   n <- length(y); tt <- seq_len(n)
   b <- stats::coef(stats::lm(y ~ tt))
   pesos <- if (L %% 2 == 0) c(0.5, rep(1, L - 1), 0.5) / L else rep(1 / L, L)
@@ -345,15 +396,18 @@ descomponer <- function(y, L, tipo) {
   mult <- tipo == "multiplicativo"
   if (!tipo %in% c("multiplicativo", "aditivo")) detener("contrato.valor_invalido", opcion = "tipo_estacional", valor = tipo)
   razon <- if (mult) y / pmc else y - pmc
+  # Periodos atípicos (un cierre, una huelga) fuera del cálculo de los índices.
+  excluir <- excluir[excluir >= 1 & excluir <= n]
+  razon[excluir] <- NA
   est <- vapply(seq_len(L), function(j) stats::median(razon[seq(j, n, by = L)], na.rm = TRUE), numeric(1))
   est <- if (mult) est * L / sum(est) else est - mean(est)
   list(constante = b[[1]], pendiente = b[[2]], tendencia = b[[1]] + b[[2]] * tt, indices = est)
 }
 
-pron_descomposicion <- function(y, h, L, tipo) {
+pron_descomposicion <- function(y, h, L, tipo, excluir = integer(0)) {
   n <- length(y)
   if (n < 2 * L) detener("series.serie_corta", casos = n, minimo = 2 * L)
-  d <- descomponer(y, L, tipo)
+  d <- descomponer(y, L, tipo, excluir)
   mult <- tipo == "multiplicativo"
   j <- (seq_len(n + h) - 1) %% L + 1
   tend <- d$constante + d$pendiente * seq_len(n + h)
@@ -363,13 +417,59 @@ pron_descomposicion <- function(y, h, L, tipo) {
        extra = list(tabla("indices_estacionales", data.frame(estacion = seq_len(L), indice = d$indices))))
 }
 
+# Calendario de la regresión con tendencia: el mes de una fecha (ficticias
+# mensuales en una serie semanal o diaria) y covariables de la base
+# (promociones, quincenas). Los periodos por pronosticar toman la fecha
+# siguiente (al paso más común de la serie) y covariables en 0, salvo que la
+# base traiga esos periodos al final con la serie vacía.
+calendario_regresion <- function(p, op, n) {
+  usar_mes <- identical(op$estacion_por, "mes")
+  covs <- unlist(op$covariables)
+  if (!usar_mes && length(covs) == 0) return(NULL)
+  base <- obtener_datos(p$datos)
+  h <- max(as.integer(op$horizonte), 0L)
+  total <- n + h
+  x <- data.frame(row.names = seq_len(total))
+  avisos <- list()
+  extra <- nrow(base) - n
+  if (usar_mes) {
+    if (is.null(op$fecha) || !op$fecha %in% names(base)) detener("contrato.falta_opcion", opcion = "fecha")
+    f <- leer_fecha(base[[op$fecha]])
+    if (is.null(f) || anyNA(f[seq_len(n)])) detener("pasos.no_es_fecha")
+    f <- f[seq_len(n)]
+    paso <- as.numeric(stats::median(diff(f)))
+    futuras <- f[n] + paso * seq_len(h)
+    x$mes <- as.integer(format(c(f, futuras), "%m"))
+  }
+  for (v in covs) {
+    if (!v %in% names(base)) detener("datos.variable_no_existe", variables = v)
+    if (!is.numeric(base[[v]])) detener("datos.variable_no_numerica", variables = v)
+    valores <- base[[v]][seq_len(min(nrow(base), total))]
+    if (anyNA(valores[seq_len(n)])) detener("series.valores_ausentes", variable = v, ausentes = sum(is.na(valores[seq_len(n)])))
+    if (length(valores) < total) valores <- c(valores, rep(NA, total - length(valores)))
+    faltan <- is.na(valores[n + seq_len(h)])
+    if (h > 0 && any(faltan)) {
+      valores[n + which(faltan)] <- 0
+      avisos <- c(avisos, list(aviso("series.covariable_futura_cero", variable = v)))
+    }
+    x[[v]] <- valores
+  }
+  list(x = x, avisos = avisos)
+}
+
 # Regresión con tendencia y, si se da la estacionalidad, variables ficticias
 # de estación (la primera es la referencia). Incluye Durbin-Watson y
 # Breusch-Godfrey para la autocorrelación de los residuos.
-pron_regresion <- function(y, h, L) {
+pron_regresion <- function(y, h, L, x = NULL) {
   n <- length(y); tt <- seq_len(n + h)
   d <- data.frame(t = tt)
+  if (!is.null(x) && "mes" %in% names(x)) L <- NULL  # el mes sustituye a la estación por periodo
   if (!is.null(L) && L >= 2) d$estacion <- factor((tt - 1) %% L + 1)
+  if (!is.null(x)) {
+    if (nrow(x) < n + h) detener("series.covariables_cortas")
+    d <- cbind(d, x[tt, , drop = FALSE])
+    if ("mes" %in% names(d)) d$mes <- factor(d$mes, levels = sort(unique(d$mes[seq_len(n)])))
+  }
   m <- stats::lm(y ~ ., data = cbind(y = c(y, rep(NA, h)), d)[seq_len(n), ])
   e <- stats::residuals(m)
   dw <- sum(diff(e)^2) / sum(e^2)
@@ -380,6 +480,8 @@ pron_regresion <- function(y, h, L) {
   terminos[terminos == "(Intercept)"] <- "constante"
   terminos[terminos == "t"] <- "tendencia"
   terminos <- sub("^estacion(\\d+)$", "estacion:\\1", terminos)
+  terminos <- sub("^mes(\\d+)$", "mes:\\1", terminos)
+  terminos <- gsub("`", "", terminos)
   coef_tab <- data.frame(termino = terminos, b = ct[, 1], error_estandar = ct[, 2], t = ct[, 3], p = ct[, 4], row.names = NULL)
   avisos <- if (bg$p < 0.05) list(aviso("regresion.autocorrelacion", dw = round(dw, 2))) else list()
   list(ajustado = unname(stats::fitted(m)), futuro = unname(stats::predict(m, d[n + seq_len(h), , drop = FALSE])),

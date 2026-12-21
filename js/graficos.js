@@ -1,6 +1,6 @@
 // Gráficos en SVG dibujados desde la tabla que los respalda (requerimiento 4):
 // el motor no manda dibujos, manda qué tabla y qué columnas usar.
-import { t, numero, entero, porcentaje, valorP } from './i18n.js';
+import { t, numero, entero, porcentaje, valorP, rotulo } from './i18n.js';
 import { el, svg } from './util.js';
 import { ELIPSE, geometriaModelo, bordeElipse, cajaDelDibujo } from './modelo.js';
 
@@ -10,11 +10,14 @@ const TINTA_SUAVE = '#666666';
 const GUIA = '#e6e6e6';
 
 // Escala "bonita" para el eje: de 4 a 6 marcas con pasos 1, 2 o 5.
-function marcas(min, max, cuantas = 5) {
+// enteras: conteos, el paso es un entero (1, 2, 5, 10...) para que no se
+// repitan los rótulos al redondear (0, 1, 1, 2, 2).
+function marcas(min, max, cuantas = 5, enteras = false) {
   if (min === max) { min -= 1; max += 1; }
   const crudo = (max - min) / cuantas;
   const potencia = 10 ** Math.floor(Math.log10(crudo));
-  const paso = [1, 2, 2.5, 5, 10].map(m => m * potencia).find(p => p >= crudo);
+  let paso = (enteras ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map(m => m * potencia).find(p => p >= crudo);
+  if (enteras) paso = Math.max(1, Math.round(paso));
   const inicio = Math.floor(min / paso) * paso;
   const fin = Math.ceil(max / paso) * paso;
   const lista = [];
@@ -56,6 +59,36 @@ function hayQueGirar(textos, banda) {
   return textos.some(x => String(x).length * 6.6 > banda - 4);
 }
 
+// Rótulos de categoría del eje x: completos. Si no caben en una línea se
+// parten en dos por los espacios; si ni así caben, se giran. extra: los
+// píxeles que hay que agregar abajo para que no se corten.
+function ejeCategorias(textos, banda) {
+  textos = textos.map(x => String(rotulo(x)));
+  const cabe = Math.max(6, Math.floor((banda - 6) / 6.6));
+  const partir = texto => {
+    if (texto.length <= cabe) return [texto];
+    const palabras = texto.split(/\s+/);
+    let uno = '', i = 0;
+    while (i < palabras.length && (uno ? uno.length + 1 : 0) + palabras[i].length <= cabe) { uno = uno ? `${uno} ${palabras[i]}` : palabras[i]; i++; }
+    const dos = palabras.slice(i).join(' ');
+    return uno && dos.length <= cabe ? [uno, dos] : null;
+  };
+  const lineas = textos.map(x => partir(String(x)));
+  if (lineas.every(Boolean)) return { girar: false, lineas, extra: lineas.some(l => l.length > 1) ? 14 : 0 };
+  const cortos = textos.map(x => { const v = String(x); return v.length > 32 ? v.slice(0, 31) + '…' : v; });
+  const largo = Math.max(...cortos.map(v => v.length));
+  return { girar: true, lineas: cortos.map(v => [v]), extra: Math.max(0, Math.ceil(largo * 6.6 * 0.58) - 40) };
+}
+
+// El rótulo de una categoría bajo el eje, en una o dos líneas, o girado.
+function rotuloEje(lineas, x, y, girar, relleno = TINTA) {
+  const texto = svg('text', { x, y, 'text-anchor': girar ? 'end' : 'middle', fill: relleno,
+    transform: girar ? `rotate(-35 ${x} ${y})` : null });
+  if (lineas.length === 1) { texto.textContent = lineas[0]; return texto; }
+  lineas.forEach((l, k) => { const ts = svg('tspan', { x, dy: k === 0 ? 0 : 14 }); ts.textContent = l; texto.append(ts); });
+  return texto;
+}
+
 function filasComoObjetos(tabla) {
   const columnas = [].concat(tabla.columnas);
   return tabla.filas.map(f => Object.fromEntries(columnas.map((c, i) => [c, f[i]])));
@@ -64,28 +97,38 @@ function filasComoObjetos(tabla) {
 // Diagrama de cajas con cinco números: mínimo, cuartiles y máximo. Cada
 // variable va en su propio panel, con su propia escala: una escala de 1 a 5
 // junto a un monto en miles quedaría aplastada en un eje común.
-export function dibujarCajas(grafico, tabla) {
+export function dibujarCajas(grafico, tabla, tablas, contexto) {
   const filas = filasComoObjetos(tabla);
   const [cMin, cQ1, cQ3] = [grafico.y[0], grafico.y[1], grafico.y[3]];
   if (!filas.length || !(cQ1 in filas[0]) || !(cQ3 in filas[0])) return null;
   const usables = filas.filter(f => f[cMin] !== null && f[cMin] !== undefined);
   if (!usables.length) return null;
   const variables = [...new Set(usables.map(f => f[grafico.x]))];
-  if (variables.length <= 1) return panelCajas(grafico, usables, t(`grafico.${grafico.id}`), false);
+  // Con "Separar por", el nombre de esa variable va como título del eje x.
+  const separador = rotulo(contexto?.peticion?.opciones?.grupo ?? null);
+  if (variables.length <= 1) return panelCajas(grafico, usables, t(`grafico.${grafico.id}`), false, separador);
   const contenedor = el('div', { class: 'paneles' });
   for (const v of variables) {
-    contenedor.append(panelCajas(grafico, usables.filter(f => f[grafico.x] === v), `${t(`grafico.${grafico.id}`)}: ${v}`, true));
+    contenedor.append(panelCajas(grafico, usables.filter(f => f[grafico.x] === v), `${t(`grafico.${grafico.id}`)}: ${rotulo(v)}`, true, separador));
   }
   return contenedor;
 }
 
-function panelCajas(grafico, usables, titulo, enPanel) {
+function panelCajas(grafico, usables, titulo, enPanel, separador = null) {
   const [cMin, cQ1, cMed, cQ3, cMax] = grafico.y;
   const conGrupo = usables.some(f => f.grupo !== undefined && f.grupo !== null);
   const etiqueta = f => (conGrupo ? `${f[grafico.x]} · ${f.grupo}` : String(f[grafico.x]));
   const ancho = Math.max(enPanel ? 220 : 320, Math.min(1000, 70 + usables.length * (conGrupo ? 78 : 64)));
-  const alto = enPanel ? 260 : 300;
   const m = { izq: 52, der: 16, arr: 12, aba: 58 };
+  const eje = ejeCategorias(usables.map(f => (conGrupo ? String(f.grupo) : String(f[grafico.x]))), (ancho - m.izq - m.der) / usables.length);
+  if (conGrupo && eje.girar) {
+    eje.girar = false; eje.extra = 0;
+    eje.lineas = eje.lineas.map(([v]) => [v.length > 14 ? v.slice(0, 13) + '…' : v]);
+  }
+  const dosLineas = eje.lineas.some(l => l.length > 1) ? 14 : 0;
+  const conTituloEje = conGrupo && separador ? 18 : 0;
+  m.aba += eje.extra + conTituloEje;
+  const alto = (enPanel ? 260 : 300) + eje.extra + conTituloEje;
   const { lista, paso } = marcas(Math.min(...usables.map(f => f[cMin])), Math.max(...usables.map(f => f[cMax])));
   const y0 = lista[0], y1 = lista[lista.length - 1];
   const Y = v => m.arr + (alto - m.arr - m.aba) * (1 - (v - y0) / (y1 - y0));
@@ -116,13 +159,7 @@ function panelCajas(grafico, usables, titulo, enPanel) {
       `${t('col.minimo')}: ${numero(f[cMin])}`]));
     g.addEventListener('mouseleave', () => ayuda.ocultar());
     // Con grupos: el grupo bajo cada caja y la variable bajo su conjunto.
-    const texto = conGrupo ? String(f.grupo) : String(f[grafico.x]);
-    const corto = texto.length > 14 ? texto.slice(0, 13) + '…' : texto;
-    const girar = !conGrupo && hayQueGirar(usables.map(d => String(d[grafico.x]).slice(0, 14)), banda);
-    s.append(g, svg('text', {
-      x: cx, y: alto - m.aba + 14, 'text-anchor': girar ? 'end' : 'middle', fill: conGrupo ? TINTA_SUAVE : TINTA,
-      transform: girar ? `rotate(-35 ${cx} ${alto - m.aba + 14})` : null
-    }, corto));
+    s.append(g, rotuloEje(eje.lineas[i], cx, alto - m.aba + 14, eje.girar, conGrupo ? TINTA_SUAVE : TINTA));
   });
   // Con grupos, la variable va bajo su conjunto de cajas; en un panel por
   // variable ya está en el título.
@@ -132,12 +169,15 @@ function panelCajas(grafico, usables, titulo, enPanel) {
       const ultimo = i === usables.length - 1 || usables[i + 1][grafico.x] !== f[grafico.x];
       if (!ultimo) return;
       const x1 = m.izq + banda * inicio + 6, x2 = m.izq + banda * (i + 1) - 6;
-      s.append(svg('line', { x1, x2, y1: alto - m.aba + 24, y2: alto - m.aba + 24, stroke: '#bbb' }),
-        svg('text', { x: (x1 + x2) / 2, y: alto - m.aba + 40, 'text-anchor': 'middle', fill: TINTA, 'font-weight': 600 }, String(f[grafico.x])));
+      s.append(svg('line', { x1, x2, y1: alto - m.aba + 24 + dosLineas, y2: alto - m.aba + 24 + dosLineas, stroke: '#bbb' }),
+        svg('text', { x: (x1 + x2) / 2, y: alto - m.aba + 40 + dosLineas, 'text-anchor': 'middle', fill: TINTA, 'font-weight': 600 }, String(f[grafico.x])));
       inicio = i + 1;
     });
   }
   s.append(svg('line', { x1: m.izq, x2: m.izq, y1: m.arr, y2: alto - m.aba, stroke: '#999' }));
+  if (conTituloEje) {
+    s.append(svg('text', { x: m.izq + (ancho - m.izq - m.der) / 2, y: alto - 6, 'text-anchor': 'middle', fill: TINTA_SUAVE }, separador));
+  }
   contenedor.append(s);
   return contenedor;
 }
@@ -157,13 +197,62 @@ export function dibujarBarras(grafico, tabla) {
     const ejeNumerico = !grafico.panel && datos.every(f => typeof f[grafico.x] === 'number');
     const caja = el('div', { class: 'grafico' }, el('h3', {}, titulo));
     const ayuda = globo(caja);
+    // Intervalo de cada proporción, en la escala de la barra (frecuencia o %).
+    const conIntervalo = grafico.inferior && datos.every(f => f[grafico.inferior] != null && f.porcentaje_valido > 0);
+    const escala = f => f[grafico.y] / f.porcentaje_valido;
+    const bajo = f => f[grafico.inferior] * escala(f), alto_ = f => f[grafico.superior] * escala(f);
+    const globoDe = f => [ejeNumerico ? `${tituloEje(grafico.x)} ${f[grafico.x]}` : String(f[grafico.x]),
+      `${tituloEje(grafico.y)}: ${valorDato(f[grafico.y])}`,
+      f.porcentaje_valido != null ? `${t('col.porcentaje_valido')}: ${porcentaje(f.porcentaje_valido)}` : '',
+      conIntervalo ? `${t('grafico.intervalo')}: [${porcentaje(f[grafico.inferior])}, ${porcentaje(f[grafico.superior])}]` : ''];
+    const maximo = Math.max(...datos.map(f => conIntervalo ? alto_(f) : f[grafico.y]), typeof grafico.referencia === 'number' ? grafico.referencia : 0);
+    const valorEjeDe = paso => v => (enPorcentaje ? porcentaje(v, decimalesDe(paso * 100)) : enteros ? entero(v) : numero(v, decimalesDe(paso)));
+    function valorDato(v) { return enPorcentaje ? porcentaje(v) : enteros ? entero(v) : numero(v, 2); }
+    if (grafico.horizontal) {
+      // Barras horizontales: las categorías se leen completas a la izquierda.
+      const largo = Math.max(...datos.map(f => String(f[grafico.x]).length));
+      const m = { izq: Math.min(260, 16 + largo * 7), der: 24, arr: 10, aba: 34 };
+      const fila = 30, ancho = 680, alto = m.arr + m.aba + fila * datos.length;
+      const { lista, paso } = marcas(0, maximo, 5, enteros && !enPorcentaje);
+      const tope = lista[lista.length - 1];
+      const X = v => m.izq + (ancho - m.izq - m.der) * v / tope;
+      const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img', 'aria-label': titulo });
+      for (const v of lista) {
+        s.append(svg('line', { x1: X(v), x2: X(v), y1: m.arr, y2: alto - m.aba, stroke: GUIA }),
+          svg('text', { x: X(v), y: alto - m.aba + 16, 'text-anchor': 'middle', fill: TINTA_SUAVE }, valorEjeDe(paso)(v)));
+      }
+      datos.forEach((f, i) => {
+        const y = m.arr + fila * i, grueso = Math.min(20, fila - 6), yb = y + (fila - grueso) / 2;
+        const w = X(f[grafico.y]) - m.izq, r = Math.min(4, w, grueso / 2);
+        const d = `M${m.izq},${yb} H${m.izq + w - r} Q${m.izq + w},${yb} ${m.izq + w},${yb + r} V${yb + grueso - r} Q${m.izq + w},${yb + grueso} ${m.izq + w - r},${yb + grueso} H${m.izq} Z`;
+        const g = svg('g', {}, svg('path', { d, fill: SERIE }));
+        if (conIntervalo) {
+          const cy = y + fila / 2;
+          g.append(svg('line', { x1: X(bajo(f)), x2: X(alto_(f)), y1: cy, y2: cy, stroke: TINTA, 'stroke-width': 1.5 }),
+            svg('line', { x1: X(bajo(f)), x2: X(bajo(f)), y1: cy - 5, y2: cy + 5, stroke: TINTA, 'stroke-width': 1.5 }),
+            svg('line', { x1: X(alto_(f)), x2: X(alto_(f)), y1: cy - 5, y2: cy + 5, stroke: TINTA, 'stroke-width': 1.5 }));
+        }
+        g.append(svg('rect', { x: 0, y, width: ancho, height: fila, fill: 'transparent' }));
+        g.addEventListener('mousemove', e => ayuda.mostrar(e, globoDe(f)));
+        g.addEventListener('mouseleave', () => ayuda.ocultar());
+        const texto = String(f[grafico.x]);
+        s.append(g, svg('text', { x: m.izq - 8, y: y + fila / 2 + 4, 'text-anchor': 'end', fill: TINTA },
+          texto.length > 36 ? texto.slice(0, 35) + '…' : texto));
+      });
+      s.append(svg('line', { x1: m.izq, x2: m.izq, y1: m.arr, y2: alto - m.aba, stroke: '#999' }));
+      caja.append(s);
+      if (conIntervalo) caja.append(leyendaIntervalo());
+      contenedor.append(caja);
+      continue;
+    }
     const ancho = Math.max(300, Math.min(860, 70 + datos.length * 46));
-    const alto = 260;
     const m = { izq: 52, der: 16, arr: 14, aba: 54 };
+    const eje = ejeCategorias(datos.map(f => f[grafico.x]), (ancho - m.izq - m.der) / datos.length);
+    m.aba += eje.extra;
+    const alto = 260 + eje.extra;
     const referencia = typeof grafico.referencia === 'number' ? grafico.referencia : null;
-    const { lista, paso } = marcas(0, Math.max(...datos.map(f => f[grafico.y]), referencia ?? 0));
-    const valorEje = v => (enPorcentaje ? porcentaje(v, 0) : enteros ? entero(v) : numero(v, decimalesDe(paso)));
-    const valorDato = v => (enPorcentaje ? porcentaje(v) : enteros ? entero(v) : numero(v, 2));
+    const { lista, paso } = marcas(0, maximo, 5, enteros && !enPorcentaje);
+    const valorEje = valorEjeDe(paso);
     const tope = lista[lista.length - 1];
     const Y = v => m.arr + (alto - m.arr - m.aba) * (1 - v / tope);
     const banda = (ancho - m.izq - m.der) / datos.length;
@@ -180,20 +269,18 @@ export function dibujarBarras(grafico, tabla) {
       const r = Math.min(4, h, anchoBarra / 2);
       // Extremo redondeado arriba, recto sobre la base.
       const d = `M${x},${Y(0)} V${yTop + r} Q${x},${yTop} ${x + r},${yTop} H${x + anchoBarra - r} Q${x + anchoBarra},${yTop} ${x + anchoBarra},${yTop + r} V${Y(0)} Z`;
-      const g = svg('g', {}, svg('path', { d, fill: SERIE }),
-        svg('rect', { x: m.izq + banda * i, y: m.arr, width: banda, height: alto - m.arr - m.aba, fill: 'transparent' }));
-      g.addEventListener('mousemove', e => ayuda.mostrar(e, [ejeNumerico ? `${tituloEje(grafico.x)} ${f[grafico.x]}` : String(f[grafico.x]),
-        `${tituloEje(grafico.y)}: ${valorDato(f[grafico.y])}`,
-        f.porcentaje_valido != null ? `${t('col.porcentaje_valido')}: ${porcentaje(f.porcentaje_valido)}` : '']));
+      const g = svg('g', {}, svg('path', { d, fill: SERIE }));
+      if (conIntervalo) {
+        const cx = x + anchoBarra / 2;
+        g.append(svg('line', { x1: cx, x2: cx, y1: Y(bajo(f)), y2: Y(alto_(f)), stroke: TINTA, 'stroke-width': 1.5 }),
+          svg('line', { x1: cx - 5, x2: cx + 5, y1: Y(bajo(f)), y2: Y(bajo(f)), stroke: TINTA, 'stroke-width': 1.5 }),
+          svg('line', { x1: cx - 5, x2: cx + 5, y1: Y(alto_(f)), y2: Y(alto_(f)), stroke: TINTA, 'stroke-width': 1.5 }));
+      }
+      g.append(svg('rect', { x: m.izq + banda * i, y: m.arr, width: banda, height: alto - m.arr - m.aba, fill: 'transparent' }));
+      g.addEventListener('mousemove', e => ayuda.mostrar(e, globoDe(f)));
       g.addEventListener('mouseleave', () => ayuda.ocultar());
-      const texto = String(f[grafico.x]);
-      const corto = texto.length > 14 ? texto.slice(0, 13) + '…' : texto;
       const cx = m.izq + banda * (i + 0.5);
-      const girar = hayQueGirar(datos.map(d => String(d[grafico.x]).slice(0, 14)), banda);
-      s.append(g, svg('text', {
-        x: cx, y: alto - m.aba + 14, fill: TINTA, 'text-anchor': girar ? 'end' : 'middle',
-        transform: girar ? `rotate(-35 ${cx} ${alto - m.aba + 14})` : null
-      }, corto));
+      s.append(g, rotuloEje(eje.lineas[i], cx, alto - m.aba + 14, eje.girar));
     });
     s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(0), y2: Y(0), stroke: '#999' }));
     if (ejeNumerico) {
@@ -203,6 +290,7 @@ export function dibujarBarras(grafico, tabla) {
       s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(referencia), y2: Y(referencia), stroke: TINTA_SUAVE, 'stroke-dasharray': '5 4' }));
     }
     caja.append(s);
+    if (conIntervalo) caja.append(leyendaIntervalo());
     if (referencia !== null) {
       caja.append(el('div', { class: 'leyenda' }, el('span', { class: 'muestra', style: `background:${SERIE}` }), tituloEje(grafico.y),
         el('span', { class: 'muestra linea-punteada' }), t(`grafico.referencia.${grafico.id}`, { valor: numero(referencia, 0) })));
@@ -210,6 +298,10 @@ export function dibujarBarras(grafico, tabla) {
     contenedor.append(caja);
   }
   return contenedor;
+}
+
+function leyendaIntervalo() {
+  return el('div', { class: 'leyenda' }, el('span', { class: 'muestra linea', style: `background:${TINTA}` }), t('grafico.intervalo'));
 }
 
 // Nombre de una columna para un eje o un globo: grafico.eje.<columna> si
@@ -220,7 +312,7 @@ function tituloEje(columna) {
   const propio = t(`grafico.eje.${columna}`);
   if (propio !== `grafico.eje.${columna}`) return propio;
   const deTabla = t(`col.${columna}`);
-  return deTabla === `col.${columna}` ? columna : deTabla;
+  return deTabla === `col.${columna}` ? rotulo(columna) : deTabla;
 }
 
 
@@ -326,7 +418,7 @@ export function dibujarHistograma(grafico, tabla) {
     const m = { izq: 40, der: 30, arr: 10, aba: 30 };
     const x0 = datos[0][grafico.x], x1 = datos[datos.length - 1][grafico.hasta];
     const X = v => m.izq + (ancho - m.izq - m.der) * (v - x0) / (x1 - x0);
-    const { lista } = marcas(0, Math.max(...datos.map(f => Math.max(f[grafico.y], f[grafico.normal]))), 4);
+    const { lista } = marcas(0, Math.max(...datos.map(f => Math.max(f[grafico.y], f[grafico.normal]))), 4, true);
     const tope = lista[lista.length - 1];
     const Y = v => m.arr + (alto - m.arr - m.aba) * (1 - v / tope);
     const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img', 'aria-label': titulo });
@@ -391,7 +483,12 @@ export function dibujarMedias(grafico, tabla) {
   if (!filas.length || !(grafico.inferior in filas[0])) return null;
   const paneles = grafico.panel ? [...new Set(filas.map(f => f[grafico.panel]))] : [null];
   const contenedor = el('div', { class: 'paneles' });
-  const titulo0 = t('grafico.medias');
+  const propio = t(`grafico.${grafico.id}`, { categoria: grafico.categoria ?? '', variable: grafico.variable ?? '' });
+  const titulo0 = grafico.id !== 'medias' && propio !== `grafico.${grafico.id}` ? propio : t('grafico.medias');
+  // En porcentaje (una proporción con su intervalo) y con un grupo destacado
+  // en color y los demás en gris.
+  const fmt = (v, d) => (grafico.porcentaje ? porcentaje(v, d) : numero(v, d));
+  const colorDe = f => (grafico.destacar == null || String(f[grafico.x]) === String(grafico.destacar) ? SERIE : '#a3abb5');
   const extra = grafico.referencia !== undefined && grafico.referencia !== null ? [grafico.referencia] : [];
   for (const panel of paneles) {
     const datos = filas.filter(f => panel === null || f[grafico.panel] === panel);
@@ -399,8 +496,10 @@ export function dibujarMedias(grafico, tabla) {
     const caja = el('div', { class: 'grafico' }, el('h3', {}, titulo));
     const ayuda = globo(caja);
     const ancho = Math.max(260, Math.min(760, 80 + datos.length * 90));
-    const alto = 260;
     const m = { izq: 56, der: 16, arr: 12, aba: 48 };
+    const eje = ejeCategorias(datos.map(f => f[grafico.x]), (ancho - m.izq - m.der) / datos.length);
+    m.aba += eje.extra;
+    const alto = 260 + eje.extra;
     const bajos = datos.map(f => f[grafico.inferior]), altos = datos.map(f => f[grafico.superior]);
     const { lista, paso } = marcas(Math.min(...bajos, ...extra), Math.max(...altos, ...extra), 5);
     const y0 = lista[0], y1 = lista[lista.length - 1];
@@ -409,35 +508,33 @@ export function dibujarMedias(grafico, tabla) {
     const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img', 'aria-label': titulo });
     for (const v of lista) {
       s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(v), y2: Y(v), stroke: GUIA }),
-        svg('text', { x: m.izq - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: TINTA_SUAVE }, numero(v, decimalesDe(paso))));
+        svg('text', { x: m.izq - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: TINTA_SUAVE }, fmt(v, decimalesDe(grafico.porcentaje ? paso * 100 : paso))));
     }
     if (extra.length) {
       s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(extra[0]), y2: Y(extra[0]), stroke: TINTA_SUAVE, 'stroke-dasharray': '5 4' }));
     }
     const etiquetas = datos.map(f => String(f[grafico.x]));
-    const girar = hayQueGirar(etiquetas.map(x => x.slice(0, 14)), banda);
     datos.forEach((f, i) => {
       const cx = m.izq + banda * (i + 0.5);
+      const color = colorDe(f);
       const g = svg('g', {},
-        svg('line', { x1: cx, x2: cx, y1: Y(f[grafico.inferior]), y2: Y(f[grafico.superior]), stroke: SERIE, 'stroke-width': 2 }),
-        svg('line', { x1: cx - 7, x2: cx + 7, y1: Y(f[grafico.inferior]), y2: Y(f[grafico.inferior]), stroke: SERIE, 'stroke-width': 2 }),
-        svg('line', { x1: cx - 7, x2: cx + 7, y1: Y(f[grafico.superior]), y2: Y(f[grafico.superior]), stroke: SERIE, 'stroke-width': 2 }),
-        svg('circle', { cx, cy: Y(f[grafico.y]), r: 5.5, fill: SERIE, stroke: '#fff', 'stroke-width': 2 }),
+        svg('line', { x1: cx, x2: cx, y1: Y(f[grafico.inferior]), y2: Y(f[grafico.superior]), stroke: color, 'stroke-width': 2 }),
+        svg('line', { x1: cx - 7, x2: cx + 7, y1: Y(f[grafico.inferior]), y2: Y(f[grafico.inferior]), stroke: color, 'stroke-width': 2 }),
+        svg('line', { x1: cx - 7, x2: cx + 7, y1: Y(f[grafico.superior]), y2: Y(f[grafico.superior]), stroke: color, 'stroke-width': 2 }),
+        svg('circle', { cx, cy: Y(f[grafico.y]), r: 5.5, fill: color, stroke: '#fff', 'stroke-width': 2 }),
         svg('rect', { x: cx - banda / 2, y: m.arr, width: banda, height: alto - m.arr - m.aba, fill: 'transparent' }));
-      g.addEventListener('mousemove', e => ayuda.mostrar(e, [etiquetas[i], `${t('col.media')}: ${numero(f[grafico.y])}`,
-        `${t('grafico.intervalo')}: [${numero(f[grafico.inferior])}, ${numero(f[grafico.superior])}]`,
+      g.addEventListener('mousemove', e => ayuda.mostrar(e, [etiquetas[i], `${t(grafico.porcentaje ? 'col.porcentaje' : 'col.media')}: ${fmt(f[grafico.y])}`,
+        `${t('grafico.intervalo')}: [${fmt(f[grafico.inferior])}, ${fmt(f[grafico.superior])}]`,
         f.casos !== undefined ? `${t('col.casos')}: ${entero(f.casos)}` : '']));
       g.addEventListener('mouseleave', () => ayuda.ocultar());
-      const corto = etiquetas[i].length > 14 ? etiquetas[i].slice(0, 13) + '…' : etiquetas[i];
-      s.append(g, svg('text', { x: cx, y: alto - m.aba + 16, 'text-anchor': girar ? 'end' : 'middle', fill: TINTA,
-        transform: girar ? `rotate(-35 ${cx} ${alto - m.aba + 16})` : null }, corto));
+      s.append(g, rotuloEje(eje.lineas[i], cx, alto - m.aba + 16, eje.girar));
     });
     s.append(svg('line', { x1: m.izq, x2: m.izq, y1: m.arr, y2: alto - m.aba, stroke: '#999' }));
     caja.append(s);
     contenedor.append(caja);
   }
   contenedor.append(el('div', { class: 'leyenda', style: 'flex-basis:100%' },
-    el('span', { class: 'muestra redonda', style: `background:${SERIE}` }), t('col.media'),
+    el('span', { class: 'muestra redonda', style: `background:${SERIE}` }), t(grafico.porcentaje ? 'col.porcentaje' : 'col.media'),
     el('span', { class: 'muestra linea', style: `background:${SERIE}` }), t('grafico.intervalo'),
     extra.length ? [el('span', { class: 'muestra linea-punteada' }), t('grafico.valor_prueba', { valor: numero(grafico.referencia, 2) })] : null));
   return contenedor;
@@ -454,10 +551,12 @@ export function dibujarBarrasAgrupadas(grafico, tabla) {
   const ayuda = globo(caja);
   const porGrupo = Math.min(colores.length * 30 + 24, 200);
   const ancho = Math.max(320, Math.min(900, 70 + xs.length * porGrupo));
-  const alto = 280;
   const m = { izq: 52, der: 16, arr: 12, aba: 48 };
+  const eje = ejeCategorias(xs, (ancho - m.izq - m.der) / xs.length);
+  m.aba += eje.extra;
+  const alto = 280 + eje.extra;
   const enPorcentaje = /^porcentaje/.test(grafico.y);
-  const { lista } = marcas(0, Math.max(...filas.map(f => f[grafico.y] ?? 0)), 5);
+  const { lista, paso } = marcas(0, Math.max(...filas.map(f => f[grafico.y] ?? 0)), 5, !enPorcentaje);
   const tope = lista[lista.length - 1];
   const Y = v => m.arr + (alto - m.arr - m.aba) * (1 - v / tope);
   const banda = (ancho - m.izq - m.der) / xs.length;
@@ -465,7 +564,7 @@ export function dibujarBarrasAgrupadas(grafico, tabla) {
   const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img', 'aria-label': titulo });
   for (const v of lista) {
     s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(v), y2: Y(v), stroke: GUIA }),
-      svg('text', { x: m.izq - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: TINTA_SUAVE }, enPorcentaje ? porcentaje(v, 0) : entero(v)));
+      svg('text', { x: m.izq - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: TINTA_SUAVE }, enPorcentaje ? porcentaje(v, decimalesDe(paso * 100)) : entero(v)));
   }
   xs.forEach((xv, i) => {
     const inicio = m.izq + banda * i + (banda - colores.length * (anchoBarra + 2)) / 2;
@@ -485,7 +584,7 @@ export function dibujarBarrasAgrupadas(grafico, tabla) {
       g.addEventListener('mouseleave', () => ayuda.ocultar());
       s.append(g);
     });
-    s.append(svg('text', { x: m.izq + banda * (i + 0.5), y: alto - m.aba + 16, 'text-anchor': 'middle', fill: TINTA }, String(xv)));
+    s.append(rotuloEje(eje.lineas[i], m.izq + banda * (i + 0.5), alto - m.aba + 16, eje.girar));
   });
   s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(0), y2: Y(0), stroke: '#999' }),
     svg('text', { x: m.izq + (ancho - m.izq - m.der) / 2, y: alto - 8, 'text-anchor': 'middle', fill: TINTA_SUAVE }, grafico.x));
@@ -1255,7 +1354,7 @@ function dibujarSerieTiempo(grafico, tabla, tablas) {
 // Correlograma: una barra por rezago y los límites de ±1.96 errores
 // estándar de Bartlett, uno por serie (original y primera diferencia), como
 // la función de autocorrelación de Minitab.
-export function dibujarCorrelograma(grafico, tabla) {
+export function dibujarCorrelograma(grafico, tabla, tablas, contexto) {
   const filas = filasComoObjetos(tabla).filter(f => typeof f[grafico.y] === 'number');
   if (!filas.length) return null;
   const titulo = t(`grafico.${grafico.id}`);
@@ -1271,7 +1370,10 @@ export function dibujarCorrelograma(grafico, tabla) {
     const X = r => m.izq + (ancho - m.izq - m.der) * (r - 0.5) / k;
     const Y = v => m.arr + (alto - m.arr - m.aba) * (1 - (v + 1) / 2);
     const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img', 'aria-label': `${titulo}: ${panel ?? ''}` });
-    if (panel !== null) s.append(svg('text', { x: m.izq, y: 14, fill: TINTA, 'font-weight': 600 }, traducirCodigo(panel)));
+    // El panel lleva el nombre de la variable: "ventas_residuo: serie original".
+    const variable = rotulo(contexto?.peticion?.variables?.[0]);
+    const nombrePanel = panel === null ? null : variable ? `${variable}: ${traducirCodigo(panel).toLocaleLowerCase()}` : traducirCodigo(panel);
+    if (panel !== null) s.append(svg('text', { x: m.izq, y: 14, fill: TINTA, 'font-weight': 600 }, nombrePanel));
     for (const v of [-1, -0.5, 0, 0.5, 1]) {
       s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(v), y2: Y(v), stroke: v === 0 ? '#999' : GUIA }),
         svg('text', { x: m.izq - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: TINTA_SUAVE }, numero(v, 1)));

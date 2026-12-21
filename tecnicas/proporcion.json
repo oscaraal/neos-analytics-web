@@ -1,0 +1,186 @@
+{
+  "tecnica": "proporcion",
+  "paquetes": [],
+  "campos": [
+    {
+      "tipo": "variables",
+      "id": "variables",
+      "destino": "variables",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": true,
+      "maximo_categorias": 50,
+      "titulo": {
+        "es": "Variable",
+        "en": "Variable"
+      }
+    }
+  ],
+  "secciones": [
+    {
+      "id": "opciones",
+      "titulo": {
+        "es": "Opciones",
+        "en": "Options"
+      },
+      "abierta": true,
+      "campos": [
+        {
+          "tipo": "categorias",
+          "id": "categoria",
+          "depende_de": "variables",
+          "unico": true,
+          "destino": "opciones.categoria",
+          "titulo": {
+            "es": "Categoría que se cuenta",
+            "en": "Category counted"
+          },
+          "sin_variable": {
+            "es": "Elija primero la variable.",
+            "en": "Choose the variable first."
+          },
+          "ninguno": {
+            "es": "El 1 (o la primera categoría)",
+            "en": "The 1 (or the first category)"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "valor_prueba",
+          "destino": "opciones.valor_prueba",
+          "escala": 0.01,
+          "defecto": 50,
+          "minimo": 0.1,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Valor de prueba (la proporción de la hipótesis)",
+            "en": "Test value (the hypothesized proportion)"
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "lado",
+          "destino": "opciones.lado",
+          "defecto": "dos",
+          "titulo": {
+            "es": "Hipótesis alternativa",
+            "en": "Alternative hypothesis"
+          },
+          "opciones": [
+            {
+              "valor": "dos",
+              "titulo": {
+                "es": "Distinta del valor (dos colas)",
+                "en": "Different from the value (two-tailed)"
+              }
+            },
+            {
+              "valor": "mayor",
+              "titulo": {
+                "es": "Mayor que el valor",
+                "en": "Greater than the value"
+              }
+            },
+            {
+              "valor": "menor",
+              "titulo": {
+                "es": "Menor que el valor",
+                "en": "Less than the value"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "escala": 0.01,
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "sufijo": "%",
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          }
+        }
+      ]
+    }
+  ],
+  "resultados": {
+    "tablas": {
+      "proporcion": {
+        "titulo": {
+          "es": "Proporción observada e intervalo",
+          "en": "Observed proportion and interval"
+        },
+        "columnas": {
+          "exitos": {
+            "es": "Casos en la categoría",
+            "en": "Cases in category"
+          },
+          "ic_wilson_inferior": {
+            "es": "IC Wilson inferior",
+            "en": "Wilson CI lower"
+          },
+          "ic_wilson_superior": {
+            "es": "IC Wilson superior",
+            "en": "Wilson CI upper"
+          },
+          "ic_wald_inferior": {
+            "es": "IC Wald inferior",
+            "en": "Wald CI lower"
+          },
+          "ic_wald_superior": {
+            "es": "IC Wald superior",
+            "en": "Wald CI upper"
+          },
+          "valor_prueba": {
+            "es": "Valor de prueba",
+            "en": "Test value"
+          },
+          "diferencia": {
+            "es": "Diferencia",
+            "en": "Difference"
+          }
+        },
+        "nota": {
+          "es": "El intervalo de Wilson es el recomendado; el de Wald es el de la fórmula p ± z√(p(1 − p)/n).",
+          "en": "The Wilson interval is the recommended one; Wald is the formula p ± z√(p(1 − p)/n)."
+        },
+        "porcentajes": [
+          "valor_prueba",
+          "diferencia",
+          "ic_wilson_inferior",
+          "ic_wilson_superior",
+          "ic_wald_inferior",
+          "ic_wald_superior"
+        ]
+      },
+      "pruebas": {
+        "titulo": {
+          "es": "Prueba de la proporción",
+          "en": "Proportion test"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "prueba"
+        ],
+        "valores": {
+          "binomial_exacta": {
+            "es": "Binomial exacta",
+            "en": "Exact binomial"
+          },
+          "z": {
+            "es": "z (aproximación normal)",
+            "en": "z (normal approximation)"
+          }
+        }
+      }
+    }
+  }
+}

@@ -49,14 +49,28 @@ tecnica_pls <- function(p) {
   boot <- boot[stats::complete.cases(boot), , drop = FALSE]
   if (nrow(boot) < 2) boot <- matrix(NA_real_, 0, length(original))
   a <- (1 - op$confianza) / 2
+  # BCa (Efron, 1987): corrige el sesgo (z0, con las remuestras) y la
+  # asimetría (aceleración, con el jackknife: el modelo sin cada caso).
+  if (!op$intervalo %in% c("percentil", "bca")) detener("contrato.valor_invalido", opcion = "intervalo", valor = op$intervalo)
+  bca <- NULL
+  if (op$intervalo == "bca" && nrow(boot) >= 2) {
+    jack <- t(vapply(seq_len(n), function(k) {
+      ej <- tryCatch(pls_estimar(x[-k, , drop = FALSE], modelo, op$tolerancia, op$iteraciones, completo = FALSE,
+                                 consistente = consistente), error = function(e) NULL)
+      if (is.null(ej) || !ej$convergio) rep(NA_real_, length(original)) else vec(ej)
+    }, numeric(length(original))))
+    bca <- pls_bca(boot, original, jack, a)
+  }
   resumen_boot <- function(cols) {
-    data.frame(
+    r <- data.frame(
       original = original[cols], media_bootstrap = colMeans(boot[, cols, drop = FALSE]),
       error_estandar = apply(boot[, cols, drop = FALSE], 2, stats::sd),
       t = original[cols] / apply(boot[, cols, drop = FALSE], 2, stats::sd),
       p = 2 * stats::pnorm(-abs(original[cols] / apply(boot[, cols, drop = FALSE], 2, stats::sd))),
       ic_inferior = apply(boot[, cols, drop = FALSE], 2, stats::quantile, probs = a, names = FALSE, type = 7),
       ic_superior = apply(boot[, cols, drop = FALSE], 2, stats::quantile, probs = 1 - a, names = FALSE, type = 7))
+    if (!is.null(bca)) { r$bca_inferior <- bca[cols, 1]; r$bca_superior <- bca[cols, 2] }
+    r
   }
   np <- sum(modelo$matriz); nl <- length(est$cargas_vec); ni <- length(est$indirectos_vec)
   desde <- rownames(modelo$matriz)[which(modelo$matriz, arr.ind = TRUE)[, 1]]
@@ -310,9 +324,29 @@ pls_estimar <- function(x, modelo, tolerancia, iteraciones, completo = TRUE, con
 # los indicadores de dos constructos entre la media geométrica de las
 # correlaciones dentro de cada uno.
 htmt_tabla <- function(rx, bloques) {
+  # Henseler, Ringle y Sarstedt (2015): con los valores absolutos de las
+  # correlaciones, para que un constructo con signo contrario no dé HTMT negativa.
+  rx <- abs(rx)
   do.call(rbind, utils::combn(names(bloques), 2, function(par) {
     a <- bloques[[par[1]]]; b <- bloques[[par[2]]]
     mono <- function(bl) { if (length(bl) < 2) return(NA_real_); r <- rx[bl, bl]; mean(r[upper.tri(r)]) }
     data.frame(constructo_1 = par[1], constructo_2 = par[2], htmt = mean(rx[a, b]) / sqrt(mono(a) * mono(b)))
   }, simplify = FALSE))
+}
+
+# Intervalos BCa de cada columna de las remuestras: z0 con la proporción de
+# remuestras por debajo del original (los empates cuentan la mitad) y la
+# aceleración con el jackknife; los cuantiles ajustados con el tipo 7.
+pls_bca <- function(boot, original, jack, a) {
+  t(vapply(seq_along(original), function(j) {
+    b <- boot[, j]
+    prop <- (sum(b < original[j]) + 0.5 * sum(b == original[j])) / length(b)
+    if (prop <= 0 || prop >= 1) return(c(NA_real_, NA_real_))
+    z0 <- stats::qnorm(prop)
+    jj <- jack[!is.na(jack[, j]), j]
+    d <- mean(jj) - jj
+    acel <- if (sum(d^2) > 0) sum(d^3) / (6 * sum(d^2)^1.5) else 0
+    ajustar <- function(q) { z <- stats::qnorm(q); stats::pnorm(z0 + (z0 + z) / (1 - acel * (z0 + z))) }
+    stats::quantile(b, c(ajustar(a), ajustar(1 - a)), names = FALSE, type = 7)
+  }, numeric(2)))
 }

@@ -45,7 +45,11 @@
         "prueba_t_relacionadas",
         "anova",
         "-",
-        "ji_cuadrada"
+        "ji_cuadrada",
+        "proporcion",
+        "-",
+        "cumplidores",
+        "tamano_muestra"
       ]
     },
     {
@@ -73,6 +77,7 @@
       "tecnicas": [
         "kmedias",
         "jerarquico",
+        "comparar_agrupaciones",
         "-",
         "correspondencias",
         "mds"
@@ -137,6 +142,10 @@
     "texto_frecuencias",
     "texto_tono",
     "texto_clasificador",
-    "dispersion"
+    "dispersion",
+    "tamano_muestra",
+    "proporcion",
+    "comparar_agrupaciones",
+    "cumplidores"
   ]
 }
