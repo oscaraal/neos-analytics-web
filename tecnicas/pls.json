@@ -536,7 +536,10 @@
         "nota": {
           "es": "Correlación de cada indicador con las puntuaciones de cada constructo. Cada indicador debe cargar más en su propio constructo que en los demás.",
           "en": "Correlation of each indicator with the scores of each construct. Each indicator should load higher on its own construct than on the others."
-        }
+        },
+        "acotadas": [
+          "*"
+        ]
       },
       "efectos_indirectos": {
         "titulo": {

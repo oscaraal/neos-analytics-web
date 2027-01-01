@@ -101,7 +101,7 @@ tecnica_pls <- function(p) {
   if (!is.null(diferencias_tab)) names(diferencias_tab)[names(diferencias_tab) == "original"] <- "diferencia"
 
   tablas <- list(tabla("fiabilidad", est$fiabilidad), tabla("cargas", cargas), tabla("fornell_larcker", est$fornell, de_datos = seq_along(est$fornell)[-1]),
-                 tabla("htmt", est$htmt, de_datos = seq_along(est$htmt)[-1]), tabla("trayectorias", trayectorias), tabla("r2", est$r2),
+                 tabla("htmt", est$htmt), tabla("trayectorias", trayectorias), tabla("r2", est$r2),
                  tabla("efectos_totales", totales), tabla("vif_internos", est$vif_internos),
                  tabla("cargas_cruzadas", est$cruzadas, de_datos = seq_along(est$cruzadas)[-(1:2)]))
   if (!is.null(indirectos)) tablas <- c(tablas, list(tabla("efectos_indirectos", indirectos)))

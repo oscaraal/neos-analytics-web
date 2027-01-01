@@ -70,7 +70,7 @@ tecnica_sem <- function(p) {
   htmt <- htmt_tabla(rx, modelo$constructos)
 
   tablas <- list(tabla("ajuste", tabla_ajuste), tabla("cargas", tabla_cargas), tabla("fiabilidad", fiab),
-                 tabla("fornell_larcker", fornell, de_datos = seq_along(fornell)[-1]), tabla("htmt", htmt, de_datos = seq_along(htmt)[-1]), tabla("trayectorias", tabla_tray),
+                 tabla("fornell_larcker", fornell, de_datos = seq_along(fornell)[-1]), tabla("htmt", htmt), tabla("trayectorias", tabla_tray),
                  tabla("r2", tabla_r2))
   mi <- tryCatch(lavaan::modindices(ajuste, sort. = TRUE, minimum.value = op$umbral_im), error = function(e) NULL)
   if (!is.null(mi) && nrow(mi) > 0) {
