@@ -368,6 +368,7 @@ button { font: inherit; color: inherit; }
 .paso-reglas { display: flex; flex-direction: column; gap: 3px; max-height: 300px; overflow: auto; }
 .paso-regla { display: grid; grid-template-columns: 1fr 120px 78px; gap: 8px; align-items: center; font-size: 12px; }
 .paso-regla.encabezado { color: var(--texto-suave); }
+.paso-casillas.paso-otras { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 8px; max-height: 160px; overflow: auto; margin-top: 6px; font-size: 12px; }
 .paso-orden { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 .paso-categoria { display: flex; gap: 6px; align-items: center; }
 .paso-categoria-valor { flex: 1; min-width: 0; overflow-wrap: anywhere; }

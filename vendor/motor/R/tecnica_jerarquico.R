@@ -88,8 +88,8 @@ tecnica_jerarquico <- function(p) {
     tablas <- c(tablas, list(
       tabla("resumen", resumen),
       tabla("tamanos", perfil$tamanos),
-      tabla("centros_estandarizados", perfil$centros),
-      tabla("medias", perfil$medias)
+      tabla("centros_estandarizados", perfil$centros, de_datos = 1 + seq_len(ncol(x))),
+      tabla("medias", perfil$medias, de_datos = 1 + seq_len(ncol(x)))
     ))
     graficos <- c(graficos, list(
       grafico("perfiles", "perfil", "centros_estandarizados", x = "grupo", y = I(colnames(x)))

@@ -86,14 +86,14 @@ tecnica_factorial <- function(p) {
     avisos <- c(avisos, list(aviso("datos.casos_excluidos", excluidos = prep$casos$excluidos,
                                    total = prep$casos$total)))
   }
-  if (ad$global < op$umbral_kmo) avisos <- c(avisos, list(aviso("factorial.kmo_bajo", kmo = round(ad$global, 3))))
+  if (ad$global < op$umbral_kmo) avisos <- c(avisos, list(aviso("factorial.kmo_bajo", kmo = ad$global)))
   # Hair et al. (2019): no menos de 50 casos (de preferencia 100) y al menos
   # cinco casos por variable.
   if (n < 50 || n < 5 * ncol(x)) avisos <- c(avisos, list(aviso("factorial.muestra_pequena", casos = n,
                                                                  variables = ncol(x), razon = round(n / ncol(x), 2))))
   bajas_msa <- msa$variable[msa$msa < op$umbral_kmo]
   if (length(bajas_msa) > 0) avisos <- c(avisos, list(aviso("factorial.msa_bajo", variables = bajas_msa)))
-  if (bart$p >= .05) avisos <- c(avisos, list(aviso("factorial.bartlett_no_significativo", p = round(bart$p, 3))))
+  if (bart$p >= .05) avisos <- c(avisos, list(aviso("factorial.bartlett_no_significativo", p = bart$p)))
 
   nf <- op$factores
   elegido_por <- "usuario"
@@ -133,6 +133,9 @@ tecnica_factorial <- function(p) {
                        unicidad = 1 - comunalidad, factor = nombres_f[propio],
                        row.names = NULL, check.names = FALSE)
   carga_propia <- abs(L[cbind(seq_len(k), propio)])
+  # Una variable que no llega a la carga mínima en ningún factor no es de
+  # ninguno: su columna queda vacía y no entra en la interpretación.
+  cargas$factor[carga_propia < op$umbral_carga] <- NA
   cruzadas <- abs(L)
   cruzadas[cbind(seq_len(k), propio)] <- NA
   cruzada_max <- if (nf > 1) max(cruzadas, na.rm = TRUE) else NA_real_
@@ -190,7 +193,7 @@ tecnica_factorial <- function(p) {
     factores = nf, varianza = sum(varianza$proporcion)
   ))
   for (f in nombres_f[nombres_f %in% cargas$factor]) {
-    en_f <- cargas[cargas$factor == f, ]
+    en_f <- cargas[cargas$factor %in% f, ]
     en_f <- en_f[order(-abs(en_f[[f]])), ]
     interpretacion <- c(interpretacion, list(aviso("factorial.factor_agrupa", factor = f,
                                                    variables = en_f$variable)))

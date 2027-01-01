@@ -918,5 +918,9 @@
   "valor.regresion_tendencia": "Trend regression",
   "valor.tramo_n": "Slope change after period {n}",
   "valor.atipico_n": "Atypical period {n}",
-  "valor.arrastre_n": "Advertising stock: {n}"
+  "valor.arrastre_n": "Advertising stock: {n}",
+  "paso.desc.recodificar_varias": "Recode {n} variables: {variables}",
+  "paso.recodificar_otras": "Use the same rules on other variables (optional)",
+  "paso.recodificar_otras_ayuda": "To check several in a row, check the first and then the last while holding Shift. The list of values combines those of all of them.",
+  "paso.sufijo": "Ending of the new variables (empty: they are replaced)"
 }

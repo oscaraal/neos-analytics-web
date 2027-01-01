@@ -76,15 +76,15 @@ tecnica_valor_vida <- function(p) {
   if (op$descuento == 0) avisos <- c(avisos, list(aviso("valor_vida.sin_descuento")))
 
   interpretacion <- list(
-    aviso("valor_vida.resumen", media = round(mean(clv), 2), mediana = round(stats::median(clv), 2),
-          total = round(sum(clv), 2), casos = length(clv)),
+    aviso("valor_vida.resumen", media = mean(clv), mediana = stats::median(clv),
+          total = sum(clv), casos = length(clv)),
     aviso("valor_vida.concentracion", fraccion = concentracion$casos_acumulados[1],
           participacion = concentracion$participacion[1])
   )
   if (constante) {
     interpretacion <- c(interpretacion, list(aviso("valor_vida.multiplicador", retencion = op$retencion,
                                                    descuento = op$descuento,
-                                                   multiplicador = round(multiplicar(op$retencion), 2))))
+                                                   multiplicador = multiplicar(op$retencion))))
   }
   variables_nuevas <- list()
   if (isTRUE(op$guardar)) {

@@ -38,7 +38,7 @@ export function describirPaso(p) {
   switch (p.tipo) {
     case 'filtro': return t('paso.desc.filtro', { expresion: p.expresion });
     case 'calcular': return t('paso.desc.calcular', { nombre: p.nombre, expresion: p.expresion });
-    case 'recodificar': return t('paso.desc.recodificar', { variable: p.variable, nombre: p.nombre });
+    case 'recodificar': return p.variables?.length > 1 ? t('paso.desc.recodificar_varias', { n: p.variables.length, variables: p.variables.join(', ') }) : t('paso.desc.recodificar', { variable: p.variable, nombre: p.nombre });
     case 'categorias': return t('paso.desc.categorias', { variable: p.variable });
     case 'imputar': return t('paso.desc.imputar', { variables: (p.variables || []).join(', '), metodo: t('paso.metodo.' + p.metodo) });
     case 'unir': return t('paso.desc.unir.' + (p.forma || 'variables'), { archivo: p.archivo || '' });
@@ -140,7 +140,7 @@ export class EditorPaso {
     if ((p.tipo === 'filtro' || p.tipo === 'calcular') && !p.expresion.trim()) return t('paso.falta.expresion');
     if (p.tipo === 'calcular' && !p.nombre.trim()) return t('paso.falta.nombre');
     if (['recodificar', 'categorias'].includes(p.tipo) && !p.variable) return t('paso.falta.variable');
-    if (p.tipo === 'recodificar' && !p.nombre.trim()) return t('paso.falta.nombre');
+    if (p.tipo === 'recodificar' && !(p.variables?.length > 1) && !p.nombre.trim()) return t('paso.falta.nombre');
     if (p.tipo === 'imputar' && !p.variables.length) return t('paso.falta.variables');
     if (p.tipo === 'unir' && !p.base) return t('paso.falta.archivo');
     if (p.tipo === 'unir' && p.forma !== 'casos' && (!p.clave[0] || !p.clave_otra[0])) return t('paso.falta.clave');
@@ -232,15 +232,23 @@ export class EditorPaso {
     const tabla = el('div', { class: 'paso-reglas' });
     const nombre = el('input', { type: 'text', class: 'paso-nombre', value: p.nombre });
     nombre.addEventListener('input', () => { p.nombre = nombre.value; });
+    // Con varias variables, p.variables las lista y cada una se guarda con su
+    // nombre más p.sufijo; con una sola, el paso queda como siempre.
+    const elegidas = () => (p.variables?.length ? p.variables : p.variable ? [p.variable] : []);
     const dibujarReglas = () => {
       tabla.replaceChildren();
-      const v = this.base.variables.find(x => x.nombre === p.variable);
-      if (!v) return;
-      const categorias = [].concat(v.categorias ?? []);
+      const vars = elegidas().map(n => this.base.variables.find(x => x.nombre === n)).filter(Boolean);
+      if (!vars.length) return;
+      const categorias = [], etiquetas = new Map();
+      for (const v of vars) [].concat(v.categorias ?? []).forEach((c, i) => {
+        if (!categorias.includes(c)) categorias.push(c);
+        const e = [].concat(v.etiquetas ?? [])[i];
+        if (e && e !== c && !etiquetas.has(c)) etiquetas.set(c, e);
+      });
       if (!categorias.length) { tabla.append(el('p', { class: 'paso-ayuda' }, t('paso.recodificar_muchas'))); return; }
-      const etiquetas = [].concat(v.etiquetas ?? []);
+      if (vars.length > 1 && vars.every(v => v.tipo === 'numerica')) categorias.sort((a, b) => Number(a) - Number(b));
       tabla.append(el('div', { class: 'paso-regla encabezado' }, el('span', {}, t('paso.valor_actual')), el('span', {}, t('paso.valor_nuevo')), el('span', {}, '')));
-      categorias.forEach((c, i) => {
+      categorias.forEach(c => {
         const regla = p.reglas.find(r => String(r.de) === c);
         const esFaltante = !!regla?.faltante;
         const entrada = el('input', { type: 'text', 'data-de': c, value: regla && !esFaltante ? String(regla.a ?? '') : '', placeholder: t('paso.sin_cambio'), disabled: esFaltante });
@@ -254,14 +262,46 @@ export class EditorPaso {
         };
         entrada.addEventListener('input', actualizar);
         faltante.addEventListener('change', actualizar);
-        tabla.append(el('div', { class: 'paso-regla' }, el('span', {}, etiquetas[i] && etiquetas[i] !== c ? `${c} = ${etiquetas[i]}` : c), entrada,
+        tabla.append(el('div', { class: 'paso-regla' }, el('span', {}, etiquetas.has(c) ? `${c} = ${etiquetas.get(c)}` : c), entrada,
           el('label', { class: 'paso-faltante-marco' }, faltante, t('paso.faltante'))));
       });
+    };
+    const sufijo = el('input', { type: 'text', class: 'paso-sufijo', value: p.sufijo ?? '_r' });
+    sufijo.addEventListener('input', () => { p.sufijo = sufijo.value.trim(); });
+    const campoNombre = this.campo(t('paso.nombre_destino'), nombre), campoSufijo = this.campo(t('paso.sufijo'), sufijo);
+    const otras = el('div', { class: 'paso-casillas paso-otras' });
+    const marco = el('details', { class: 'paso-detalles', open: p.variables?.length > 1 }, el('summary', {}, t('paso.recodificar_otras')),
+      el('p', { class: 'paso-ayuda' }, t('paso.recodificar_otras_ayuda')), otras);
+    const dibujarOtras = () => {
+      const tipo = this.base.variables.find(x => x.nombre === p.variable)?.tipo;
+      const posibles = this.base.variables.filter(v => v.nombre !== p.variable && v.tipo === tipo && [].concat(v.categorias ?? []).length);
+      marco.hidden = !p.variable || !posibles.length;
+      const varias = p.variables?.length > 1;
+      campoNombre.hidden = varias; campoSufijo.hidden = !varias;
+      let ultima = null;
+      const casillas = posibles.map((v, i) => {
+        const c = el('input', { type: 'checkbox', value: v.nombre, checked: !!p.variables?.includes(v.nombre) });
+        c.addEventListener('click', e => {
+          if (e.shiftKey && ultima !== null) for (let k = Math.min(i, ultima); k <= Math.max(i, ultima); k++) casillas[k].checked = c.checked;
+          ultima = i;
+          const puestas = casillas.filter(x => x.checked).map(x => x.value);
+          if (puestas.length) { p.variables = [p.variable, ...puestas]; p.sufijo ??= '_r'; } else { delete p.variables; delete p.sufijo; }
+          campoNombre.hidden = puestas.length > 0; campoSufijo.hidden = !puestas.length;
+          // Una regla de un valor que ya no está en la lista no se aplica.
+          dibujarReglas();
+          const vigentes = new Set([...tabla.querySelectorAll('[data-de]')].map(x => x.dataset.de));
+          p.reglas = p.reglas.filter(r => vigentes.has(String(r.de)));
+        });
+        return c;
+      });
+      otras.replaceChildren(...casillas.map(c => el('label', {}, c, ' ' + c.value)));
     };
     const variable = this.selectorVariable(p.variable, valor => {
       p.variable = valor;
       p.reglas = [];
+      delete p.variables; delete p.sufijo;
       if (valor && (!p.nombre || p.nombreAutomatico)) { p.nombre = valor + '_r'; p.nombreAutomatico = true; nombre.value = p.nombre; }
+      dibujarOtras();
       dibujarReglas();
     });
     nombre.addEventListener('input', () => { p.nombreAutomatico = false; });
@@ -269,8 +309,9 @@ export class EditorPaso {
       el('option', { value: 'igual', selected: p.resto !== 'faltante' }, t('paso.resto.igual')),
       el('option', { value: 'faltante', selected: p.resto === 'faltante' }, t('paso.resto.faltante')));
     resto.addEventListener('change', () => { p.resto = resto.value; });
-    cuerpo.append(this.campo(t('paso.variable'), variable), this.campo(t('paso.nombre_destino'), nombre),
+    cuerpo.append(this.campo(t('paso.variable'), variable), marco, campoNombre, campoSufijo,
       this.campo(t('paso.reglas'), tabla), this.campo(t('paso.resto'), resto));
+    dibujarOtras();
     dibujarReglas();
   }
 

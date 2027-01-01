@@ -234,8 +234,8 @@ tecnica_pronostico <- function(p) {
                                                          peso_acumulado = cumsum(w)[seq_len(corte)]))))
       # Los k últimos datos juntan 1 - (1 - alfa)^k del peso.
       memoria <- as.integer(ceiling(log(0.1) / log(1 - a) - 1e-9))
-      interpretacion_pesos <- if (memoria > n) aviso("series.pesos_ses_larga", alfa = round(a, 3), periodos = memoria, casos = n) else
-        aviso("series.pesos_ses", alfa = round(a, 3), periodos = memoria, edad = round((1 - a) / a, 2))
+      interpretacion_pesos <- if (memoria > n) aviso("series.pesos_ses_larga", alfa = a, periodos = memoria, casos = n) else
+        aviso("series.pesos_ses", alfa = a, periodos = memoria, edad = round((1 - a) / a, 2))
     }
   }
   comp <- comparar_metodos(op, y, prueba, ajuste_metodo, ajustar, ventana_para, combinados)
@@ -247,10 +247,10 @@ tecnica_pronostico <- function(p) {
   if (any(y[ok] == 0)) avisos <- c(avisos, list(aviso("series.mape_con_ceros")))
   if (desde > 1 || hasta < n) avisos <- c(avisos, list(aviso("series.ventana", desde = desde, hasta = hasta)))
   if (cruza_prueba) avisos <- c(avisos, list(aviso("series.ventana_cruza_prueba", hasta = hasta, inicio = n - prueba + 1)))
-  interpretacion <- list(aviso("series.error_pronostico", metodo = op$metodo, mape = round(errores$valor[1], 2),
-                               mad = round(errores$valor[2], 2), horizonte = op$horizonte))
+  interpretacion <- list(aviso("series.error_pronostico", metodo = op$metodo, mape = errores$valor[1],
+                               mad = errores$valor[2], horizonte = op$horizonte))
   if (!is.na(errores$valor[6])) interpretacion <- c(interpretacion, list(aviso(
-    if (errores$valor[6] < 1) "series.mase_mejor" else "series.mase_peor", mase = round(errores$valor[6], 3))))
+    if (errores$valor[6] < 1) "series.mase_mejor" else "series.mase_peor", mase = errores$valor[6])))
   if (exists("interpretacion_pesos", inherits = FALSE)) interpretacion <- c(interpretacion, list(interpretacion_pesos))
   if (!is.null(prueba_tab) && isTRUE(op$intervalos)) {
     interpretacion <- c(interpretacion, list(aviso("series.cobertura", prueba = prueba, confianza = op$confianza,
@@ -705,7 +705,7 @@ pron_regresion <- function(y, h, L, x = NULL, conf = list()) {
     covarianza <- function(sigma, h) x0 %*% vb %*% t(x0) + s2 * diag(h)
     dw <- sum(diff(e)^2) / sum(e^2)
     bg <- breusch_godfrey(e, stats::model.matrix(m))
-    if (isTRUE(bg$p < 0.05)) avisos <- list(aviso("regresion.autocorrelacion", dw = round(dw, 2)))
+    if (isTRUE(bg$p < 0.05)) avisos <- list(aviso("regresion.autocorrelacion", dw = dw))
     parametros <- data.frame(parametro = c("r2", "durbin_watson", "breusch_godfrey_p", "error_residual"),
                              valor = c(summary(m)$r.squared, dw, bg$p, sqrt(s2)))
   }
@@ -878,12 +878,16 @@ comparar_metodos <- function(op, y, prueba, ajuste_metodo, ajustar, ventana_para
       t1$mejor <- mejor(t1)
       tablas <- c(tablas, list(tabla("comparacion_prueba", t1)))
       if (nrow(t1) > 1) interpretacion <- list(aviso("series.mejor_en_prueba", metodo = t1$metodo[t1$mejor][1],
-        medida = if (anyNA(t1$mape)) "MAD" else "MAPE", error = round(if (anyNA(t1$mape)) t1$mad[t1$mejor][1] else t1$mape[t1$mejor][1], 2)))
+        medida = if (anyNA(t1$mape)) "MAD" else "MAPE", error = if (anyNA(t1$mape)) t1$mad[t1$mejor][1] else t1$mape[t1$mejor][1]))
     }
     origenes <- as.integer(op$origenes %||% 1L)
     if (origenes > 1 && !is.null(t1)) {
-      if (n - prueba - origenes + 1 < 3) detener("series.origenes_invalidos", origenes = origenes, prueba = prueba, casos = n)
-      cortes <- n - prueba - seq_len(origenes) + 1L
+      # Cada origen retrocede origenes_paso periodos; con tantos como los de
+      # prueba, las ventanas no se enciman.
+      paso <- as.integer(op$origenes_paso %||% 1L)
+      if (is.na(paso) || paso < 1) detener("contrato.valor_invalido", opcion = "origenes_paso", valor = op$origenes_paso)
+      if (n - prueba - paso * (origenes - 1) < 3) detener("series.origenes_invalidos", origenes = origenes, prueba = prueba, casos = n)
+      cortes <- n - prueba - paso * (seq_len(origenes) - 1L)
       todos <- lapply(cortes, function(k) { t <- en_origen(k); if (is.null(t)) NULL else data.frame(origen = k, t, mejor = mejor(t)) })
       todos <- juntar(todos)
       # Solo compiten los métodos que se pudieron ajustar desde todos los orígenes.
@@ -912,11 +916,14 @@ comparar_metodos <- function(op, y, prueba, ajuste_metodo, ajustar, ventana_para
 # Escenarios de la regresión con covariables: pesimista, base y optimista, con
 # cada covariable que no es 0/1 movida k desviaciones estándar de su historia
 # hacia donde baja o sube la serie (según el signo de su coeficiente).
+# escenario_variables deja mover solo algunas, con las demás como en el base.
 escenarios_regresion <- function(op, y, r, x, ventana, conf) {
   if (!isTRUE(op$escenarios) || op$metodo != "regresion_tendencia") return(list())
   n <- length(y); h <- op$horizonte
   mover <- setdiff(names(x), "mes")
   mover <- mover[vapply(mover, function(v) length(unique(x[[v]][seq_len(n)])) > 2, logical(1))]
+  elegidas <- unlist(op$escenario_variables)
+  if (length(elegidas) > 0) mover <- intersect(mover, elegidas)
   if (length(mover) == 0) return(list(avisos = list(aviso("series.escenarios_sin_covariables"))))
   # La publicidad con arrastre se mueve según el coeficiente de su grupo.
   signo <- function(v) {

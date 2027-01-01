@@ -127,10 +127,10 @@ tecnica_texto_tono <- function(p) {
     con <- !is.na(ref)
     if (sum(con) == 0) detener("texto.sin_codificacion", variable = op$referencia)
     ac <- tablas_acuerdo(ref[con], tono[con], c(niveles, setdiff(sort(unique(ref[con]), method = "radix"), niveles)))
-    tablas <- c(tablas, list(tabla("acuerdo", ac$acuerdo), tabla("confusion", ac$confusion),
+    tablas <- c(tablas, list(tabla("acuerdo", ac$acuerdo), tabla("confusion", ac$confusion, de_datos = seq(2, ncol(ac$confusion) - 1)),
                              tabla("por_clase", ac$por_clase)))
     interpretacion <- c(interpretacion, list(
-      aviso("texto.acuerdo_diccionario", acuerdo = ac$acierto, casos = sum(con), kappa = round(ac$kappa, 2)),
+      aviso("texto.acuerdo_diccionario", acuerdo = ac$acierto, casos = sum(con), kappa = ac$kappa),
       aviso("texto.clase_mas_dificil", clase = ac$dificil$clase, aciertos = ac$dificil$aciertos,
             casos = ac$dificil$casos)))
   } else {
@@ -209,14 +209,14 @@ tecnica_texto_clasificador <- function(p) {
   validacion <- data.frame(medida = c("codificados", "pliegues", "aciertos", "acierto", "kappa", "vocabulario"),
                            valor = c(length(y), op$pliegues, sum(pred_cv == y), ac$acierto, ac$kappa,
                                      length(final$vocabulario)))
-  tablas <- list(tabla("validacion", validacion), tabla("confusion", ac$confusion), tabla("por_clase", ac$por_clase),
+  tablas <- list(tabla("validacion", validacion), tabla("confusion", ac$confusion, de_datos = seq(2, ncol(ac$confusion) - 1)), tabla("por_clase", ac$por_clase),
                  tabla("distribucion", distribucion), tabla("terminos", terminos_principales(final, op$terminos)))
   avisos <- avisos_clase
   if (!final$convergio) avisos <- c(avisos, list(aviso("texto.no_convergio")))
   if (nrow(prep$df) < 300) avisos <- c(avisos, list(aviso("texto.pocos_textos", textos = nrow(prep$df))))
   interpretacion <- list(
     aviso("texto.acierto_clasificador", acierto = ac$acierto, aciertos = sum(pred_cv == y), casos = length(y),
-          pliegues = op$pliegues, kappa = round(ac$kappa, 2)),
+          pliegues = op$pliegues, kappa = ac$kappa),
     aviso("texto.clase_mas_dificil", clase = ac$dificil$clase, aciertos = ac$dificil$aciertos,
           casos = ac$dificil$casos))
   variables_nuevas <- list()

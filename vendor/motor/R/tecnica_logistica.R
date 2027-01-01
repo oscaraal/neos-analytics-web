@@ -130,24 +130,29 @@ tecnica_logistica <- function(p) {
   if (!is.na(hl$p) && hl$p < op$alfa) avisos <- c(avisos, list(aviso("logistica.hosmer_lemeshow_rechaza", p = hl$p)))
   interpretacion <- list(
     aviso(if (ajuste$valor[4] < op$alfa) "logistica.modelo_significativo" else "logistica.modelo_no_significativo",
-          dependiente = op$dependiente, evento = as.character(evento), ji2 = round(omnibus, 3), gl = k,
+          dependiente = op$dependiente, evento = as.character(evento), ji2 = omnibus, gl = k,
           p = ajuste$valor[4], r2 = nagel),
     aviso(if (acierto > 1.25 * azar) "logistica.clasifica_mejor_que_azar" else "logistica.clasifica_como_azar",
           acierto = acierto, azar = 1.25 * azar))
   sig <- coeficientes[-1, ][coeficientes$p[-1] < op$alfa, ]
   if (nrow(sig) > 0) {
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(sig)), function(i) {
-      aviso(if (sig$exp_b[i] > 1) "logistica.aumenta_probabilidad" else "logistica.reduce_probabilidad",
+      # Una categoría se compara con la de referencia y se dice cuál es.
+      cat <- !is.na(sig$categoria[i])
+      sube <- sig$exp_b[i] > 1
+      aviso(if (cat && sube) "logistica.categoria_aumenta" else if (cat) "logistica.categoria_reduce" else
+              if (sube) "logistica.aumenta_probabilidad" else "logistica.reduce_probabilidad",
             termino = sig$termino[i], variable = sig$variable[i], categoria = sig$categoria[i],
-            evento = as.character(evento), dependiente = op$dependiente, exp_b = round(sig$exp_b[i], 3),
+            referencia = if (cat) levels(d[[sig$variable[i]]])[1],
+            evento = as.character(evento), dependiente = op$dependiente, exp_b = sig$exp_b[i],
             cambio = abs(sig$exp_b[i] - 1))
     }))
   }
-  interpretacion <- c(interpretacion, list(aviso("logistica.decil_superior", lift = round(ganancias$lift[1], 2),
+  interpretacion <- c(interpretacion, list(aviso("logistica.decil_superior", lift = ganancias$lift[1],
                                                   captura = ganancias$captura_acumulada[1])))
   if (!is.null(muestra)) {
     interpretacion <- c(interpretacion, list(aviso("logistica.validacion", casos = length(yp),
-                                                    auc = round(auc(yp, pp), 3), auc_estimacion = round(auc(y, prob), 3))))
+                                                    auc = auc(yp, pp), auc_estimacion = auc(y, prob))))
   }
   variables_nuevas <- list()
   if (isTRUE(op$guardar)) {

@@ -26,8 +26,8 @@
       ],
       "multiple": false,
       "titulo": {
-        "es": "Identificador de casos",
-        "en": "Case identifier"
+        "es": "Etiqueta de casos (opcional)",
+        "en": "Case labels (optional)"
       }
     }
   ],
@@ -123,6 +123,42 @@
               "ric"
             ]
           ]
+        },
+        {
+          "tipo": "radio",
+          "id": "cuartiles",
+          "destino": "opciones.cuartiles",
+          "defecto": "lineal",
+          "titulo": {
+            "es": "Cálculo de los cuartiles",
+            "en": "Quartile method"
+          },
+          "opciones": [
+            {
+              "valor": "lineal",
+              "titulo": {
+                "es": "Lineal, como Excel y pandas (en 1 + (n − 1)p)",
+                "en": "Linear, as in Excel and pandas (at 1 + (n − 1)p)"
+              }
+            },
+            {
+              "valor": "spss",
+              "titulo": {
+                "es": "Como SPSS y Minitab (promedio ponderado en (n + 1)p)",
+                "en": "As in SPSS and Minitab (weighted average at (n + 1)p)"
+              }
+            }
+          ],
+          "visible_si": [
+            "regla",
+            [
+              "ric"
+            ]
+          ],
+          "ayuda": {
+            "es": "Descriptivos usa los de SPSS: elíjalos aquí para llegar al mismo límite con sus percentiles.",
+            "en": "Descriptives uses those of SPSS: choose them here to reach the same limit from its percentiles."
+          }
         },
         {
           "tipo": "radio",

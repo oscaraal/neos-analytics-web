@@ -142,11 +142,11 @@ tecnica_discriminante <- function(p) {
                  "azar_maximo_retencion", "azar_maximo_125_retencion", "q_press_retencion", "q_press_retencion_p"),
       valor = c(acierto_h, azar_h, 1.25 * azar_h, max(nhg) / nh, 1.25 * max(nhg) / nh, qh, stats::pchisq(qh, 1, lower.tail = FALSE))))
   }
-  tablas <- list(tabla("grupos", grupos), tabla("igualdad_medias", igualdad), tabla("autovalores", autovalores),
+  tablas <- list(tabla("grupos", grupos, de_datos = 3 + seq_along(variables)), tabla("igualdad_medias", igualdad), tabla("autovalores", autovalores),
                  tabla("lambda_wilks", wilks), tabla("coeficientes_estandarizados", est),
                  tabla("estructura", estructura), tabla("coeficientes_no_estandarizados", no_est),
-                 tabla("centroides", centroides), tabla("funciones_clasificacion", clasif_f),
-                 tabla("clasificacion", clasificacion), tabla("precision", precision),
+                 tabla("centroides", centroides), tabla("funciones_clasificacion", clasif_f, de_datos = 1 + seq_len(kg)),
+                 tabla("clasificacion", clasificacion, de_datos = 2 + seq_len(kg)), tabla("precision", precision),
                  # Puntuación de cada caso en las funciones, para el gráfico.
                  tabla("puntuaciones", data.frame(grupo = as.character(g), puntuaciones[, seq_len(min(r, 2)), drop = FALSE],
                                                   row.names = NULL, check.names = FALSE, stringsAsFactors = FALSE) |>
@@ -161,15 +161,15 @@ tecnica_discriminante <- function(p) {
   if (min(ng) < op$casos_por_grupo) avisos <- c(avisos, list(aviso("discriminante.grupo_pequeno", minimo = min(ng),
                                                                    recomendado = op$casos_por_grupo)))
   if (!is.null(bm) && bm$p < op$alfa_box) avisos <- c(avisos, list(aviso("homocedasticidad.box_distintas",
-                                                                       m = round(bm$m, 2), p = bm$p, alfa = op$alfa_box)))
+                                                                       m = bm$m, p = bm$p, alfa = op$alfa_box)))
   interpretacion <- list(
     aviso(if (wilks$p[1] < op$alfa) "discriminante.funciones_significativas" else "discriminante.funciones_no_significativas",
-          funciones = sum(wilks$p < op$alfa), lambda = round(wilks$lambda_wilks[1], 3), p = wilks$p[1]),
+          funciones = sum(wilks$p < op$alfa), lambda = wilks$lambda_wilks[1], p = wilks$p[1]),
     aviso(if (acierto_cv > 1.25 * azar) "discriminante.clasifica_mejor_que_azar" else "discriminante.clasifica_como_azar",
           acierto = acierto_cv, azar = 1.25 * azar))
   if (nh > 0) interpretacion <- c(interpretacion, list(
     aviso(if (acierto_h > 1.25 * azar_h) "discriminante.retencion_mejor_que_azar" else "discriminante.retencion_como_azar",
-          acierto = acierto_h, azar = 1.25 * azar_h, q = round(qh, 1), p = stats::pchisq(qh, 1, lower.tail = FALSE))))
+          acierto = acierto_h, azar = 1.25 * azar_h, q = qh, p = stats::pchisq(qh, 1, lower.tail = FALSE))))
   # Con dos grupos, el punto de corte de la función (Hair et al., 2019): el
   # promedio de los centroides ponderado por el tamaño del otro grupo, que con
   # grupos iguales es el punto medio. Un caso con puntuación del lado de un
@@ -179,7 +179,7 @@ tecnica_discriminante <- function(p) {
     corte <- (ng[1] * z[2] + ng[2] * z[1]) / sum(ng)
     tablas <- c(tablas, list(tabla("punto_corte", data.frame(
       grupo = niveles, casos = ng, centroide = z, punto_corte = corte, lado = ifelse(z > corte, "mayor", "menor")))))
-    interpretacion <- c(interpretacion, list(aviso("discriminante.punto_corte", corte = round(corte, 3),
+    interpretacion <- c(interpretacion, list(aviso("discriminante.punto_corte", corte = corte,
                                                    alto = niveles[which.max(z)], bajo = niveles[which.min(z)])))
   }
   carga <- estructura[order(-abs(estructura$funcion_1)), ]

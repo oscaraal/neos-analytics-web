@@ -72,7 +72,7 @@ tecnica_fiabilidad <- function(p) {
   clave <- if (alfa >= .90) "fiabilidad.nivel_excelente" else if (alfa >= .80) "fiabilidad.nivel_buena" else
     if (alfa >= .70) "fiabilidad.nivel_aceptable" else if (alfa >= .60) "fiabilidad.nivel_exploratoria" else
       "fiabilidad.nivel_insuficiente"
-  interpretacion <- list(aviso(clave, alfa = round(alfa, 3), afirmaciones = k, casos = n))
+  interpretacion <- list(aviso(clave, alfa = alfa, afirmaciones = k, casos = n))
 
   list(
     casos = prep$casos,

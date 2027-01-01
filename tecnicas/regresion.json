@@ -104,6 +104,17 @@
               }
             },
             {
+              "valor": "porcentual",
+              "marcada": false,
+              "columnas": [
+                "efecto_porcentual"
+              ],
+              "titulo": {
+                "es": "Efecto en porcentaje, (e^B − 1) × 100, si la dependiente es un logaritmo",
+                "en": "Effect in percent, (e^B − 1) × 100, if the dependent variable is a logarithm"
+              }
+            },
+            {
               "valor": "supuestos",
               "marcada": true,
               "columnas": [],
@@ -585,6 +596,10 @@
           "error_estandar": {
             "es": "EE",
             "en": "SE"
+          },
+          "efecto_porcentual": {
+            "es": "Cambio en %",
+            "en": "% change"
           }
         },
         "nota_segun": {

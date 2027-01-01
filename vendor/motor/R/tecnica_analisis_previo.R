@@ -30,7 +30,7 @@ tecnica_faltantes <- function(p) {
   patrones <- cbind(patron = seq_len(nrow(patrones)), patrones, casos = as.vector(tabla_pat),
                     porcentaje = as.vector(tabla_pat) / n)
 
-  tablas <- list(tabla("por_variable", por_variable), tabla("por_caso", por_caso), tabla("patrones", patrones))
+  tablas <- list(tabla("por_variable", por_variable), tabla("por_caso", por_caso), tabla("patrones", patrones, de_datos = 1 + seq_len(k)))
   avisos <- list(); interpretacion <- list()
   altas <- por_variable$variable[por_variable$porcentaje > op$umbral_variable]
   if (length(altas) > 0) avisos <- c(avisos, list(aviso("faltantes.variable_alta", variables = altas,
@@ -46,7 +46,7 @@ tecnica_faltantes <- function(p) {
     if (!is.null(l)) {
       tablas <- c(tablas, list(tabla("little", data.frame(ji2 = l$ji2, gl = l$gl, p = l$p, patrones = l$patrones))))
       interpretacion <- list(aviso(if (l$p < op$alfa) "faltantes.no_mcar" else "faltantes.mcar",
-                                   ji2 = round(l$ji2, 3), gl = l$gl, p = l$p))
+                                   ji2 = l$ji2, gl = l$gl, p = l$p))
     } else {
       avisos <- c(avisos, list(aviso("faltantes.little_no_calculable")))
     }
@@ -154,8 +154,8 @@ tecnica_extremos <- function(p) {
     }
     z <- (xv - mean(xv, na.rm = TRUE)) / stats::sd(xv, na.rm = TRUE)
     # Regla del rango intercuartílico (Tukey): fuera de Q1 - k RIC y Q3 + k RIC,
-    # con los cuartiles de R (tipo 7, los de pandas y Excel).
-    q <- stats::quantile(xv, c(0.25, 0.75), na.rm = TRUE, names = FALSE, type = 7)
+    # con los cuartiles lineales (los de pandas y Excel) o los de SPSS.
+    q <- cuantiles(xv[ok], c(0.25, 0.75), op$cuartiles)
     lim <- if (ric) c(q[1] - umbral * diff(q), q[2] + umbral * diff(q)) else c(NA_real_, NA_real_)
     marcados <- if (ric) which(ok & (xv < lim[1] | xv > lim[2])) else which(ok & abs(z) > umbral)
     # Los límites se informan en la escala de la variable.
@@ -175,7 +175,7 @@ tecnica_extremos <- function(p) {
   if (length(constantes) > 0) avisos <- c(avisos, list(aviso("extremos.sin_variacion", variables = constantes)))
   if (logaritmo) avisos <- c(avisos, list(aviso("extremos.escala_log")))
   if (length(con_uno) > 0) avisos <- c(avisos, list(aviso("extremos.log_con_uno", variables = con_uno)))
-  if (ric) avisos <- c(avisos, list(aviso("extremos.regla_ric", k = op$ric_k)))
+  if (ric) avisos <- c(avisos, list(aviso("extremos.regla_ric", k = op$ric_k, cuartiles = paste0("cuartiles_", op$cuartiles))))
   xm <- prep$datos[setdiff(names(x), constantes)]
   completos <- stats::complete.cases(xm)
   if (ncol(xm) >= 2 && sum(completos) > ncol(xm) + 1) {
@@ -364,7 +364,7 @@ tecnica_homocedasticidad <- function(p) {
       tablas <- c(tablas, list(tabla("box", data.frame(m = bm$m, f = bm$f, gl1 = bm$gl1, gl2 = bm$gl2, p = bm$p,
                                                        ji2 = bm$ji2, gl_ji2 = bm$gl1, p_ji2 = bm$p_ji2))))
       interpretacion <- c(interpretacion, list(aviso(if (bm$p < op$alfa_box) "homocedasticidad.box_distintas" else
-        "homocedasticidad.box_iguales", m = round(bm$m, 2), p = bm$p, alfa = op$alfa_box)))
+        "homocedasticidad.box_iguales", m = bm$m, p = bm$p, alfa = op$alfa_box)))
     }
   }
   list(casos = prep$casos, opciones = op, tablas = tablas, graficos = list(),

@@ -1367,13 +1367,14 @@
             "en": "Carryover rates, one per group (separated by spaces)"
           },
           "ayuda": {
-            "es": "Vacía, se elige entre 0 y .8 la combinación con la menor suma de residuos al cuadrado.",
-            "en": "Left empty, the combination between 0 and .8 with the lowest sum of squared residuals is chosen."
+            "es": "En el orden de los grupos: .5 0 es .5 para el primero y 0 para el segundo. Vacía, se elige entre 0 y .8 la combinación con la menor suma de residuos al cuadrado.",
+            "en": "In the order of the groups: .5 0 is .5 for the first and 0 for the second. Left empty, the combination between 0 and .8 with the lowest sum of squared residuals is chosen."
           },
           "mensaje": {
             "es": "Escriba números entre 0 y .95, como .5 0",
             "en": "Type numbers between 0 and .95, such as .5 0"
-          }
+          },
+          "conservar_orden": true
         }
       ]
     },
@@ -1664,8 +1665,25 @@
             "en": "Tournament origins"
           },
           "ayuda": {
-            "es": "Repite la prueba ese número de veces, retrocediendo un periodo cada vez, y promedia los errores. Con 1 solo se usa la última prueba. Necesita periodos de prueba.",
-            "en": "Repeats the test that many times, moving back one period each time, and averages the errors. With 1 only the last test is used. It needs test periods."
+            "es": "Repite la prueba ese número de veces, cada vez más atrás, y promedia los errores. Con 1 solo se usa la última prueba. Necesita periodos de prueba.",
+            "en": "Repeats the test that many times, further back each time, and averages the errors. With 1 only the last test is used. It needs test periods."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "origenes_paso",
+          "destino": "opciones.origenes_paso",
+          "defecto": 1,
+          "minimo": 1,
+          "maximo": 60,
+          "entero": true,
+          "titulo": {
+            "es": "Periodos que retrocede cada origen",
+            "en": "Periods each origin moves back"
+          },
+          "ayuda": {
+            "es": "Con tantos como los periodos de prueba, las ventanas no se enciman.",
+            "en": "With as many as the test periods, the windows do not overlap."
           }
         }
       ]
@@ -1802,6 +1820,36 @@
           "ayuda": {
             "es": "Solo se mueven las covariables que no son 0 y 1, y la publicidad, que no baja de 0.",
             "en": "Only covariates that are not 0 and 1 move, and advertising, which does not go below 0."
+          }
+        },
+        {
+          "tipo": "subconjunto",
+          "id": "escenario_variables",
+          "destino": "opciones.escenario_variables",
+          "depende_de": [
+            "covariables",
+            "arrastre_primero",
+            "arrastre_segundo",
+            "arrastre_tercero"
+          ],
+          "defecto": [],
+          "visible_si": [
+            "escenarios",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Covariables que se mueven",
+            "en": "Covariates that move"
+          },
+          "sin_variable": {
+            "es": "Elija primero una covariable que no sea solo 0 y 1.",
+            "en": "Choose first a covariate that is not only 0 and 1."
+          },
+          "ayuda": {
+            "es": "Si no marca ninguna, se mueven todas. Las que no se mueven quedan como en el escenario base.",
+            "en": "If none is checked, all of them move. Those that do not move stay as in the baseline scenario."
           }
         }
       ]
@@ -1954,8 +2002,8 @@
         ],
         "destacar": "mejor",
         "nota": {
-          "es": "Cada origen repite la prueba un periodo antes. Resaltado: el de menor MAPE promedio.",
-          "en": "Each origin repeats the test one period earlier. Highlighted: the lowest average MAPE."
+          "es": "Periodos que retrocede cada origen: {opcion:origenes_paso}. Resaltado: el de menor MAPE promedio.",
+          "en": "Periods each origin moves back: {opcion:origenes_paso}. Highlighted: the lowest average MAPE."
         }
       },
       "torneo_origenes": {

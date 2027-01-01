@@ -100,6 +100,7 @@ OPCIONES <- list(
     umbral_z = NULL,              # NULL: 2.5 con 80 casos o menos, 4 con más (Hair et al., 2019)
     regla = "z",                  # "z" (puntuaciones z) o "ric" (rango intercuartílico de Tukey)
     ric_k = 1.5,                  # 1.5 (extremos) o 3 (muy extremos)
+    cuartiles = "lineal",         # regla ric: "lineal" (Excel y pandas) o "spss" (los de Descriptivos)
     escala = "original",          # "original" o "logaritmo"
     alfa_mahalanobis = 0.001,
     identificador = NULL          # variable que nombra cada caso (por ejemplo, el folio)
@@ -219,12 +220,14 @@ OPCIONES <- list(
     comparar = NULL,              # otros métodos que se miden en la misma ventana y prueba
     comparar_longitudes = NULL,   # más promedios móviles en la comparación
     comparar_alfas = NULL,        # más suavizaciones simples, con esas alfas
-    origenes = 1L,                # torneo: cuántas veces se repite la prueba, retrocediendo un periodo
+    origenes = 1L,                # torneo: cuántas veces se repite la prueba, cada vez más atrás
     intervalos = FALSE,           # intervalos de predicción por periodo y del total
     confianza = 0.95,
     juicio = NULL,                # lista de {periodo, porcentaje, motivo}
     escenarios = FALSE,           # regresión: pesimista, base y optimista
     escenario_desviaciones = 1,
+    escenario_variables = NULL,   # covariables que se mueven; NULL: todas las que no son 0/1
+    origenes_paso = 1L,           # torneo: periodos que retrocede cada origen
     inicio = "minitab",           # valores iniciales: minitab o primer_valor (el libro, pandas ewm)
     evaluar_desde = NULL,         # ventana de evaluación (periodos); NULL: toda la serie
     evaluar_hasta = NULL,

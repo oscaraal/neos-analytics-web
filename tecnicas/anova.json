@@ -261,7 +261,11 @@
               "en": "Type II sums of squares."
             }
           }
-        }
+        },
+        "nombres_de_opcion": [
+          "grupo",
+          "grupo_2"
+        ]
       }
     },
     "graficos": {

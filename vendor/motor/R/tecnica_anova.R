@@ -70,13 +70,13 @@ tecnica_anova <- function(p) {
   eta <- efecto$valor[1]
   interpretacion <- list(aviso(if (p_ref < op$alfa) "anova.diferencia_significativa" else "anova.diferencia_no_significativa",
                                variable = variables, grupo = op$grupo, prueba = if (iguales) "f" else "welch",
-                               p = p_ref, eta = round(eta, 3), tamano = tamano_eta(eta)))
+                               p = p_ref, eta = eta, tamano = tamano_eta(eta)))
   if (p_ref < op$alfa) {
     sig <- post[post$destacada & post$p < op$alfa, ]
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(sig)), function(i) {
       aviso("anova.par_distinto", mayor = if (sig$diferencia[i] > 0) sig$grupo_1[i] else sig$grupo_2[i],
             menor = if (sig$diferencia[i] > 0) sig$grupo_2[i] else sig$grupo_1[i],
-            diferencia = round(abs(sig$diferencia[i]), 3), prueba = sig$prueba[i])
+            diferencia = abs(sig$diferencia[i]), prueba = sig$prueba[i])
     }))
   }
   list(casos = prep$casos, opciones = op,
@@ -144,10 +144,10 @@ anova_dos_factores <- function(p, op) {
   hay <- p_f[3] < op$alfa
   interpretacion <- c(
     list(aviso(if (hay) "anova.interaccion" else "anova.sin_interaccion", grupo = op$grupo, grupo_2 = op$grupo_2, variable = variables,
-               f = round(f[3], 2), gl1 = gl[3], gl2 = gl_e, p = p_f[3], eta = round(eta[3], 3))),
+               f = f[3], gl1 = gl[3], gl2 = gl_e, p = p_f[3], eta = eta[3])),
     lapply(1:2, function(i) aviso(if (p_f[i] < op$alfa) "anova.efecto_principal" else "anova.sin_efecto_principal",
-                                  grupo = c(op$grupo, op$grupo_2)[i], variable = variables, f = round(f[i], 2), gl1 = gl[i],
-                                  gl2 = gl_e, p = p_f[i], eta = round(eta[i], 3))))
+                                  grupo = c(op$grupo, op$grupo_2)[i], variable = variables, f = f[i], gl1 = gl[i],
+                                  gl2 = gl_e, p = p_f[i], eta = eta[i])))
   list(casos = prep$casos, opciones = op,
        tablas = list(tabla("celdas", data.frame(grupo = celda$grupo, segundo = celda$segundo, resumen)),
                      tabla("levene", data.frame(f = l$f, gl1 = l$gl1, gl2 = l$gl2, p = l$p)), tabla("anova_dos", anova)),

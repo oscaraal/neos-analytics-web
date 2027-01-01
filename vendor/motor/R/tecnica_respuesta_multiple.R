@@ -52,7 +52,7 @@ tecnica_respuesta_multiple <- function(p) {
     casos_g <- data.frame(grupo = etiquetas, casos = vapply(por_grupo, `[[`, 0, "casos"),
                           promedio_marcadas = vapply(por_grupo, function(cg) cg$respuestas / max(cg$casos, 1), 0),
                           row.names = NULL)
-    tablas <- c(tablas, list(tabla("por_grupo", grupos), tabla("casos_por_grupo", casos_g)))
+    tablas <- c(tablas, list(tabla("por_grupo", grupos, de_datos = seq_along(grupos)[-1]), tabla("casos_por_grupo", casos_g)))
   }
 
   avisos <- list()
@@ -61,7 +61,7 @@ tecnica_respuesta_multiple <- function(p) {
   if (is.null(op$valor)) avisos <- c(avisos, list(aviso("multiple.valor_detectado", valor = valor)))
   mas <- respuestas[1, ]
   interpretacion <- list(aviso("multiple.resumen", opcion = mas$opcion, porcentaje = mas$porcentaje_casos,
-                               promedio = round(todo$respuestas / todo$casos, 2), ninguna = ninguna / nrow(d)))
+                               promedio = todo$respuestas / todo$casos, ninguna = ninguna / nrow(d)))
   list(casos = prep$casos, opciones = op, tablas = tablas,
        graficos = list(grafico("barras_multiple", "barras", "respuestas", x = "opcion", y = "porcentaje_casos")),
        variables_nuevas = list(), avisos = avisos, interpretacion = interpretacion)

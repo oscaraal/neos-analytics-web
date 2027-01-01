@@ -121,7 +121,7 @@ function traducirValor(v, propios = {}, columna = null) {
   return texto === `valor.${v}` ? rotulo(v) : texto;
 }
 
-function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false, conNo = [], acotadas = [], porcentajes = [], deLaBase = new Set() }) {
+function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false, conNo = [], acotadas = [], porcentajes = [], deLaBase = new Set(), deDatos = new Set(), literales = new Set(), perdidosEnValor = false }) {
   if (filas.length === 0) {
     return el('div', { class: 'tabla-apa' }, titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
       el('p', { class: 'tabla-vacia' }, vacia || t('tabla.vacia')));
@@ -137,10 +137,10 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
   const formatos = visibles.map(({ c, i }) => {
     const col = filas.map(fila => fila[i]);
     if (deLaBase.has(i)) return formatoDato(col);
-    const f = porcentajes.includes(c) ? 'porcentaje' : (acotadas.includes(c) || acotadas.includes('*')) && col.every(v => typeof v !== 'number' || Math.abs(v) <= 1) && col.some(v => typeof v === 'number') ? 'acotado' : formatoDe(c, col);
+    const f = porcentajes.includes(c) && !deDatos.has(i) ? 'porcentaje' : (acotadas.includes(c) || acotadas.includes('*')) && col.every(v => typeof v !== 'number' || Math.abs(v) <= 1) && col.some(v => typeof v === 'number') ? 'acotado' : formatoDe(deDatos.has(i) ? '' : c, col);
     return todoPorcentaje && f !== 'texto' ? 'porcentaje' : f;
   });
-  const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, deLaBase.has(visibles[k].i) ? rotulo(c) : encabezado(tituloColumna(c, propios)))));
+  const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, deLaBase.has(visibles[k].i) || deDatos.has(visibles[k].i) ? rotulo(c) : encabezado(tituloColumna(c, propios)))));
   const cuerpo = el('tbody');
   let anterior = null;
   filas.forEach(f => {
@@ -149,8 +149,8 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
     const clases = [nuevoBloque && anterior !== null ? 'inicio-bloque' : '', iDestacar >= 0 && f[iDestacar] === true ? 'destacada' : ''].join(' ').trim();
     const tr = el('tr', { class: clases || null });
     visibles.forEach(({ c, i }, k) => {
-      let v = traducir.includes(c) ? traducirValor(f[i], valores, c) : rotulo(f[i]);
-      const porFila = ['valor', 'prueba', 'estimacion'].includes(c) && iMedida >= 0;
+      let v = traducir.includes(c) && !literales.has(f[i]) ? traducirValor(f[i], valores, c) : rotulo(f[i]);
+      const porFila = !deDatos.has(i) && ['valor', 'prueba', 'estimacion'].includes(c) && iMedida >= 0;
       let formato = porFila ? formatoMedida(f[iMedida], v) : formatos[k];
       // EE e intervalo de una fila acotada (proporción que cumplió) van igual que su estimación.
       if (!porFila && iMedida >= 0 && iEstimacion >= 0 && typeof v === 'number' && Math.abs(v) <= 1 && /^(error_estandar|ic_inferior|ic_superior|ic_wald_\w+|ic_wilson_\w+)$/.test(c) && formatoMedida(f[iMedida], f[iEstimacion]) === 'acotado') formato = 'acotado';
@@ -159,9 +159,10 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
       if (v === false && conNo.includes(c)) texto = t('tabla.no');
       if (repetidos.includes(c) && !nuevoBloque) texto = '';
       if (enBlanco && enBlanco(c, v)) texto = '';
-      if (c === 'valor' && !porFila && (v === null || v === undefined)) texto = t('tabla.perdidos');
+      // En Frecuencias, el renglón sin valor es el de los datos perdidos.
+      if (perdidosEnValor && c === 'valor' && !porFila && (v === null || v === undefined)) texto = t('tabla.perdidos');
       else if (sinDato && (v === null || v === undefined) && formatos[k] !== 'texto') texto = sinDato;
-      tr.append(el('td', { class: formatos[k] === 'texto' || (c === 'valor' && !porFila) ? 'texto' : (formatos[k] === 'logico' ? 'logico' : '') }, texto));
+      tr.append(el('td', { class: formatos[k] === 'texto' || (perdidosEnValor && c === 'valor' && !porFila) ? 'texto' : (formatos[k] === 'logico' ? 'logico' : '') }, texto));
     });
     anterior = clave;
     cuerpo.append(tr);
@@ -345,6 +346,11 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
       if (nombre) columnasPropias = { ...(columnasPropias || {}), [c]: { es: rotulo(nombre), en: rotulo(nombre) } };
     }
     // con_predictoras: entre el caso y su pronóstico van las predictoras.
+    // de_datos: columnas que el motor nombró como las variables, los grupos o
+    // los constructos del usuario (posiciones, desde 1). Su título no se
+    // traduce ni decide el formato de sus cifras.
+    const deDatos = new Set([].concat(tb.de_datos ?? []).map(i => i - 1));
+    const literales = new Set((p.nombres_de_opcion || []).map(o => contexto.peticion?.opciones?.[o]).filter(Boolean));
     const predictoras = new Set([...(contexto.peticion?.variables || []), ...(contexto.peticion?.opciones?.bloque_2 || [])]);
     const hasta = p.con_predictoras ? tb.columnas.indexOf('pronostico') : -1;
     const deLaBase = new Set(tb.columnas.map((c, i) => i).filter(i => i < hasta && predictoras.has(tb.columnas[i])));
@@ -369,7 +375,7 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
       const grupos = [...new Set(tb.filas.map(f => f[i]))];
       ocultas.add(p.dividir_por);
       grupos.forEach((g, k) => nodos.push(dibujarTabla({
-        titulo: local(p.titulo).replace('{grupo}', traducirValor(g, p.valores)), columnas: tb.columnas,
+        titulo: local(p.titulo).replace('{grupo}', traducirValor(g, p.valores)), columnas: tb.columnas, deDatos, literales, perdidosEnValor: !!p.perdidos_en_valor,
         filas: tb.filas.filter(f => f[i] === g), ocultas, total: p.total, propios: columnasPropias, porcentajes: p.porcentajes || [], acotadas: p.acotadas || [],
         nota: k === grupos.length - 1 ? [notaPuesta ? null : nota, notaConOpciones(local(p.nota), contexto.peticion) || null, notaSegunOpcion(p.nota_segun, resultado.opciones, vista)].filter(Boolean).join(' ') || null : null
       })));
@@ -390,7 +396,7 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
         repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
         nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
         traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,
-        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje, conNo: p.con_no || [], acotadas: p.acotadas || [], porcentajes: p.porcentajes || [], deLaBase
+        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje, conNo: p.con_no || [], acotadas: p.acotadas || [], porcentajes: p.porcentajes || [], deLaBase, deDatos, literales
       }));
       if (p.sin_nota_casos) continue;
     }

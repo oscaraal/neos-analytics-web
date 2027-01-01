@@ -129,7 +129,9 @@ tecnica_regresion <- function(p) {
   } else vif[2] <- 1
   coeficientes <- data.frame(termino = c("constante", colnames(x)[-1]), b = ct[, 1], error_estandar = ct[, 2],
                              beta = beta, t = ct[, 3], p = ct[, 4], ic_inferior = ic[, 1], ic_superior = ic[, 2],
-                             tolerancia = 1 / vif, vif = vif, row.names = NULL)
+                             tolerancia = 1 / vif, vif = vif,
+                             # Con la dependiente en logaritmos, el cambio en porcentaje.
+                             efecto_porcentual = c(NA, (exp(ct[-1, 1]) - 1) * 100), row.names = NULL)
   coeficientes$termino <- gsub("`", "", coeficientes$termino)
   # Cada término dice de qué variable sale y, si es ficticia, qué categoría
   # compara contra la de referencia.
@@ -304,38 +306,44 @@ tecnica_regresion <- function(p) {
   # demás constante", y su VIF es alto por construcción: ni la frase ni el
   # aviso de colinealidad le aplican.
   solas <- !is.na(coeficientes$variable) & !coeficientes$variable %in% c(unlist(pares), al_cuadrado)
-  altos <- coeficientes$termino[solas & !is.na(coeficientes$vif) & coeficientes$vif > op$umbral_vif]
+  legible <- ifelse(is.na(coeficientes$categoria), coeficientes$termino, paste0(coeficientes$variable, ": ", coeficientes$categoria))
+  altos <- legible[solas & !is.na(coeficientes$vif) & coeficientes$vif > op$umbral_vif]
   if (length(altos) > 0) avisos <- c(avisos, list(aviso("regresion.vif_alto", variables = altos, umbral = op$umbral_vif)))
   if (length(extras) == 0 && max(condicion$indice_condicion) > 30) avisos <- c(avisos, list(aviso("regresion.condicion_alta",
-                                                                           indice = round(max(condicion$indice_condicion), 1))))
+                                                                           indice = max(condicion$indice_condicion))))
   if (isTRUE(!is.null(sw) && sw$p.value < op$alfa) || isTRUE(ks$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.residuos_no_normales")))
   if (isTRUE(stats::pchisq(bp, k, lower.tail = FALSE) < op$alfa)) avisos <- c(avisos, list(aviso(
     if (robustos) "regresion.heterocedasticidad_robusta" else "regresion.heterocedasticidad")))
-  if (isTRUE(bg$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.autocorrelacion_orden", dw = round(dw, 2))))
+  if (isTRUE(bg$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.autocorrelacion_orden", dw = dw)))
   if (nrow(casos_tab) > 0) avisos <- c(avisos, list(aviso("regresion.casos_marcados", casos = nrow(casos_tab) + recortados,
                                                           umbral = op$umbral_residuo)))
 
   p_mod <- resumen$valor[resumen$medida == "p"]
   interpretacion <- list(aviso(if (p_mod < op$alfa) "regresion.modelo_significativo" else "regresion.modelo_no_significativo",
-                               dependiente = op$dependiente, r2 = s$r.squared, f = round(f_val, 2),
+                               dependiente = op$dependiente, r2 = s$r.squared, f = f_val,
                                gl1 = gl_reg, gl2 = gl_res, p = p_mod))
   if (!is.null(bloques_tab)) interpretacion <- c(interpretacion, lapply(seq_len(nrow(bloques_tab))[-1], function(i) {
     aviso(if (bloques_tab$p_cambio[i] < op$alfa) "regresion.bloque_mejora" else "regresion.bloque_no_mejora",
-          bloque = bloques_tab$bloque[i], cambio = bloques_tab$cambio_r2[i], f = round(bloques_tab$f_cambio[i], 2),
+          bloque = bloques_tab$bloque[i], cambio = bloques_tab$cambio_r2[i], f = bloques_tab$f_cambio[i],
           gl1 = bloques_tab$gl1[i], gl2 = bloques_tab$gl2[i], p = bloques_tab$p_cambio[i])
   }))
   for (i in seq_along(pares)) interpretacion <- c(interpretacion, list(
     aviso(if (wald_tab$p[i] < op$alfa) "regresion.interaccion" else "regresion.sin_interaccion", variable = pares[[i]][1],
-          moderadora = pares[[i]][2], dependiente = op$dependiente, f = round(wald_tab$f[i], 2), gl1 = wald_tab$gl1[i],
+          moderadora = pares[[i]][2], dependiente = op$dependiente, f = wald_tab$f[i], gl1 = wald_tab$gl1[i],
           gl2 = wald_tab$gl2[i], p = wald_tab$p[i])))
   sig <- coeficientes[solas & coeficientes$p < op$alfa, ]
   if (nrow(sig) > 0) {
     sig <- sig[order(-abs(sig$beta)), ]
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(sig)), function(i) {
-      aviso(if (sig$b[i] > 0) "regresion.efecto_positivo" else "regresion.efecto_negativo",
+      # La frase dice "más" o "menos", así que B va sin signo. Una categoría se
+      # compara con la de referencia y se dice cuál es.
+      cat <- !is.na(sig$categoria[i])
+      sube <- sig$b[i] > 0
+      aviso(if (cat && sube) "regresion.categoria_positivo" else if (cat) "regresion.categoria_negativo" else
+              if (sube) "regresion.efecto_positivo" else "regresion.efecto_negativo",
             termino = sig$termino[i], variable = sig$variable[i], categoria = sig$categoria[i],
-            dependiente = op$dependiente, b = signif(sig$b[i], 4),
-            beta = round(sig$beta[i], 3))
+            referencia = if (cat) levels(d[[sig$variable[i]]])[1],
+            dependiente = op$dependiente, b = abs(sig$b[i]), beta = sig$beta[i])
     }))
   }
 

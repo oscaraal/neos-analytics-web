@@ -148,8 +148,8 @@ tecnica_prueba_t <- function(p) {
 interpretar_t <- function(f, alfa, grupos = NULL) {
   if (is.na(f$p)) return(NULL)
   clave <- if (f$p < alfa) "prueba_t.diferencia_significativa" else "prueba_t.diferencia_no_significativa"
-  aviso(clave, variable = f$variable, t = round(f$t, 2), gl = round(f$gl, 2), p = f$p,
-        d = round(f$d_cohen, 2), tamano = tamano_d(f$d_cohen))
+  aviso(clave, variable = f$variable, t = f$t, gl = round(f$gl, 2), p = f$p,
+        d = f$d_cohen, tamano = tamano_d(f$d_cohen))
 }
 
 # Cociente que vale NA cuando el denominador es cero (variable constante).

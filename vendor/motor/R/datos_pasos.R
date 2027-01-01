@@ -266,6 +266,33 @@ nombre_variable_valido <- function(nombre) {
 
 # ---------- Pasos ----------
 
+# Cambia los valores de una variable según las reglas {de, a, faltante}.
+recodificar_valores <- function(x, reglas, resto, filtro) {
+  de <- vapply(reglas, function(r) as.character(r$de %||% ""), character(1))
+  # Un valor nuevo marcado como faltante, o escrito como NA, deja el dato
+  # faltante (no la categoría de texto "NA").
+  a <- lapply(reglas, function(r) {
+    if (isTRUE(r$faltante)) return(NULL)
+    if (is.character(r$a) && length(r$a) == 1 && toupper(trimws(r$a)) %in% c("NA", "<NA>")) return(NULL)
+    r$a
+  })
+  texto_x <- as.character(x)
+  nuevo <- as.list(if (identical(resto, "faltante")) rep(NA, length(x)) else x)
+  cambiados <- 0L
+  for (k in seq_along(de)) {
+    i <- which(!is.na(texto_x) & mismo_texto(texto_x, de[k]))
+    if (length(i) == 0) next
+    valor <- a[[k]]
+    vacio <- is.null(valor) || (is.character(valor) && !nzchar(trimws(valor)))
+    for (j in i) nuevo[[j]] <- if (vacio) NA else valor
+    # Se cuentan solo los casos que pasan los filtros (los que se analizan).
+    cambiados <- cambiados + sum(filtro[i])
+  }
+  plano <- unlist(lapply(nuevo, function(v) if (is.null(v) || (length(v) == 1 && is.na(v))) NA else as.character(v)))
+  numeros <- suppressWarnings(as.numeric(plano))
+  list(valores = if (all(is.na(plano) | !is.na(numeros))) numeros else plano, cambiados = cambiados)
+}
+
 aplicar_paso <- function(nombre, paso) {
   df <- .neos$datos[[nombre]]
   filtro <- filtro_de(nombre) %||% rep(TRUE, nrow(df))
@@ -286,36 +313,22 @@ aplicar_paso <- function(nombre, paso) {
     # Como en Recodificar, se cuentan solo los casos que pasan los filtros.
     resumen <- list(variable = destino, validos = sum(!is.na(valores) & filtro), ausentes = sum(is.na(valores) & filtro))
   } else if (tipo == "recodificar") {
-    origen <- paso$variable %||% detener("pasos.falta_variable")
-    if (!origen %in% names(df)) detener("datos.variable_no_existe", variables = origen)
-    destino <- nombre_variable_valido(paso$nombre %||% origen)
-    x <- df[[origen]]
-    reglas <- paso$reglas %||% list()
-    de <- vapply(reglas, function(r) as.character(r$de %||% ""), character(1))
-    # Un valor nuevo marcado como faltante, o escrito como NA, deja el dato
-    # faltante (no la categoría de texto "NA").
-    a <- lapply(reglas, function(r) {
-      if (isTRUE(r$faltante)) return(NULL)
-      if (is.character(r$a) && length(r$a) == 1 && toupper(trimws(r$a)) %in% c("NA", "<NA>")) return(NULL)
-      r$a
-    })
-    texto_x <- as.character(x)
-    nuevo <- if (identical(paso$resto %||% "igual", "faltante")) rep(NA, length(x)) else as.list(x)
-    nuevo <- as.list(nuevo)
+    # Una variable, con el nombre de destino escrito, o varias con las mismas
+    # reglas: cada una se guarda con su nombre más el sufijo (sin sufijo, se
+    # reemplaza).
+    varias <- unlist(paso$variables)
+    origenes <- if (length(varias) > 0) unique(varias) else paso$variable %||% detener("pasos.falta_variable")
+    faltan <- setdiff(origenes, names(df))
+    if (length(faltan) > 0) detener("datos.variable_no_existe", variables = faltan)
+    destinos <- if (length(varias) > 0) paste0(origenes, trimws(paso$sufijo %||% "_r")) else paso$nombre %||% origenes
+    destinos <- vapply(destinos, nombre_variable_valido, character(1), USE.NAMES = FALSE)
     cambiados <- 0L
-    for (k in seq_along(de)) {
-      i <- which(!is.na(texto_x) & mismo_texto(texto_x, de[k]))
-      if (length(i) == 0) next
-      valor <- a[[k]]
-      vacio <- is.null(valor) || (is.character(valor) && !nzchar(trimws(valor)))
-      for (j in i) nuevo[[j]] <- if (vacio) NA else valor
-      # Se cuentan solo los casos que pasan los filtros (los que se analizan).
-      cambiados <- cambiados + sum(filtro[i])
+    for (i in seq_along(origenes)) {
+      r <- recodificar_valores(df[[origenes[i]]], paso$reglas %||% list(), paso$resto %||% "igual", filtro)
+      df[[destinos[i]]] <- r$valores
+      cambiados <- cambiados + r$cambiados
     }
-    plano <- unlist(lapply(nuevo, function(v) if (is.null(v) || (length(v) == 1 && is.na(v))) NA else as.character(v)))
-    numeros <- suppressWarnings(as.numeric(plano))
-    df[[destino]] <- if (all(is.na(plano) | !is.na(numeros))) numeros else plano
-    resumen <- list(variable = destino, cambiados = cambiados)
+    resumen <- list(variable = if (length(destinos) == 1) destinos else as.list(destinos), cambiados = cambiados)
   } else if (tipo == "imputar") {
     variables <- unlist(paso$variables)
     if (length(variables) == 0) detener("datos.sin_variables")

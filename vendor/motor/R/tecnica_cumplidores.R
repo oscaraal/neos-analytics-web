@@ -45,7 +45,7 @@ tecnica_cumplidores <- function(p) {
   list(casos = prep$casos, opciones = op,
        tablas = list(tabla("grupos", grupos), tabla("efectos", efectos)), graficos = list(),
        variables_nuevas = list(), avisos = avisos,
-       interpretacion = list(aviso("cumplidores.resumen", resultado = y_n, itt = round(itt, 3),
-                                   cumplimiento = round(cumplimiento * 100, 1), efecto = round(efecto, 3),
-                                   inferior = round(efecto - zc * ee_efecto, 3), superior = round(efecto + zc * ee_efecto, 3))))
+       interpretacion = list(aviso("cumplidores.resumen", resultado = y_n, itt = itt,
+                                   cumplimiento = round(cumplimiento * 100, 1), efecto = efecto,
+                                   inferior = efecto - zc * ee_efecto, superior = efecto + zc * ee_efecto)))
 }

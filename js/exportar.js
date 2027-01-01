@@ -23,6 +23,9 @@ const escaparXml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').r
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
 const escaparHtml = escaparXml;
 const FUENTE = 'Times New Roman';
+// El renglón resaltado en pantalla (el método de menor MAPE) sale igual fuera:
+// en negritas, con el mismo fondo.
+const FONDO_DESTACADO = 'F3F7FE';
 
 // ---------- Leer lo que está en pantalla ----------
 // Se exporta lo que el usuario ve: las mismas cifras con el mismo formato.
@@ -46,7 +49,7 @@ function leerTabla(nodo) {
   return {
     titulo: nodo.querySelector('.tabla-titulo')?.textContent || '',
     encabezados: tabla ? [...tabla.querySelectorAll('thead tr')].map(tr => leerFila(tr, true)) : [],
-    filas: tabla ? [...tabla.querySelectorAll('tbody tr')].map(tr => ({ celdas: leerFila(tr, false), total: tr.classList.contains('total') })) : [],
+    filas: tabla ? [...tabla.querySelectorAll('tbody tr')].map(tr => ({ celdas: leerFila(tr, false), total: tr.classList.contains('total'), destacada: tr.classList.contains('destacada') })) : [],
     vacia: nodo.querySelector('.tabla-vacia')?.textContent || null,
     nota: nodo.querySelector('.nota')?.textContent || null
   };
@@ -91,7 +94,7 @@ function tablaHtml(tb, numero = null) {
   anchosColumnas(tb);
   const tamPt = tb.tam / 2;
   const borde = '1px solid #000';
-  const celda = (c, k, ultimaFila, encabezado, primeraFila) => {
+  const celda = (c, k, ultimaFila, encabezado, primeraFila, destacada = false) => {
     const estilos = [`font-family:'${FUENTE}'`, `font-size:${tamPt}pt`, 'padding:2pt 6pt', 'vertical-align:top',
       `width:${(c.ancho / 20).toFixed(1)}pt`, 'white-space:nowrap',
       `text-align:${c.centrado ? 'center' : c.derecha ? 'right' : 'left'}`];
@@ -100,11 +103,12 @@ function tablaHtml(tb, numero = null) {
     if (!encabezado && ultimaFila) estilos.push(`border-bottom:${borde}`);
     const contenido = c.trozos.map(x => x.cursiva ? `<i>${escaparHtml(x.texto)}</i>` : escaparHtml(x.texto)).join('');
     const etiqueta = encabezado ? 'th' : 'td';
+    if (destacada) estilos.push(`background:#${FONDO_DESTACADO}`);
     const alinear = `text-align:${c.centrado ? 'center' : c.derecha ? 'right' : 'left'}`;
-    return `<${etiqueta}${c.abarca > 1 ? ` colspan="${c.abarca}"` : ''} width="${Math.round(c.ancho / 15)}" style="${estilos.join(';')};font-weight:normal"><p class="NeosTabla" style="${PARRAFO_FIJO};${alinear};font-family:'${FUENTE}';font-size:${tamPt}pt">${contenido}</p></${etiqueta}>`;
+    return `<${etiqueta}${c.abarca > 1 ? ` colspan="${c.abarca}"` : ''} width="${Math.round(c.ancho / 15)}" style="${estilos.join(';')};font-weight:normal"><p class="NeosTabla" style="${PARRAFO_FIJO};${alinear};font-family:'${FUENTE}';font-size:${tamPt}pt">${destacada ? `<b>${contenido}</b>` : contenido}</p></${etiqueta}>`;
   };
   const cab = tb.encabezados.map((f, i) => `<tr>${f.map((c, k) => celda(c, k, i === tb.encabezados.length - 1, true, i === 0)).join('')}</tr>`).join('');
-  const cuerpo = tb.filas.map((f, i) => `<tr>${f.celdas.map((c, k) => celda(c, k, i === tb.filas.length - 1, false, false)).join('')}</tr>`).join('');
+  const cuerpo = tb.filas.map((f, i) => `<tr>${f.celdas.map((c, k) => celda(c, k, i === tb.filas.length - 1, false, false, f.destacada)).join('')}</tr>`).join('');
   const p = (texto, extra = '') => `<p class="NeosTabla" style="${PARRAFO_FIJO};font-family:'${FUENTE}';font-size:12pt;margin:0 0 4pt;${extra}">${texto}</p>`;
   return [
     numero ? p(`<b>${escaparHtml(t('exportar.tabla_n', { n: numero }))}</b>`, 'margin-bottom:0') : '',
@@ -303,8 +307,8 @@ function tablaSvg(tb) {
     lienzo.font = `${cursiva ? 'italic ' : ''}${negrita ? 'bold ' : ''}13px ${fuente}`;
     return lienzo.measureText(texto).width;
   };
-  const medirTrozos = c => c.trozos.reduce((a, x) => a + medir(x.texto, x.cursiva), 0);
-  const filas = [...tb.encabezados.map(f => ({ celdas: f, encabezado: true })), ...tb.filas.map(f => ({ celdas: f.celdas, encabezado: false, total: f.total }))];
+  const medirTrozos = (c, negrita = false) => c.trozos.reduce((a, x) => a + medir(x.texto, x.cursiva, negrita), 0);
+  const filas = [...tb.encabezados.map(f => ({ celdas: f, encabezado: true })), ...tb.filas.map(f => ({ celdas: f.celdas, encabezado: false, total: f.total, destacada: f.destacada }))];
   const columnas = Math.max(...filas.map(f => f.celdas.reduce((a, c) => a + c.abarca, 0)));
   const relleno = 10;
   const anchos = Array(columnas).fill(0);
@@ -313,7 +317,7 @@ function tablaSvg(tb) {
     let k = 0;
     for (const c of f.celdas) {
       if (c.abarca === 1) {
-        anchos[k] = Math.max(anchos[k], medirTrozos(c) + 2 * relleno);
+        anchos[k] = Math.max(anchos[k], medirTrozos(c, f.destacada) + 2 * relleno);
         if (!f.encabezado && c.derecha) derecha[k] = true;
       }
       k += c.abarca;
@@ -372,11 +376,16 @@ function tablaSvg(tb) {
   const alto = 22;
   filas.forEach((f, i) => {
     let k = 0, x = margen;
+    if (f.destacada) {
+      const fondo = document.createElementNS(NS, 'rect');
+      Object.entries({ x: margen, y, width: anchoTabla, height: alto, fill: `#${FONDO_DESTACADO}` }).forEach(([a, v]) => fondo.setAttribute(a, v));
+      cuerpo.push(fondo);
+    }
     for (const c of f.celdas) {
       const w = anchos.slice(k, k + c.abarca).reduce((a, b) => a + b, 0);
       const alinear = c.abarca > 1 || c.centrado ? 'center' : (derecha[k] ? 'right' : 'left');
       const tx = alinear === 'right' ? x + w - relleno : alinear === 'center' ? x + w / 2 : x + relleno;
-      cuerpo.push(texto(c.trozos, tx, y + 15, alinear, f.total ? 'font-weight:bold' : ''));
+      cuerpo.push(texto(c.trozos, tx, y + 15, alinear, f.total || f.destacada ? 'font-weight:bold' : ''));
       x += w; k += c.abarca;
     }
     y += alto;
@@ -549,13 +558,13 @@ function anchosColumnas(tb) {
 function tablaXml(tb) {
   const anchos = anchosColumnas(tb);
   const borde = (lado, si) => si ? `<w:${lado} w:val="single" w:sz="6" w:space="0" w:color="000000"/>` : `<w:${lado} w:val="nil"/>`;
-  const filaXml = (celdas, { arriba = false, abajo = false, encabezado = false } = {}) => `<w:tr>${encabezado ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${celdas.map(c =>
-    `<w:tc><w:tcPr>${c.ancho ? `<w:tcW w:w="${c.ancho}" w:type="dxa"/>` : ''}${c.abarca > 1 ? `<w:gridSpan w:val="${c.abarca}"/>` : ''}<w:tcBorders>${borde('top', arriba)}${borde('left', false)}${borde('bottom', abajo)}${borde('right', false)}</w:tcBorders></w:tcPr>${
-      parrafoXml(c.trozos.length ? c.trozos.map(x => runXml(x.texto, { cursiva: x.cursiva, tam: tb.tam })).join('') : runXml('', { tam: tb.tam }),
+  const filaXml = (celdas, { arriba = false, abajo = false, encabezado = false, destacada = false } = {}) => `<w:tr>${encabezado ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${celdas.map(c =>
+    `<w:tc><w:tcPr>${c.ancho ? `<w:tcW w:w="${c.ancho}" w:type="dxa"/>` : ''}${c.abarca > 1 ? `<w:gridSpan w:val="${c.abarca}"/>` : ''}<w:tcBorders>${borde('top', arriba)}${borde('left', false)}${borde('bottom', abajo)}${borde('right', false)}</w:tcBorders>${destacada ? `<w:shd w:val="clear" w:color="auto" w:fill="${FONDO_DESTACADO}"/>` : ''}</w:tcPr>${
+      parrafoXml(c.trozos.length ? c.trozos.map(x => runXml(x.texto, { cursiva: x.cursiva, negrita: destacada, tam: tb.tam })).join('') : runXml('', { tam: tb.tam }),
         { alinear: c.centrado ? 'center' : c.derecha ? 'right' : 'left', antes: 0, despues: 0 })}</w:tc>`).join('')}</w:tr>`;
   const filas = [
     ...tb.encabezados.map((f, i) => filaXml(f, { arriba: i === 0, abajo: i === tb.encabezados.length - 1, encabezado: true })),
-    ...tb.filas.map((f, i) => filaXml(f.celdas, { abajo: i === tb.filas.length - 1 }))
+    ...tb.filas.map((f, i) => filaXml(f.celdas, { abajo: i === tb.filas.length - 1, destacada: f.destacada }))
   ];
   const total = anchos.reduce((a, b) => a + b, 0);
   return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${anchos.map(a => `<w:gridCol w:w="${a}"/>`).join('')}</w:tblGrid>${filas.join('')}</w:tbl>`;

@@ -61,7 +61,7 @@ tecnica_tamano_muestra <- function(p) {
         n <- num("casos")
         e <- za * s / sqrt(n) * fpc(n)
         agregar("margen_error_media", e)
-        interpretacion <- list(aviso("planeacion.media_margen", n = n, margen = round(e, 3), confianza = conf * 100))
+        interpretacion <- list(aviso("planeacion.media_margen", n = n, margen = e, confianza = conf * 100))
       }
       agregar("desviacion_supuesta", s)
     },
@@ -77,7 +77,7 @@ tecnica_tamano_muestra <- function(p) {
         n <- num("casos")
         d <- (za + zb) * s * sqrt(2 / n)
         agregar("efecto_minimo", d); agregar("d_cohen", d / s)
-        interpretacion <- list(aviso("planeacion.dos_medias_efecto", n = n, diferencia = round(d, 3), potencia = pot * 100))
+        interpretacion <- list(aviso("planeacion.dos_medias_efecto", n = n, diferencia = d, potencia = pot * 100))
       }
       agregar("desviacion_supuesta", s)
     },

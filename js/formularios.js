@@ -181,6 +181,11 @@ export function armarPeticion(spec, estado, base) {
       v = v.filter(par => par.every(x => vigentes.has(x)));
       if (v.length === 0) continue;
     }
+    if (c.tipo === 'subconjunto') {
+      const vigentes = new Set(variablesDe(estado, c.depende_de));
+      v = v.filter(x => vigentes.has(x));
+      if (v.length === 0) continue;
+    }
     if (c.tipo === 'categorias') {
       // Solo cuenta si se eligió el número exacto que pide el campo.
       if (v.length !== (c.unico ? 1 : c.cuantas)) continue;
@@ -458,12 +463,32 @@ export class Formulario {
       if (c.tipo === 'agrupar') { this.dibujarAgrupar(c, caja); continue; }
       if (c.tipo === 'casos_nuevos') { this.dibujarCasosNuevos(c, caja); continue; }
       if (c.tipo === 'pares') { this.dibujarPares(c, caja); continue; }
+      if (c.tipo === 'subconjunto') { this.dibujarSubconjunto(c, caja); continue; }
       const variable = this.estado.campos[c.depende_de]?.[0];
       const categorias = variable ? this.porNombre.get(variable).categorias : [];
       this.estado.valores[c.id] = (this.estado.valores[c.id] || []).filter(x => categorias.includes(x));
       this.dibujarCategorias(c, caja, categorias);
     }
     this.actualizarVisibles();
+  }
+
+  // Casillas con las variables de unos recuadros que tienen más de dos valores
+  // (las covariables que se mueven en los escenarios).
+  dibujarSubconjunto(c, caja) {
+    const vars = [...new Set(variablesDe(this.estado, c.depende_de))].filter(n => (this.porNombre.get(n)?.categorias.length ?? 0) === 0 || this.porNombre.get(n).categorias.length > 2);
+    this.estado.valores[c.id] = (this.estado.valores[c.id] || []).filter(x => vars.includes(x));
+    const casillas = vars.map(n => {
+      const entrada = el('input', { type: 'checkbox', value: n, checked: this.estado.valores[c.id].includes(n) });
+      entrada.addEventListener('change', () => {
+        const puestas = new Set(this.estado.valores[c.id]);
+        entrada.checked ? puestas.add(n) : puestas.delete(n);
+        this.estado.valores[c.id] = vars.filter(x => puestas.has(x));
+        this.alCambiar({ recalcular: true });
+      });
+      return el('label', { class: 'casilla' }, entrada, n);
+    });
+    caja.replaceChildren(el('div', { class: 'campo-titulo' }, local(c.titulo)), ...casillas,
+      el('div', { class: 'ayuda-campo' }, local(vars.length ? c.ayuda : c.sin_variable)));
   }
 
   // Interacciones: se eligen dos variables de los recuadros y se agregan a la
@@ -728,7 +753,7 @@ export class Formulario {
         entrada.classList.toggle('invalida', !bien);
         mensaje.hidden = bien;
         if (!bien) return;
-        this.estado.valores[c.id] = [...new Set(partes)].sort((a, b) => a - b);
+        this.estado.valores[c.id] = c.conservar_orden ? partes : [...new Set(partes)].sort((a, b) => a - b);
         this.alCambiar({ recalcular: true });
       });
       caja.append(entrada, mensaje);
@@ -797,7 +822,7 @@ export class Formulario {
       });
       contar();
       caja.append(area, el('div', { class: 'fila-palabras' }, cuenta, restaurar));
-    } else if (c.tipo === 'agrupar' || c.tipo === 'casos_nuevos' || c.tipo === 'pares') {
+    } else if (c.tipo === 'agrupar' || c.tipo === 'casos_nuevos' || c.tipo === 'pares' || c.tipo === 'subconjunto') {
       this.dependientes.push({ c, caja });
       return caja;
     } else if (c.tipo === 'categorias' || c.tipo === 'referencias') {

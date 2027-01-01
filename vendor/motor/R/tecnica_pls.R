@@ -100,10 +100,10 @@ tecnica_pls <- function(p) {
     diferencias, resumen_boot(np + nl + ni + nt + ne + seq_len(nrow(diferencias))), row.names = NULL) else NULL
   if (!is.null(diferencias_tab)) names(diferencias_tab)[names(diferencias_tab) == "original"] <- "diferencia"
 
-  tablas <- list(tabla("fiabilidad", est$fiabilidad), tabla("cargas", cargas), tabla("fornell_larcker", est$fornell),
-                 tabla("htmt", est$htmt), tabla("trayectorias", trayectorias), tabla("r2", est$r2),
+  tablas <- list(tabla("fiabilidad", est$fiabilidad), tabla("cargas", cargas), tabla("fornell_larcker", est$fornell, de_datos = seq_along(est$fornell)[-1]),
+                 tabla("htmt", est$htmt, de_datos = seq_along(est$htmt)[-1]), tabla("trayectorias", trayectorias), tabla("r2", est$r2),
                  tabla("efectos_totales", totales), tabla("vif_internos", est$vif_internos),
-                 tabla("cargas_cruzadas", est$cruzadas))
+                 tabla("cargas_cruzadas", est$cruzadas, de_datos = seq_along(est$cruzadas)[-(1:2)]))
   if (!is.null(indirectos)) tablas <- c(tablas, list(tabla("efectos_indirectos", indirectos)))
   if (!is.null(especificos_tab)) tablas <- c(tablas, list(tabla("indirectos_especificos", especificos_tab)))
   if (!is.null(diferencias_tab)) tablas <- c(tablas, list(tabla("diferencias_trayectorias", diferencias_tab)))
@@ -134,8 +134,8 @@ tecnica_pls <- function(p) {
     tr <- trayectorias[i, ]
     sig <- tr$ic_inferior > 0 | tr$ic_superior < 0
     aviso(if (sig) "pls.trayectoria_significativa" else "pls.trayectoria_no_significativa",
-          desde = tr$desde, hacia = tr$hacia, beta = round(tr$original, 3), ic_inferior = round(tr$ic_inferior, 3),
-          ic_superior = round(tr$ic_superior, 3))
+          desde = tr$desde, hacia = tr$hacia, beta = tr$original, ic_inferior = tr$ic_inferior,
+          ic_superior = tr$ic_superior)
   })
   interpretacion <- c(interpretacion, lapply(seq_len(nrow(est$r2)), function(i) {
     aviso("pls.varianza_explicada", constructo = est$r2$constructo[i], r2 = est$r2$r2[i],

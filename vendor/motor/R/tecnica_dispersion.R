@@ -42,8 +42,8 @@ tecnica_dispersion <- function(p) {
     f <- ajuste[i, ]
     if (is.na(f$r)) return(aviso("dispersion.sin_ajuste", grupo = f$grupo))
     aviso(if (f$grupo == "todos") "dispersion.recta" else "dispersion.recta_grupo",
-          y = y_nombre, x = x_nombre, grupo = f$grupo, a = round(f$a, 3), signo = if (f$b < 0) "−" else "+",
-          b = round(abs(f$b), 3), r = round(f$r, 3), p = f$p)
+          y = y_nombre, x = x_nombre, grupo = f$grupo, a = f$a, signo = if (f$b < 0) "−" else "+",
+          b = abs(f$b), r = f$r, p = f$p)
   })
   # Una muestra fija de 5,000 puntos basta para el gráfico; la recta usa todos.
   if (nrow(puntos) > 5000) puntos <- puntos[round(seq(1, nrow(puntos), length.out = 5000)), , drop = FALSE]

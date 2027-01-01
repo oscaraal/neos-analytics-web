@@ -55,13 +55,13 @@ tecnica_ji_cuadrada <- function(p) {
   p_val <- pruebas$p[1]
   clave <- if (p_val < op$alfa) "ji_cuadrada.asociacion_significativa" else "ji_cuadrada.asociacion_no_significativa"
   destacadas <- contingencia[abs(contingencia$residuo_ajustado) > 1.96, 1:2]
-  interpretacion <- list(aviso(clave, fila = variables[1], columna = variables[2], ji2 = round(ji2, 3),
-                               gl = gl, p = p_val, v = round(v, 3), tamano = tamano_v(v, min(dim(obs)) - 1)))
+  interpretacion <- list(aviso(clave, fila = variables[1], columna = variables[2], ji2 = ji2,
+                               gl = gl, p = p_val, v = v, tamano = tamano_v(v, min(dim(obs)) - 1)))
   if (p_val < op$alfa && nrow(destacadas) > 0) {
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(destacadas)), function(i) {
       fila <- contingencia[abs(contingencia$residuo_ajustado) > 1.96, ][i, ]
       aviso(if (fila$residuo_ajustado > 0) "ji_cuadrada.celda_mas" else "ji_cuadrada.celda_menos",
-            fila = fila[[1]], columna = fila[[2]], residuo = round(fila$residuo_ajustado, 2))
+            fila = fila[[1]], columna = fila[[2]], residuo = fila$residuo_ajustado)
     }))
   }
   tablas <- list(tabla("contingencia", contingencia), tabla("pruebas", pruebas), tabla("efecto", efecto))

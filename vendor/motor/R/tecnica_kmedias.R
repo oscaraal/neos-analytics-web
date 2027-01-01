@@ -104,7 +104,7 @@ tecnica_kmedias <- function(p) {
     avisos <- c(avisos, list(aviso("kmedias.bic_en_limite", hasta = max(rango))))
   }
   if (op$estabilidad > 0 && k > 1 && !is.na(fila_k$estabilidad) && fila_k$estabilidad < op$umbral_estabilidad) {
-    avisos <- c(avisos, list(aviso("kmedias.inestable", grupos = k, ari = round(fila_k$estabilidad, 2),
+    avisos <- c(avisos, list(aviso("kmedias.inestable", grupos = k, ari = fila_k$estabilidad,
                                    umbral = op$umbral_estabilidad)))
   }
   if (k > 1 && km$ifault != 0) {
@@ -123,8 +123,8 @@ tecnica_kmedias <- function(p) {
       tabla("codo", codo),
       tabla("criterios", criterios),
       tabla("tamanos", perfil$tamanos),
-      tabla("centros_estandarizados", perfil$centros),
-      tabla("medias", perfil$medias)
+      tabla("centros_estandarizados", perfil$centros, de_datos = 1 + seq_len(ncol(x))),
+      tabla("medias", perfil$medias, de_datos = 1 + seq_len(ncol(x)))
     ),
     graficos = list(
       grafico("codo", "linea", "codo", x = "grupos", y = "scd", marcar = k),

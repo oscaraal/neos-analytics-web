@@ -31,7 +31,7 @@ tecnica_comparar_agrupaciones <- function(p) {
   nivel <- if (is.na(ari)) "agrupaciones.sin_dato" else if (ari >= 0.9) "agrupaciones.casi_igual" else if (ari >= 0.65) "agrupaciones.alta" else
     if (ari >= 0.3) "agrupaciones.moderada" else "agrupaciones.baja"
   list(casos = prep$casos, opciones = op,
-       tablas = list(tabla("coincidencia", medidas), tabla("cruzada", cruzada)), graficos = list(),
+       tablas = list(tabla("coincidencia", medidas), tabla("cruzada", cruzada, de_datos = seq_along(cruzada))), graficos = list(),
        variables_nuevas = list(), avisos = list(),
-       interpretacion = list(aviso(nivel, a = v[1], b = v[2], ari = round(ari, 3))))
+       interpretacion = list(aviso(nivel, a = v[1], b = v[2], ari = ari)))
 }

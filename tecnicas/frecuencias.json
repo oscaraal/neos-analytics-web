@@ -226,7 +226,8 @@
               "en": "Wald confidence interval (p ± z·SE)."
             }
           }
-        }
+        },
+        "perdidos_en_valor": true
       },
       "pesos": {
         "titulo": {

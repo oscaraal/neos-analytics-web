@@ -180,17 +180,24 @@ tecnica_descriptivos <- function(p) {
   )
 }
 
-describir <- function(x, percentiles, cuartiles = "spss") {
+# Percentiles de SPSS y Minitab (tipo 6) o lineales, los de Excel y pandas
+# (tipo 7). Con pocos casos el tipo 6 no extrapola: queda en el mínimo o el
+# máximo.
+cuantiles <- function(x, probabilidades, cuartiles = "spss") {
   if (!cuartiles %in% c("spss", "lineal")) detener("contrato.valor_invalido", opcion = "cuartiles", valor = cuartiles)
+  if (length(x) == 0) return(rep(NA_real_, length(probabilidades)))
+  q <- stats::quantile(x, probabilidades, type = if (cuartiles == "lineal") 7 else 6, names = FALSE)
+  pmin(pmax(q, min(x)), max(x))
+}
+
+describir <- function(x, percentiles, cuartiles = "spss") {
   perdidos <- sum(is.na(x))
   x <- x[!is.na(x)]
   n <- length(x)
   m <- if (n > 0) mean(x) else NA_real_
   de <- if (n > 1) stats::sd(x) else NA_real_
   forma <- asimetria_curtosis(x)
-  pc <- if (n > 0) stats::quantile(x, percentiles, type = if (cuartiles == "lineal") 7 else 6, names = FALSE) else rep(NA_real_, length(percentiles))
-  # Con pocos casos el tipo 6 no extrapola: queda en el mínimo o el máximo.
-  pc <- pmin(pmax(pc, if (n > 0) min(x) else NA), if (n > 0) max(x) else NA)
+  pc <- cuantiles(x, percentiles, cuartiles)
   r <- data.frame(
     validos = n, perdidos = perdidos, media = m,
     error_estandar = if (n > 1) de / sqrt(n) else NA_real_, de = de,

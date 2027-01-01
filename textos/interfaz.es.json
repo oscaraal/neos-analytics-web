@@ -918,5 +918,9 @@
   "valor.regresion_tendencia": "Regresión con tendencia",
   "valor.tramo_n": "Cambio de pendiente después del periodo {n}",
   "valor.atipico_n": "Periodo atípico {n}",
-  "valor.arrastre_n": "Publicidad acumulada: {n}"
+  "valor.arrastre_n": "Publicidad acumulada: {n}",
+  "paso.desc.recodificar_varias": "Recodificar {n} variables: {variables}",
+  "paso.recodificar_otras": "Usar las mismas reglas en otras variables (opcional)",
+  "paso.recodificar_otras_ayuda": "Para marcar varias seguidas, marque la primera y, con la tecla Mayúsculas, la última. La lista de valores junta los de todas.",
+  "paso.sufijo": "Terminación de las variables nuevas (vacía, se reemplazan)"
 }

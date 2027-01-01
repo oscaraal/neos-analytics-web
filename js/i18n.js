@@ -68,7 +68,7 @@ export function numero(x, decimales = 3) {
 
 export function entero(x) {
   if (x === null || x === undefined) return '';
-  return typeof x === 'number' ? Math.round(x).toLocaleString('en-US') : String(x);
+  return typeof x === 'number' ? numero(Math.round(x), 0) : String(x);
 }
 
 // Valor p en APA: sin cero inicial, tres decimales, "< .001" si es menor.
@@ -99,10 +99,11 @@ function lista(valores) {
   return `${v.slice(0, -1).join(', ')} ${y} ${v[v.length - 1]}`;
 }
 
-// Un número dentro de una frase: entero tal cual; si no, tres decimales, o
-// dos cuando el tercero es cero (0.70, 32,881.605).
+// Un número dentro de una frase: entero tal cual; un criterio de uno o dos
+// decimales (0.40, 2.50), con dos; lo calculado, con los tres de las tablas.
 function numeroSuelto(x) {
-  return Number.isInteger(x) ? entero(x) : numero(x, 3).replace(/(\.\d\d)0$/, '$1');
+  if (Number.isInteger(x)) return entero(x);
+  return numero(x, Math.abs(x * 100 - Math.round(x * 100)) < 1e-9 ? 2 : 3);
 }
 
 // ----- Avisos e interpretación del motor -----
@@ -133,7 +134,7 @@ export function mensaje({ clave, valores = {} }) {
     if (v === undefined || v === null) return '';
     if (formato === 'a') return nivel(v);
     // {x:a3}: coeficiente que no pasa de 1 (alfa de Cronbach), tres decimales sin cero inicial.
-    if (formato === 'a3' && typeof v === 'number') return v.toFixed(3).replace(/^(-?)0\./, '$1.');
+    if (formato === 'a3' && typeof v === 'number') return numero(v, 3).replace(/^(−?)0\./, '$1.');
     // {x:.2}: número con esos decimales fijos.
     if (formato && formato.startsWith('.') && typeof v === 'number') {
       const x = numero(v, Number(formato.slice(1)));

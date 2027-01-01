@@ -59,7 +59,7 @@ tecnica_correspondencias <- function(p) {
                                explicada = sum(resumen$proporcion[seq_len(dims)])),
                          aviso(if (total$valor[4] < op$alfa) "ji_cuadrada.asociacion_significativa" else
                            "ji_cuadrada.asociacion_no_significativa", fila = variables[1], columna = variables[2],
-                           ji2 = round(ji2, 2), gl = gl, p = total$valor[4], v = round(sqrt(sum(inercia) / (min(dim(nt)) - 1)), 2),
+                           ji2 = ji2, gl = gl, p = total$valor[4], v = sqrt(sum(inercia) / (min(dim(nt)) - 1)),
                            tamano = tamano_v(sqrt(sum(inercia) / (min(dim(nt)) - 1)), min(dim(nt)) - 1)))
   list(casos = prep$casos, opciones = op,
        tablas = list(tabla("resumen", resumen), tabla("total", total), tabla("puntos", pts)),
@@ -117,7 +117,7 @@ tecnica_mds <- function(p) {
   if (any(ev < -1e-8)) avisos <- c(avisos, list(aviso("mds.valores_negativos")))
   clave <- if (estres <= .05) "mds.ajuste_excelente" else if (estres <= .10) "mds.ajuste_buena" else
     if (estres <= .20) "mds.ajuste_regular" else "mds.ajuste_mala"
-  interpretacion <- list(aviso(clave, estres = round(estres, 3), r2 = round(r2, 3),
+  interpretacion <- list(aviso(clave, estres = estres, r2 = r2,
                                dimensiones = dims))
   if (op$entrada == "atributos") {
     # Vectores de atributos para el mapa: correlación de cada atributo con
