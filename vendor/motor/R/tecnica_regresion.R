@@ -8,13 +8,18 @@
 # tolerancia y VIF), los índices de condición, los diagnósticos de los
 # residuos (normalidad, Breusch-Pagan, White, Durbin-Watson y
 # Breusch-Godfrey), los casos atípicos e influyentes, y los pronósticos con
-# su intervalo de confianza y de predicción si se piden.
+# su intervalo de confianza y de predicción si se piden. Admite un segundo
+# bloque de predictoras, interacciones y cuadrados, con el cambio en R² de
+# cada bloque, y errores estándar robustos HC3 (Long y Ervin, 2000).
 
 tecnica_regresion <- function(p) {
   op <- combinar_opciones("regresion", p$opciones)
   if (is.null(op$dependiente)) detener("contrato.falta_opcion", opcion = "dependiente")
   predictoras <- unlist(p$variables)
   if (length(predictoras) == 0) detener("datos.sin_variables")
+  bloque_2 <- setdiff(unlist(op$bloque_2), predictoras)
+  predictoras <- c(predictoras, bloque_2)
+  if (!op$errores %in% c("clasicos", "hc3")) detener("contrato.valor_invalido", opcion = "errores", valor = op$errores)
   if (op$dependiente %in% predictoras) detener("regresion.dependiente_es_predictora", variable = op$dependiente)
   prep <- preparar_casos(p$datos, c(op$dependiente, predictoras), p$faltantes %||% "lista", numericas = FALSE)
   d <- prep$datos
@@ -60,7 +65,22 @@ tecnica_regresion <- function(p) {
     predictoras <- sel$elegidas
     categoricas <- intersect(categoricas, predictoras)
   }
-  f <- stats::reformulate(paste0("`", predictoras, "`"), response = paste0("`", op$dependiente, "`"))
+  bloque_2 <- intersect(bloque_2, predictoras)
+  bloque_1 <- setdiff(predictoras, bloque_2)
+  # Interacciones: pares de predictoras que siguen en el modelo, en el orden
+  # en que entraron. Cuadrados: los de las numéricas con más de dos valores.
+  comillas <- function(v) if (length(v)) paste0("`", v, "`") else character(0)
+  pares <- lapply(op$interacciones, function(x) { x <- unlist(x); x[order(match(x, predictoras))] })
+  pares <- unique(Filter(function(x) length(x) == 2 && x[1] != x[2] && all(x %in% predictoras), pares))
+  al_cuadrado <- if (isTRUE(op$cuadrados)) predictoras[vapply(predictoras, function(v) is.numeric(d[[v]]) && length(unique(d[[v]])) > 2, logical(1))] else character(0)
+  terminos_bloque <- list(bloque_1 = comillas(bloque_1), bloque_2 = comillas(bloque_2),
+                          interacciones = vapply(pares, function(x) paste(comillas(x), collapse = ":"), character(1)),
+                          cuadrados = if (length(al_cuadrado)) paste0("I(", comillas(al_cuadrado), "^2)") else character(0))
+  nombres_bloque <- list(bloque_1 = bloque_1, bloque_2 = bloque_2,
+                         interacciones = vapply(pares, paste, character(1), collapse = " \u00d7 "),
+                         cuadrados = if (length(al_cuadrado)) paste0(al_cuadrado, "\u00b2") else character(0))
+  usados <- names(terminos_bloque)[lengths(terminos_bloque) > 0]
+  f <- stats::reformulate(unlist(terminos_bloque[usados]), response = comillas(op$dependiente))
   m <- stats::lm(f, data = d)
   x <- stats::model.matrix(m)
   if (any(is.na(stats::coef(m)))) {
@@ -86,6 +106,17 @@ tecnica_regresion <- function(p) {
                       f = c(f_val, NA, NA), p = c(stats::pf(f_val, gl_reg, gl_res, lower.tail = FALSE), NA, NA))
   ct <- s$coefficients
   ic <- stats::confint(m, level = op$confianza)
+  # Errores robustos HC3: con ellos se calculan EE, t, p, intervalos y las
+  # pruebas de Wald; los coeficientes no cambian.
+  robustos <- op$errores == "hc3"
+  covarianza <- if (robustos) covarianza_hc3(x, e) else stats::vcov(m)
+  if (robustos) {
+    if (any(!is.finite(covarianza))) detener("regresion.robustos_no_calculables")
+    ct[, 2] <- sqrt(diag(covarianza))
+    ct[, 3] <- ct[, 1] / ct[, 2]
+    ct[, 4] <- 2 * stats::pt(-abs(ct[, 3]), gl_res)
+    ic <- ct[, 1] + outer(ct[, 2], c(-1, 1) * stats::qt(1 - (1 - op$confianza) / 2, gl_res))
+  }
   de_x <- apply(x, 2, stats::sd)
   beta <- ct[, 1] * de_x / stats::sd(y)
   beta[1] <- NA
@@ -103,13 +134,54 @@ tecnica_regresion <- function(p) {
   # Cada término dice de qué variable sale y, si es ficticia, qué categoría
   # compara contra la de referencia.
   asignacion <- attr(x, "assign")
+  # Los términos después de las predictoras son interacciones y cuadrados.
   coeficientes$variable <- c(NA, predictoras[asignacion[-1]])
+  parte <- function(v) if (v %in% categoricas) paste0(v, ": ", levels(droplevels(d[[v]]))[-1]) else v
+  # lm() ordena los términos por grado: los cuadrados van antes que las interacciones.
+  extras <- c(lapply(nombres_bloque$cuadrados, identity),
+              lapply(pares, function(x) as.vector(outer(parte(x[1]), parte(x[2]), paste, sep = " \u00d7 "))))
+  for (i in seq_along(extras)) coeficientes$termino[asignacion == length(predictoras) + i] <- extras[[i]]
   coeficientes$categoria <- NA_character_
   for (j in which(coeficientes$variable %in% categoricas)) {
     coeficientes$categoria[j] <- substring(coeficientes$termino[j], nchar(coeficientes$variable[j]) + 1)
   }
   coeficientes <- coeficientes[, c("termino", "variable", "categoria", setdiff(names(coeficientes),
                                                                               c("termino", "variable", "categoria")))]
+
+  # Bloques: cada modelo contra el anterior, con la F del cambio en R².
+  bloques_tab <- NULL
+  if (length(usados) > 1) {
+    anterior <- NULL
+    bloques_tab <- do.call(rbind, lapply(seq_along(usados), function(i) {
+      mi <- if (i == length(usados)) m else
+        stats::lm(stats::reformulate(unlist(terminos_bloque[usados[seq_len(i)]]), response = comillas(op$dependiente)), data = d)
+      si <- summary(mi)
+      sc0 <- if (is.null(anterior)) sc_tot else sum(stats::residuals(anterior)^2)
+      gl0 <- if (is.null(anterior)) n - 1 else anterior$df.residual
+      sci <- sum(stats::residuals(mi)^2)
+      g1 <- gl0 - mi$df.residual
+      fc <- ((sc0 - sci) / g1) / (sci / mi$df.residual)
+      fila <- data.frame(bloque = usados[i], variables = paste(nombres_bloque[[usados[i]]], collapse = ", "), r2 = si$r.squared,
+                         r2_ajustada = si$adj.r.squared, cambio_r2 = (sc0 - sci) / sc_tot, f_cambio = fc, gl1 = g1,
+                         gl2 = mi$df.residual, p_cambio = stats::pf(fc, g1, mi$df.residual, lower.tail = FALSE))
+      anterior <<- mi
+      fila
+    }))
+  }
+  # Wald: todos los coeficientes de una interacción valen cero a la vez, con la
+  # covarianza elegida (clásica o HC3), y todas las interacciones juntas.
+  wald_tab <- NULL
+  if (length(pares) > 0) {
+    desde <- length(predictoras) + length(al_cuadrado)
+    probar <- function(nombre, cols) {
+      b <- stats::coef(m)[cols]
+      w <- drop(t(b) %*% solve(covarianza[cols, cols, drop = FALSE], b))
+      q <- length(cols)
+      data.frame(interaccion = nombre, ji2 = w, f = w / q, gl1 = q, gl2 = gl_res, p = stats::pf(w / q, q, gl_res, lower.tail = FALSE))
+    }
+    wald_tab <- do.call(rbind, lapply(seq_along(pares), function(k) probar(nombres_bloque$interacciones[k], which(asignacion == desde + k))))
+    if (length(pares) > 1) wald_tab <- rbind(wald_tab, probar("todas", which(asignacion > desde)))
+  }
 
   # Índices de condición de Belsley con las columnas escaladas a longitud 1,
   # constante incluida (los de SPSS).
@@ -212,6 +284,8 @@ tecnica_regresion <- function(p) {
         row.names = NULL, stringsAsFactors = FALSE))))
   }
   if (!is.null(pasos_tab)) tablas <- c(list(tabla("pasos", pasos_tab)), tablas)
+  if (!is.null(bloques_tab)) tablas <- c(tablas, list(tabla("bloques", bloques_tab)))
+  if (!is.null(wald_tab)) tablas <- c(tablas, list(tabla("wald", wald_tab)))
 
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
@@ -226,12 +300,17 @@ tecnica_regresion <- function(p) {
                                                      total = nrow(casos_tab) + recortados)))
   if (n / k < op$casos_por_predictora) avisos <- c(avisos, list(aviso("regresion.pocos_casos_por_predictora",
                                                                         razon = round(n / k, 1), minimo = op$casos_por_predictora)))
-  altos <- coeficientes$termino[!is.na(coeficientes$vif) & coeficientes$vif > op$umbral_vif]
+  # Una predictora con interacción o cuadrado no tiene un solo efecto "con lo
+  # demás constante", y su VIF es alto por construcción: ni la frase ni el
+  # aviso de colinealidad le aplican.
+  solas <- !is.na(coeficientes$variable) & !coeficientes$variable %in% c(unlist(pares), al_cuadrado)
+  altos <- coeficientes$termino[solas & !is.na(coeficientes$vif) & coeficientes$vif > op$umbral_vif]
   if (length(altos) > 0) avisos <- c(avisos, list(aviso("regresion.vif_alto", variables = altos, umbral = op$umbral_vif)))
-  if (max(condicion$indice_condicion) > 30) avisos <- c(avisos, list(aviso("regresion.condicion_alta",
+  if (length(extras) == 0 && max(condicion$indice_condicion) > 30) avisos <- c(avisos, list(aviso("regresion.condicion_alta",
                                                                            indice = round(max(condicion$indice_condicion), 1))))
   if (isTRUE(!is.null(sw) && sw$p.value < op$alfa) || isTRUE(ks$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.residuos_no_normales")))
-  if (isTRUE(stats::pchisq(bp, k, lower.tail = FALSE) < op$alfa)) avisos <- c(avisos, list(aviso("regresion.heterocedasticidad")))
+  if (isTRUE(stats::pchisq(bp, k, lower.tail = FALSE) < op$alfa)) avisos <- c(avisos, list(aviso(
+    if (robustos) "regresion.heterocedasticidad_robusta" else "regresion.heterocedasticidad")))
   if (isTRUE(bg$p < op$alfa)) avisos <- c(avisos, list(aviso("regresion.autocorrelacion_orden", dw = round(dw, 2))))
   if (nrow(casos_tab) > 0) avisos <- c(avisos, list(aviso("regresion.casos_marcados", casos = nrow(casos_tab) + recortados,
                                                           umbral = op$umbral_residuo)))
@@ -240,7 +319,16 @@ tecnica_regresion <- function(p) {
   interpretacion <- list(aviso(if (p_mod < op$alfa) "regresion.modelo_significativo" else "regresion.modelo_no_significativo",
                                dependiente = op$dependiente, r2 = s$r.squared, f = round(f_val, 2),
                                gl1 = gl_reg, gl2 = gl_res, p = p_mod))
-  sig <- coeficientes[-1, ][coeficientes$p[-1] < op$alfa, ]
+  if (!is.null(bloques_tab)) interpretacion <- c(interpretacion, lapply(seq_len(nrow(bloques_tab))[-1], function(i) {
+    aviso(if (bloques_tab$p_cambio[i] < op$alfa) "regresion.bloque_mejora" else "regresion.bloque_no_mejora",
+          bloque = bloques_tab$bloque[i], cambio = bloques_tab$cambio_r2[i], f = round(bloques_tab$f_cambio[i], 2),
+          gl1 = bloques_tab$gl1[i], gl2 = bloques_tab$gl2[i], p = bloques_tab$p_cambio[i])
+  }))
+  for (i in seq_along(pares)) interpretacion <- c(interpretacion, list(
+    aviso(if (wald_tab$p[i] < op$alfa) "regresion.interaccion" else "regresion.sin_interaccion", variable = pares[[i]][1],
+          moderadora = pares[[i]][2], dependiente = op$dependiente, f = round(wald_tab$f[i], 2), gl1 = wald_tab$gl1[i],
+          gl2 = wald_tab$gl2[i], p = wald_tab$p[i])))
+  sig <- coeficientes[solas & coeficientes$p < op$alfa, ]
   if (nrow(sig) > 0) {
     sig <- sig[order(-abs(sig$beta)), ]
     interpretacion <- c(interpretacion, lapply(seq_len(nrow(sig)), function(i) {
@@ -268,6 +356,16 @@ tecnica_regresion <- function(p) {
                        grafico("qq_residuos", "dispersion", "qq_residuos", x = "teorico", y = "observado",
                                rectas = "qq_residuos_rectas")),
        variables_nuevas = variables_nuevas, avisos = avisos, interpretacion = interpretacion)
+}
+
+# Covarianza HC3 (MacKinnon y White, 1985): (X'X)^-1 X' diag(e² / (1 - h)²) X
+# (X'X)^-1, la de sandwich::vcovHC(type = "HC3") y cov_type = "HC3" de statsmodels.
+covarianza_hc3 <- function(x, e) {
+  xxi <- solve(crossprod(x))
+  h <- rowSums((x %*% xxi) * x)
+  v <- xxi %*% crossprod(x * (e / (1 - h))) %*% xxi
+  dimnames(v) <- list(colnames(x), colnames(x))
+  v
 }
 
 # Prueba RESET de Ramsey: agrega el pronóstico al cuadrado y al cubo y

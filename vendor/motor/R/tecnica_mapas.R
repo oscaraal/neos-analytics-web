@@ -47,6 +47,11 @@ tecnica_correspondencias <- function(p) {
     t
   }
   pts <- rbind(puntos(sv$u, rm, rownames(nt), "fila"), puntos(sv$v, cm, colnames(nt), "columna"))
+  # El signo de cada dimensión es arbitrario: invertirla refleja el mapa sin
+  # cambiar distancias, inercias ni contribuciones.
+  for (j in intersect(as.integer(unlist(op$invertir)), seq_len(dims))) {
+    pts[[paste0("dimension_", j)]] <- -pts[[paste0("dimension_", j)]]
+  }
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
                                                                 excluidos = prep$casos$excluidos, total = prep$casos$total)))

@@ -15,11 +15,11 @@ const CURSIVAS = /^(p|F|M|W|D|z|t|r|n|N|gl|gl1|gl2|df|df1|df2|χ²|D²|R²)$/;
 // Lo mismo los estadísticos (EE, intervalos, t, F, tolerancia, VIF...).
 const ESCALA = /^(minimo|maximo|mediana|moda|media|de|p\d+|valor_prueba|diferencia|suma|error_estandar|ee_\w+|ic_\w+|ip_\w+|tolerancia|vif|asimetria|curtosis|z_\w+|estadistico|t|f|d_cohen|b|beta|r|rho|w|d|ks|lilliefors|shapiro\w*)$/;
 // Columnas que son proporciones y se escriben como porcentaje.
-const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|proporcion$|acumulada$|acierto|azar|sensibilidad|especificidad|precision$|retencion|participacion|casos_acumulados$|acuerdo$|margen_error$|proporcion_supuesta|proporcion_detectable|proporcion_recibio|diferencia_proporciones|efecto_minimo_proporcion|confianza$|potencia$)/;
+const PORCENTAJES = /^(porcentaje|tasa$|captura|varianza$|varianza_comun$|proporcion$|acumulada$|acierto|azar|sensibilidad|especificidad|precision$|retencion|participacion|casos_acumulados$|acuerdo$|margen_error$|proporcion_supuesta|proporcion_detectable|proporcion_recibio|diferencia_proporciones|efecto_minimo_proporcion|confianza$|potencia$|ajuste_juicio$)/;
 
 // Columnas que no pasan de 1 (correlaciones, R², alfa, KMO...): APA las
 // escribe sin cero inicial (.670). Solo si de verdad ningún valor pasa de 1.
-const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr|comunalidad|unicidad|carga|masa|inercia|valor_singular|cambio_r2|shapiro_w|lilliefors_d|probabilidad_media|probabilidad_minima|tolerancia|r1_residuos)$/;
+const ACOTADOS = /^(r|rho|rho_a|r_\w+|r2|r2_\w+|alfa|alfa_cronbach|alfa_si_se_elimina|alfa_estandarizado|alfa_estandarizada|kmo|kmo_\w+|silueta|kappa|kappa_\w+|htmt|v_cramer|phi|eta|eta2|eta_cuadrada|omega|omega_\w+|omega2|tau|ari|rand_ajustado|correlacion|correlacion_\w+|fiabilidad_compuesta|rho_c|ave|auc|auc_\w+|f1|eta_parcial|q2_predict|estabilidad|silueta|silueta_\w+|autocorrelacion|autocorrelacion_parcial|gamma|delta|cumplimiento|lambda_wilks|estres|cfi|tli|rmsea|srmr|comunalidad|unicidad|carga|masa|inercia|valor_singular|cambio_r2|shapiro_w|lilliefors_d|probabilidad_media|probabilidad_minima|tolerancia|r1_residuos)$/;
 const acotado = (columna, numeros) => ACOTADOS.test(columna) && numeros.length > 0 && numeros.every(v => Math.abs(v) <= 1);
 
 function formatoDe(columna, valores) {
@@ -50,8 +50,19 @@ function formatoMedida(medida, valor) {
   return 'numero';
 }
 
+// Columna con los datos de una variable de la base: los decimales que traen
+// sus valores (hasta 3), sin adivinar por su nombre: una variable "t" o "p"
+// no es un estadístico.
+function formatoDato(valores) {
+  const numeros = valores.filter(v => typeof v === 'number');
+  if (numeros.length === 0) return 'texto';
+  const decimales = Math.max(...numeros.map(v => (String(+v.toFixed(3)).split('.')[1] || '').length));
+  return { decimales };
+}
+
 function formatear(valor, formato) {
   if (valor === null || valor === undefined) return '';
+  if (formato?.decimales !== undefined) return typeof valor === 'number' ? numero(valor, formato.decimales) : String(valor);
   switch (formato) {
     case 'entero': return Number.isInteger(valor) ? entero(valor) : numero(valor, 2);
     case 'logico': return valor === true ? t('tabla.si') : '';
@@ -105,12 +116,12 @@ function traducirValor(v, propios = {}, columna = null) {
   if (esVariable(v) && !COLUMNAS_DE_CODIGOS.has(columna)) return rotulo(v);
   // "estacion:2" → valor.estacion_n con n = 2.
   const conNumero = /^([a-z_]+):(.+)$/.exec(v);
-  if (conNumero && t(`valor.${conNumero[1]}_n`) !== `valor.${conNumero[1]}_n`) return t(`valor.${conNumero[1]}_n`, { n: conNumero[2] });
+  if (conNumero && t(`valor.${conNumero[1]}_n`) !== `valor.${conNumero[1]}_n`) return t(`valor.${conNumero[1]}_n`, { n: conNumero[2].replace(/^0\./, '.') });
   const texto = t(`valor.${v}`);
   return texto === `valor.${v}` ? rotulo(v) : texto;
 }
 
-function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false, conNo = [], acotadas = [], porcentajes = [] }) {
+function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total = false, nota, propios = {}, vacia, traducir = [], destacar, enBlanco, valores = {}, sinDato = null, todoPorcentaje = false, conNo = [], acotadas = [], porcentajes = [], deLaBase = new Set() }) {
   if (filas.length === 0) {
     return el('div', { class: 'tabla-apa' }, titulo ? el('div', { class: 'tabla-titulo' }, titulo) : null,
       el('p', { class: 'tabla-vacia' }, vacia || t('tabla.vacia')));
@@ -125,10 +136,11 @@ function dibujarTabla({ titulo, columnas, filas, ocultas, repetidos = [], total 
   // aunque se llamen como los grupos (respuesta múltiple por grupo).
   const formatos = visibles.map(({ c, i }) => {
     const col = filas.map(fila => fila[i]);
+    if (deLaBase.has(i)) return formatoDato(col);
     const f = porcentajes.includes(c) ? 'porcentaje' : (acotadas.includes(c) || acotadas.includes('*')) && col.every(v => typeof v !== 'number' || Math.abs(v) <= 1) && col.some(v => typeof v === 'number') ? 'acotado' : formatoDe(c, col);
     return todoPorcentaje && f !== 'texto' ? 'porcentaje' : f;
   });
-  const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, encabezado(tituloColumna(c, propios)))));
+  const cabeza = el('tr', {}, visibles.map(({ c }, k) => el('th', { class: formatos[k] === 'texto' ? 'texto' : '', title: c }, deLaBase.has(visibles[k].i) ? rotulo(c) : encabezado(tituloColumna(c, propios)))));
   const cuerpo = el('tbody');
   let anterior = null;
   filas.forEach(f => {
@@ -248,7 +260,7 @@ function notaSegunOpcion(ns, opciones, vista = {}) {
 function notaReferencias(peticion, base) {
   if (!peticion || !base) return null;
   const porNombre = new Map(base.variables.map(v => [v.nombre, v]));
-  const partes = (peticion.variables || []).map(n => porNombre.get(n)).filter(v => v && v.tipo === 'texto')
+  const partes = [...(peticion.variables || []), ...(peticion.opciones?.bloque_2 || [])].map(n => porNombre.get(n)).filter(v => v && v.tipo === 'texto')
     .map(v => `${v.nombre} = ${peticion.opciones?.referencia?.[v.nombre] ?? v.categorias[0]}`);
   return partes.length ? t('nota.referencias', { lista: partes.join('; ') }) : null;
 }
@@ -326,6 +338,16 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
     // cualquier otro valor (grupos de ganancias que no son deciles ni
     // quintiles).
     let columnasPropias = p.columnas;
+    // columnas_de_opcion: el título de la columna es la variable elegida en
+    // esa opción (los factores del ANOVA).
+    for (const [c, opcion] of Object.entries(p.columnas_de_opcion || {})) {
+      const nombre = contexto.peticion?.opciones?.[opcion];
+      if (nombre) columnasPropias = { ...(columnasPropias || {}), [c]: { es: rotulo(nombre), en: rotulo(nombre) } };
+    }
+    // con_predictoras: entre el caso y su pronóstico van las predictoras.
+    const predictoras = new Set([...(contexto.peticion?.variables || []), ...(contexto.peticion?.opciones?.bloque_2 || [])]);
+    const hasta = p.con_predictoras ? tb.columnas.indexOf('pronostico') : -1;
+    const deLaBase = new Set(tb.columnas.map((c, i) => i).filter(i => i < hasta && predictoras.has(tb.columnas[i])));
     for (const regla of p.segun_opcion || []) {
       const v = contexto.peticion?.opciones?.[regla.opcion];
       if (regla.distinto_de ? regla.distinto_de.includes(v) : v !== regla.valor) continue;
@@ -368,7 +390,7 @@ export function dibujarResultado(resultado, spec, vista, contexto = {}) {
         repetidos: (p.repetidos || []).filter(c => tb.columnas.includes(c) && tb.columnas.includes('grupo')),
         nota: notas || null, propios: columnasPropias, vacia: local(p.vacia) || null,
         traducir: p.traducir || [], destacar: p.destacar, valores: p.valores,
-        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje, conNo: p.con_no || [], acotadas: p.acotadas || [], porcentajes: p.porcentajes || []
+        enBlanco: suprimidas, sinDato: p.sin_dato ? '—' : null, todoPorcentaje: !!p.todo_porcentaje, conNo: p.con_no || [], acotadas: p.acotadas || [], porcentajes: p.porcentajes || [], deLaBase
       }));
       if (p.sin_nota_casos) continue;
     }

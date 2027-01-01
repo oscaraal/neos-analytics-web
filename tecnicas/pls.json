@@ -155,6 +155,96 @@
       ]
     },
     {
+      "id": "predict",
+      "titulo": {
+        "es": "Predicción (PLSpredict)",
+        "en": "Prediction (PLSpredict)"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "predict",
+          "destino": "opciones.predict",
+          "defecto": false,
+          "titulo": {
+            "es": "Probar la predicción fuera de la muestra",
+            "en": "Test out-of-sample prediction"
+          },
+          "ayuda": {
+            "es": "Validación cruzada: compara los errores del modelo con los de una regresión lineal y con la media (Shmueli et al., 2019).",
+            "en": "Cross-validation: compares the model's errors with those of a linear regression and the mean (Shmueli et al., 2019)."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "pliegues",
+          "destino": "opciones.pliegues",
+          "defecto": 10,
+          "minimo": 2,
+          "maximo": 50,
+          "entero": true,
+          "visible_si": [
+            "predict",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Pliegues",
+            "en": "Folds"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "repeticiones",
+          "destino": "opciones.repeticiones",
+          "defecto": 10,
+          "minimo": 1,
+          "maximo": 100,
+          "entero": true,
+          "visible_si": [
+            "predict",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Repeticiones",
+            "en": "Repetitions"
+          },
+          "ayuda": {
+            "es": "Usa la semilla de la sección Bootstrap.",
+            "en": "Uses the seed in the Bootstrap section."
+          }
+        }
+      ]
+    },
+    {
+      "id": "guardar",
+      "titulo": {
+        "es": "Guardar",
+        "en": "Save"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "guardar",
+          "destino": "opciones.guardar",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar las puntuaciones de los constructos a la base",
+            "en": "Add the construct scores to the data"
+          },
+          "ayuda": {
+            "es": "Una columna por constructo, con media 0 y desviación estándar 1.",
+            "en": "One column per construct, with mean 0 and standard deviation 1."
+          }
+        }
+      ]
+    },
+    {
       "id": "mostrar",
       "titulo": {
         "es": "Tablas",
@@ -635,6 +725,17 @@
       },
       "bootstrap": {
         "ocultar": true
+      },
+      "predict": {
+        "titulo": {
+          "es": "Predicción fuera de la muestra (PLSpredict)",
+          "en": "Out-of-sample prediction (PLSpredict)"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "{opcion:pliegues} pliegues y {opcion:repeticiones} repeticiones. El modelo y la regresión parten solo de los indicadores de los constructos exógenos. Una diferencia negativa favorece al modelo PLS.",
+          "en": "{opcion:pliegues} folds and {opcion:repeticiones} repetitions. The model and the regression start only from the indicators of the exogenous constructs. A negative difference favors the PLS model."
+        }
       }
     },
     "graficos": {

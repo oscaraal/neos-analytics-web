@@ -24,7 +24,7 @@ tecnica_discriminante <- function(p) {
   if (length(variables) == 0) detener("datos.sin_variables")
   con_variable <- !is.null(op$muestra)
   if (con_variable && (is.null(op$muestra$variable) || is.null(op$muestra$estimacion))) {
-    detener("contrato.valor_invalido", opcion = "muestra", valor = "")
+    detener("discriminante.falta_muestra")
   }
   prep <- preparar_casos(p$datos, c(variables, op$grupo, op$muestra$variable), p$faltantes %||% "lista", numericas = FALSE)
   x_todos <- as.matrix(prep$datos[variables])
@@ -138,8 +138,9 @@ tecnica_discriminante <- function(p) {
     acierto_h <- mean(pred_h == gh); nhg <- as.vector(table(gh))
     azar_h <- sum((nhg / nh)^2); qh <- q_press(sum(pred_h == gh), nh)
     precision <- rbind(precision, data.frame(
-      medida = c("acierto_retencion", "azar_proporcional_retencion", "azar_maximo_retencion", "q_press_retencion", "q_press_retencion_p"),
-      valor = c(acierto_h, azar_h, max(nhg) / nh, qh, stats::pchisq(qh, 1, lower.tail = FALSE))))
+      medida = c("acierto_retencion", "azar_proporcional_retencion", "azar_proporcional_125_retencion",
+                 "azar_maximo_retencion", "azar_maximo_125_retencion", "q_press_retencion", "q_press_retencion_p"),
+      valor = c(acierto_h, azar_h, 1.25 * azar_h, max(nhg) / nh, 1.25 * max(nhg) / nh, qh, stats::pchisq(qh, 1, lower.tail = FALSE))))
   }
   tablas <- list(tabla("grupos", grupos), tabla("igualdad_medias", igualdad), tabla("autovalores", autovalores),
                  tabla("lambda_wilks", wilks), tabla("coeficientes_estandarizados", est),

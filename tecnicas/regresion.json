@@ -34,6 +34,22 @@
     },
     {
       "tipo": "variables",
+      "id": "bloque_2",
+      "destino": "opciones.bloque_2",
+      "admite": [
+        "numerica",
+        "texto"
+      ],
+      "multiple": true,
+      "requerido": false,
+      "maximo_categorias_texto": 20,
+      "titulo": {
+        "es": "Segundo bloque (opcional)",
+        "en": "Second block (optional)"
+      }
+    },
+    {
+      "tipo": "variables",
       "id": "identificador",
       "destino": "opciones.identificador",
       "admite": [
@@ -225,6 +241,83 @@
       ]
     },
     {
+      "id": "terminos",
+      "titulo": {
+        "es": "Interacciones, bloques y errores robustos",
+        "en": "Interactions, blocks and robust errors"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "pares",
+          "id": "interacciones",
+          "depende_de": [
+            "predictoras",
+            "bloque_2"
+          ],
+          "destino": "opciones.interacciones",
+          "defecto": [],
+          "titulo": {
+            "es": "Interacciones",
+            "en": "Interactions"
+          },
+          "sin_variable": {
+            "es": "Elija primero al menos dos predictoras.",
+            "en": "Choose at least two predictors first."
+          },
+          "ayuda": {
+            "es": "Cada interacción se prueba con Wald: todos sus coeficientes a la vez, aunque una variable tenga varias categorías.",
+            "en": "Each interaction gets a Wald test: all its coefficients at once, even if a variable has several categories."
+          }
+        },
+        {
+          "tipo": "interruptor",
+          "id": "cuadrados",
+          "destino": "opciones.cuadrados",
+          "defecto": false,
+          "titulo": {
+            "es": "Agregar los cuadrados de las predictoras numéricas",
+            "en": "Add the squares of the numeric predictors"
+          }
+        },
+        {
+          "tipo": "nota",
+          "id": "nota_bloques",
+          "titulo": null,
+          "ayuda": {
+            "es": "Las predictoras, el segundo bloque, las interacciones y los cuadrados entran en ese orden, y una tabla da el cambio en R² de cada paso.",
+            "en": "Predictors, the second block, interactions and squares enter in that order, and a table gives the change in R² of each step."
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "errores",
+          "destino": "opciones.errores",
+          "defecto": "clasicos",
+          "titulo": {
+            "es": "Errores estándar de los coeficientes",
+            "en": "Standard errors of the coefficients"
+          },
+          "opciones": [
+            {
+              "valor": "clasicos",
+              "titulo": {
+                "es": "Clásicos (los de SPSS)",
+                "en": "Classical (as in SPSS)"
+              }
+            },
+            {
+              "valor": "hc3",
+              "titulo": {
+                "es": "Robustos HC3, si la varianza de los residuos no es constante",
+                "en": "Robust HC3, when residual variance is not constant"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "referencias",
       "titulo": {
         "es": "Categorías de referencia",
@@ -235,7 +328,10 @@
         {
           "tipo": "referencias",
           "id": "referencia",
-          "depende_de": "predictoras",
+          "depende_de": [
+            "predictoras",
+            "bloque_2"
+          ],
           "destino": "opciones.referencia",
           "titulo": null,
           "sin_variable": {
@@ -314,7 +410,10 @@
         {
           "tipo": "casos_nuevos",
           "id": "pronosticar",
-          "depende_de": "predictoras",
+          "depende_de": [
+            "predictoras",
+            "bloque_2"
+          ],
           "destino": "opciones.pronosticar",
           "titulo": {
             "es": "Casos nuevos",
@@ -456,6 +555,20 @@
           "fuente"
         ]
       },
+      "bloques": {
+        "titulo": {
+          "es": "Cambio en R² por bloque",
+          "en": "R² change by block"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "bloque"
+        ],
+        "nota": {
+          "es": "Cada bloque se agrega a los anteriores; la F compara el modelo con el del renglón de arriba, con errores clásicos.",
+          "en": "Each block is added to the previous ones; F compares the model with the one in the row above, with classical errors."
+        }
+      },
       "coeficientes": {
         "titulo": {
           "es": "Coeficientes",
@@ -472,6 +585,38 @@
           "error_estandar": {
             "es": "EE",
             "en": "SE"
+          }
+        },
+        "nota_segun": {
+          "opcion": "errores",
+          "valores": {
+            "hc3": {
+              "es": "EE, t, p e intervalos con errores robustos HC3.",
+              "en": "SE, t, p and intervals with robust HC3 errors."
+            }
+          }
+        }
+      },
+      "wald": {
+        "titulo": {
+          "es": "Prueba de Wald de las interacciones",
+          "en": "Wald test of the interactions"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "interaccion"
+        ],
+        "nota_segun": {
+          "opcion": "errores",
+          "valores": {
+            "hc3": {
+              "es": "Con errores robustos HC3.",
+              "en": "With robust HC3 errors."
+            },
+            "clasicos": {
+              "es": "Con errores clásicos.",
+              "en": "With classical errors."
+            }
           }
         }
       },
@@ -535,7 +680,8 @@
         "nota": {
           "es": "Intervalos al nivel de confianza elegido: de confianza para la media y de predicción para un caso.",
           "en": "Intervals at the chosen confidence level: confidence for the mean and prediction for a single case."
-        }
+        },
+        "con_predictoras": true
       },
       "residuos": {
         "ocultar": true
@@ -553,7 +699,8 @@
         "vacia": {
           "es": "Ningún caso de la base tiene vacía la dependiente y completas las predictoras.",
           "en": "No case in the data has an empty dependent and complete predictors."
-        }
+        },
+        "con_predictoras": true
       },
       "qq_residuos": {
         "ocultar": true

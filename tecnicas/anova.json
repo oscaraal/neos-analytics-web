@@ -31,6 +31,22 @@
         "es": "Factor (grupos)",
         "en": "Factor (groups)"
       }
+    },
+    {
+      "tipo": "variables",
+      "id": "grupo_2",
+      "destino": "opciones.grupo_2",
+      "admite": [
+        "texto",
+        "numerica"
+      ],
+      "multiple": false,
+      "requerido": false,
+      "maximo_categorias": 20,
+      "titulo": {
+        "es": "Segundo factor (opcional)",
+        "en": "Second factor (optional)"
+      }
     }
   ],
   "secciones": [
@@ -79,6 +95,37 @@
             "es": "Nivel de significancia de Levene",
             "en": "Levene significance level"
           }
+        },
+        {
+          "tipo": "radio",
+          "id": "suma_cuadrados",
+          "destino": "opciones.suma_cuadrados",
+          "defecto": "III",
+          "visible_con": "grupo_2",
+          "titulo": {
+            "es": "Sumas de cuadrados con dos factores",
+            "en": "Sums of squares with two factors"
+          },
+          "opciones": [
+            {
+              "valor": "III",
+              "titulo": {
+                "es": "Tipo III (SPSS y JASP)",
+                "en": "Type III (SPSS and JASP)"
+              }
+            },
+            {
+              "valor": "II",
+              "titulo": {
+                "es": "Tipo II",
+                "en": "Type II"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "Con grupos del mismo tamaño dan lo mismo. La interacción no cambia.",
+            "en": "With equal group sizes they match. The interaction does not change."
+          }
         }
       ]
     },
@@ -103,6 +150,14 @@
                 "es": "Medias con intervalo de confianza",
                 "en": "Means with confidence interval"
               }
+            },
+            {
+              "valor": "interaccion",
+              "marcada": true,
+              "titulo": {
+                "es": "Interacción de los dos factores",
+                "en": "Interaction of the two factors"
+              }
             }
           ]
         }
@@ -111,6 +166,16 @@
   ],
   "resultados": {
     "tablas": {
+      "celdas": {
+        "titulo": {
+          "es": "Descriptivos por celda",
+          "en": "Cell descriptives"
+        },
+        "columnas_de_opcion": {
+          "grupo": "grupo",
+          "segundo": "grupo_2"
+        }
+      },
       "grupos": {
         "titulo": {
           "es": "Descriptivos por grupo",
@@ -174,10 +239,36 @@
             "en": "SE of difference"
           }
         }
+      },
+      "anova_dos": {
+        "titulo": {
+          "es": "ANOVA de dos factores",
+          "en": "Two-way ANOVA"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "fuente"
+        ],
+        "nota_segun": {
+          "opcion": "suma_cuadrados",
+          "valores": {
+            "III": {
+              "es": "Sumas de cuadrados tipo III.",
+              "en": "Type III sums of squares."
+            },
+            "II": {
+              "es": "Sumas de cuadrados tipo II.",
+              "en": "Type II sums of squares."
+            }
+          }
+        }
       }
     },
     "graficos": {
       "medias": {
+        "mostrar_segun": "graficos"
+      },
+      "interaccion": {
         "mostrar_segun": "graficos"
       }
     }

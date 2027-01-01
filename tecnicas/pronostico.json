@@ -34,7 +34,79 @@
       "titulo": {
         "es": "Fecha de cada periodo (para ficticias de mes)",
         "en": "Date of each period (for month dummies)"
-      }
+      },
+      "o_si": [
+        [
+          [
+            "comparar",
+            [
+              "regresion_tendencia"
+            ]
+          ]
+        ],
+        [
+          [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          [
+            "combinar",
+            [
+              "regresion_tendencia"
+            ]
+          ]
+        ],
+        [
+          [
+            "descomposicion",
+            [
+              "calendario"
+            ]
+          ],
+          [
+            "metodo",
+            [
+              "descomposicion"
+            ]
+          ]
+        ],
+        [
+          [
+            "descomposicion",
+            [
+              "calendario"
+            ]
+          ],
+          [
+            "comparar",
+            [
+              "descomposicion"
+            ]
+          ]
+        ],
+        [
+          [
+            "descomposicion",
+            [
+              "calendario"
+            ]
+          ],
+          [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          [
+            "combinar",
+            [
+              "descomposicion"
+            ]
+          ]
+        ]
+      ]
     },
     {
       "tipo": "variables",
@@ -55,9 +127,146 @@
         "en": "Covariates (promotions, paydays, holidays)"
       },
       "ayuda": {
-        "es": "Para los periodos por pronosticar se usan los renglones del final de la base con la serie vacía; si no hay, se supone 0.",
-        "en": "For the periods to forecast, the rows at the end of the data with the series empty are used; if there are none, 0 is assumed."
-      }
+        "es": "Para los periodos por pronosticar se usan los renglones del final de la base con la serie vacía; si no hay, se supone 0. En la descomposición con calendario solo valen variables de 0 y 1.",
+        "en": "For the periods to forecast, the rows at the end of the data with the series empty are used; if there are none, 0 is assumed. The calendar decomposition only takes 0/1 variables."
+      },
+      "o_si": [
+        [
+          [
+            "comparar",
+            [
+              "regresion_tendencia"
+            ]
+          ]
+        ],
+        [
+          [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          [
+            "combinar",
+            [
+              "regresion_tendencia"
+            ]
+          ]
+        ],
+        [
+          [
+            "descomposicion",
+            [
+              "calendario"
+            ]
+          ],
+          [
+            "metodo",
+            [
+              "descomposicion"
+            ]
+          ]
+        ],
+        [
+          [
+            "descomposicion",
+            [
+              "calendario"
+            ]
+          ],
+          [
+            "comparar",
+            [
+              "descomposicion"
+            ]
+          ]
+        ],
+        [
+          [
+            "descomposicion",
+            [
+              "calendario"
+            ]
+          ],
+          [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          [
+            "combinar",
+            [
+              "descomposicion"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "tipo": "variables",
+      "id": "arrastre_primero",
+      "destino": "opciones.arrastre_primero",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "visible_si": [
+        "arrastre",
+        [
+          true
+        ]
+      ],
+      "titulo": {
+        "es": "Publicidad: primer grupo",
+        "en": "Advertising: first group"
+      },
+      "requerido": true,
+      "ayuda": {
+        "es": "El gasto de las variables de un mismo grupo se suma y comparte una tasa de arrastre, como redes y televisión.",
+        "en": "Spending on the variables of one group is added up and shares one carryover rate, such as social media and TV."
+      },
+      "con_visible": "arrastre"
+    },
+    {
+      "tipo": "variables",
+      "id": "arrastre_segundo",
+      "destino": "opciones.arrastre_segundo",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "visible_si": [
+        "arrastre",
+        [
+          true
+        ]
+      ],
+      "titulo": {
+        "es": "Publicidad: segundo grupo",
+        "en": "Advertising: second group"
+      },
+      "con_visible": "arrastre"
+    },
+    {
+      "tipo": "variables",
+      "id": "arrastre_tercero",
+      "destino": "opciones.arrastre_tercero",
+      "admite": [
+        "numerica"
+      ],
+      "multiple": true,
+      "visible_si": [
+        "arrastre",
+        [
+          true
+        ]
+      ],
+      "titulo": {
+        "es": "Publicidad: tercer grupo",
+        "en": "Advertising: third group"
+      },
+      "con_visible": "arrastre"
     }
   ],
   "secciones": [
@@ -141,8 +350,106 @@
                 "es": "Regresión con tendencia",
                 "en": "Trend regression"
               }
+            },
+            {
+              "valor": "combinacion",
+              "titulo": {
+                "es": "Combinación de métodos",
+                "en": "Combination of methods"
+              }
             }
           ]
+        },
+        {
+          "tipo": "pesos",
+          "id": "combinar",
+          "destino": "opciones.combinar",
+          "defecto": [],
+          "requerido": true,
+          "minimo_elegidos": 2,
+          "visible_si": [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          "titulo": {
+            "es": "Métodos que se combinan y su peso",
+            "en": "Methods to combine and their weight"
+          },
+          "falta": {
+            "es": "al menos dos métodos para combinar",
+            "en": "at least two methods to combine"
+          },
+          "opciones": [
+            {
+              "valor": "ingenuo",
+              "titulo": {
+                "es": "Ingenuo (el último valor)",
+                "en": "Naive (last value)"
+              }
+            },
+            {
+              "valor": "ingenuo_estacional",
+              "titulo": {
+                "es": "Ingenuo estacional (el mismo periodo del ciclo anterior)",
+                "en": "Seasonal naive (same period of the previous cycle)"
+              }
+            },
+            {
+              "valor": "promedio",
+              "titulo": {
+                "es": "Promedio de toda la serie",
+                "en": "Mean of the whole series"
+              }
+            },
+            {
+              "valor": "promedio_movil",
+              "titulo": {
+                "es": "Promedio móvil",
+                "en": "Moving average"
+              }
+            },
+            {
+              "valor": "suavizacion_simple",
+              "titulo": {
+                "es": "Suavización exponencial simple",
+                "en": "Single exponential smoothing"
+              }
+            },
+            {
+              "valor": "holt",
+              "titulo": {
+                "es": "Holt (con tendencia)",
+                "en": "Holt (with trend)"
+              }
+            },
+            {
+              "valor": "winters",
+              "titulo": {
+                "es": "Winters (tendencia y estacionalidad)",
+                "en": "Winters (trend and seasonality)"
+              }
+            },
+            {
+              "valor": "descomposicion",
+              "titulo": {
+                "es": "Descomposición clásica",
+                "en": "Classical decomposition"
+              }
+            },
+            {
+              "valor": "regresion_tendencia",
+              "titulo": {
+                "es": "Regresión con tendencia",
+                "en": "Trend regression"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "Con pesos iguales, el pronóstico es el promedio simple. Los pesos se reparten para sumar 1: 2 y 1 son dos tercios y un tercio.",
+            "en": "With equal weights, the forecast is the simple average. Weights are rescaled to add up to 1: 2 and 1 are two thirds and one third."
+          }
         },
         {
           "tipo": "numero",
@@ -174,7 +481,31 @@
               "promedio_movil"
             ]
           ],
-          "entero": true
+          "entero": true,
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "promedio_movil"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "promedio_movil"
+                ]
+              ]
+            ]
+          ]
         },
         {
           "tipo": "numero",
@@ -204,7 +535,37 @@
               "regresion_tendencia"
             ]
           ],
-          "entero": true
+          "entero": true,
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "ingenuo_estacional",
+                  "winters",
+                  "descomposicion",
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "ingenuo_estacional",
+                  "winters",
+                  "descomposicion",
+                  "regresion_tendencia"
+                ]
+              ]
+            ]
+          ]
         },
         {
           "tipo": "radio",
@@ -237,7 +598,93 @@
               "winters",
               "descomposicion"
             ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "winters",
+                  "descomposicion"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "winters",
+                  "descomposicion"
+                ]
+              ]
+            ]
           ]
+        },
+        {
+          "tipo": "radio",
+          "id": "descomposicion",
+          "destino": "opciones.descomposicion",
+          "defecto": "clasica",
+          "visible_si": [
+            "metodo",
+            [
+              "descomposicion"
+            ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ]
+          ],
+          "titulo": {
+            "es": "Tipo de descomposición",
+            "en": "Type of decomposition"
+          },
+          "opciones": [
+            {
+              "valor": "clasica",
+              "titulo": {
+                "es": "Clásica: tendencia y estación, como Minitab",
+                "en": "Classical: trend and season, as in Minitab"
+              }
+            },
+            {
+              "valor": "calendario",
+              "titulo": {
+                "es": "Con calendario: un factor para cada covariable (quincena, promoción)",
+                "en": "With calendar: one factor per covariate (payday, promotion)"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "Con calendario, las covariables deben valer 0 y 1, y la estacionalidad puede ser por mes.",
+            "en": "With calendar, covariates must be 0 and 1, and seasonality can be by month."
+          }
         },
         {
           "tipo": "radio",
@@ -251,15 +698,15 @@
             ]
           ],
           "titulo": {
-            "es": "Estacionalidad de la regresión",
-            "en": "Seasonality in the regression"
+            "es": "Estacionalidad de la regresión o del calendario",
+            "en": "Seasonality in the regression or calendar"
           },
           "opciones": [
             {
               "valor": "periodo",
               "titulo": {
-                "es": "Una ficticia por periodo del ciclo (51 con 52 semanas)",
-                "en": "One dummy per period of the cycle (51 with 52 weeks)"
+                "es": "Una por periodo del ciclo (51 ficticias con 52 semanas)",
+                "en": "One per period of the cycle (51 dummies with 52 weeks)"
               }
             },
             {
@@ -269,6 +716,78 @@
                 "en": "Month dummies, from the date (11 in a weekly series)"
               }
             }
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "descomposicion",
+                [
+                  "calendario"
+                ]
+              ],
+              [
+                "metodo",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ],
+            [
+              [
+                "descomposicion",
+                [
+                  "calendario"
+                ]
+              ],
+              [
+                "comparar",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ],
+            [
+              [
+                "descomposicion",
+                [
+                  "calendario"
+                ]
+              ],
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ]
           ]
         },
         {
@@ -285,15 +804,69 @@
             ]
           ],
           "titulo": {
-            "es": "Periodos atípicos fuera de los índices (separados por coma)",
-            "en": "Atypical periods left out of the indices (comma separated)"
+            "es": "Periodos atípicos (separados por coma)",
+            "en": "Atypical periods (comma separated)"
           },
           "ayuda": {
-            "es": "Por ejemplo 60 si esa semana la tienda cerró. El periodo sigue en la serie, pero no cuenta para su índice estacional.",
-            "en": "For example 60 if the store closed that week. The period stays in the series, but does not count for its seasonal index."
+            "es": "Por ejemplo 60 si esa semana la tienda cerró. El periodo sigue en la serie, pero no cuenta para los índices; en la regresión lleva su propia ficticia.",
+            "en": "For example 60 if the store closed that week. The period stays in the series, but does not count for the indices; in the regression it gets its own dummy."
           },
           "puede_vacia": true,
-          "entero": true
+          "entero": true,
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "descomposicion"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "comparar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ]
+          ]
         }
       ]
     },
@@ -344,6 +917,34 @@
               "holt",
               "winters"
             ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "suavizacion_simple",
+                  "holt",
+                  "winters"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "suavizacion_simple",
+                  "holt",
+                  "winters"
+                ]
+              ]
+            ]
           ]
         },
         {
@@ -367,6 +968,32 @@
               "holt",
               "winters"
             ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "holt",
+                  "winters"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "holt",
+                  "winters"
+                ]
+              ]
+            ]
           ]
         },
         {
@@ -389,7 +1016,364 @@
             [
               "winters"
             ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "winters"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "winters"
+                ]
+              ]
+            ]
           ]
+        }
+      ],
+      "o_si": [
+        [
+          [
+            "comparar",
+            [
+              "suavizacion_simple",
+              "holt",
+              "winters"
+            ]
+          ]
+        ],
+        [
+          [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          [
+            "combinar",
+            [
+              "suavizacion_simple",
+              "holt",
+              "winters"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "regresion",
+      "titulo": {
+        "es": "Regresión: logaritmo, errores, tramos y publicidad",
+        "en": "Regression: logarithm, errors, trend breaks and advertising"
+      },
+      "abierta": false,
+      "visible_si": [
+        "metodo",
+        [
+          "regresion_tendencia"
+        ]
+      ],
+      "o_si": [
+        [
+          [
+            "comparar",
+            [
+              "regresion_tendencia"
+            ]
+          ]
+        ],
+        [
+          [
+            "metodo",
+            [
+              "combinacion"
+            ]
+          ],
+          [
+            "combinar",
+            [
+              "regresion_tendencia"
+            ]
+          ]
+        ]
+      ],
+      "campos": [
+        {
+          "tipo": "radio",
+          "id": "transformacion",
+          "destino": "opciones.transformacion",
+          "defecto": "ninguna",
+          "visible_si": [
+            "metodo",
+            [
+              "regresion_tendencia"
+            ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ]
+          ],
+          "titulo": {
+            "es": "Serie que se ajusta",
+            "en": "Series to fit"
+          },
+          "opciones": [
+            {
+              "valor": "ninguna",
+              "titulo": {
+                "es": "En sus unidades",
+                "en": "In its units"
+              }
+            },
+            {
+              "valor": "log",
+              "titulo": {
+                "es": "En logaritmos, con regreso a unidades",
+                "en": "In logarithms, back to units"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "En logaritmos los efectos son porcentajes. El pronóstico vuelve a unidades con la corrección de la media: exp(pronóstico + s²/2).",
+            "en": "In logarithms the effects are percentages. The forecast returns to units with the mean correction: exp(forecast + s²/2)."
+          }
+        },
+        {
+          "tipo": "radio",
+          "id": "errores_regresion",
+          "destino": "opciones.errores_regresion",
+          "defecto": "independientes",
+          "visible_si": [
+            "metodo",
+            [
+              "regresion_tendencia"
+            ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ]
+          ],
+          "titulo": {
+            "es": "Errores",
+            "en": "Errors"
+          },
+          "opciones": [
+            {
+              "valor": "independientes",
+              "titulo": {
+                "es": "Independientes (mínimos cuadrados)",
+                "en": "Independent (least squares)"
+              }
+            },
+            {
+              "valor": "autorregresivos",
+              "titulo": {
+                "es": "Autorregresivos AR(1) (máxima verosimilitud)",
+                "en": "Autoregressive AR(1) (maximum likelihood)"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "Use los autorregresivos cuando los residuos siguen autocorrelacionados.",
+            "en": "Use autoregressive errors when the residuals are still autocorrelated."
+          }
+        },
+        {
+          "tipo": "lista_numeros",
+          "id": "tramos",
+          "destino": "opciones.tramos",
+          "defecto": [],
+          "minimo": 2,
+          "maximo": 100000,
+          "entero": true,
+          "puede_vacia": true,
+          "visible_si": [
+            "metodo",
+            [
+              "regresion_tendencia"
+            ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ]
+          ],
+          "titulo": {
+            "es": "Periodos donde cambia la tendencia (separados por coma)",
+            "en": "Periods where the trend changes (comma separated)"
+          },
+          "ayuda": {
+            "es": "Por ejemplo 52, 104: la pendiente puede cambiar después de cada uno.",
+            "en": "For example 52, 104: the slope may change after each one."
+          }
+        },
+        {
+          "tipo": "interruptor",
+          "id": "arrastre",
+          "destino": "opciones.arrastre",
+          "defecto": false,
+          "visible_si": [
+            "metodo",
+            [
+              "regresion_tendencia"
+            ]
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "regresion_tendencia"
+                ]
+              ]
+            ]
+          ],
+          "titulo": {
+            "es": "Publicidad con arrastre (adstock)",
+            "en": "Advertising with carryover (adstock)"
+          },
+          "ayuda": {
+            "es": "Ponga el gasto en los recuadros Publicidad de arriba. Las variables de un mismo recuadro se suman y comparten una tasa, como redes y televisión.",
+            "en": "Put the spending in the Advertising boxes above. Variables in the same box are added up and share one rate, such as social media and TV."
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "arrastre_saturacion",
+          "destino": "opciones.arrastre_saturacion",
+          "defecto": null,
+          "minimo": 1e-06,
+          "maximo": 1000000000000000.0,
+          "visible_si": [
+            "arrastre",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Escala de saturación",
+            "en": "Saturation scale"
+          },
+          "vacio": {
+            "es": "Sin saturación",
+            "en": "No saturation"
+          },
+          "ayuda": {
+            "es": "Con una escala entra log(1 + acervo / escala): cada peso de más rinde menos. Con 1000000 el gasto queda en millones.",
+            "en": "With a scale, log(1 + stock / scale) is used: each extra peso yields less. With 1000000 spending is in millions."
+          }
+        },
+        {
+          "tipo": "lista_numeros",
+          "id": "arrastre_tasas",
+          "destino": "opciones.arrastre_tasas",
+          "defecto": [],
+          "minimo": 0,
+          "maximo": 0.95,
+          "puede_vacia": true,
+          "visible_si": [
+            "arrastre",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Tasas de arrastre, una por grupo (separadas por espacio)",
+            "en": "Carryover rates, one per group (separated by spaces)"
+          },
+          "ayuda": {
+            "es": "Vacía, se elige entre 0 y .8 la combinación con la menor suma de residuos al cuadrado.",
+            "en": "Left empty, the combination between 0 and .8 with the lowest sum of squared residuals is chosen."
+          },
+          "mensaje": {
+            "es": "Escriba números entre 0 y .95, como .5 0",
+            "en": "Type numbers between 0 and .95, such as .5 0"
+          }
         }
       ]
     },
@@ -488,7 +1472,337 @@
                 "en": "First value (first forecast is the first value; in Winters, the first cycle)"
               }
             }
+          ],
+          "o_si": [
+            [
+              [
+                "comparar",
+                [
+                  "suavizacion_simple",
+                  "holt",
+                  "winters"
+                ]
+              ]
+            ],
+            [
+              [
+                "metodo",
+                [
+                  "combinacion"
+                ]
+              ],
+              [
+                "combinar",
+                [
+                  "suavizacion_simple",
+                  "holt",
+                  "winters"
+                ]
+              ]
+            ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "comparar",
+      "titulo": {
+        "es": "Comparar métodos",
+        "en": "Compare methods"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "casillas",
+          "id": "comparar",
+          "destino": "opciones.comparar",
+          "titulo": {
+            "es": "Otros métodos en la misma tabla",
+            "en": "Other methods in the same table"
+          },
+          "opciones": [
+            {
+              "valor": "ingenuo",
+              "marcada": false,
+              "titulo": {
+                "es": "Ingenuo (el último valor)",
+                "en": "Naive (last value)"
+              }
+            },
+            {
+              "valor": "ingenuo_estacional",
+              "marcada": false,
+              "titulo": {
+                "es": "Ingenuo estacional (el mismo periodo del ciclo anterior)",
+                "en": "Seasonal naive (same period of the previous cycle)"
+              }
+            },
+            {
+              "valor": "promedio",
+              "marcada": false,
+              "titulo": {
+                "es": "Promedio de toda la serie",
+                "en": "Mean of the whole series"
+              }
+            },
+            {
+              "valor": "promedio_movil",
+              "marcada": false,
+              "titulo": {
+                "es": "Promedio móvil",
+                "en": "Moving average"
+              }
+            },
+            {
+              "valor": "suavizacion_simple",
+              "marcada": false,
+              "titulo": {
+                "es": "Suavización exponencial simple",
+                "en": "Single exponential smoothing"
+              }
+            },
+            {
+              "valor": "holt",
+              "marcada": false,
+              "titulo": {
+                "es": "Holt (con tendencia)",
+                "en": "Holt (with trend)"
+              }
+            },
+            {
+              "valor": "winters",
+              "marcada": false,
+              "titulo": {
+                "es": "Winters (tendencia y estacionalidad)",
+                "en": "Winters (trend and seasonality)"
+              }
+            },
+            {
+              "valor": "descomposicion",
+              "marcada": false,
+              "titulo": {
+                "es": "Descomposición clásica",
+                "en": "Classical decomposition"
+              }
+            },
+            {
+              "valor": "regresion_tendencia",
+              "marcada": false,
+              "titulo": {
+                "es": "Regresión con tendencia",
+                "en": "Trend regression"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "nota",
+          "id": "nota_comparar",
+          "titulo": null,
+          "ayuda": {
+            "es": "Todos se miden en la misma ventana de evaluación y en los mismos periodos de prueba (sección Evaluación). Una combinación se compara también con los métodos que la forman.",
+            "en": "All are measured on the same evaluation window and the same test periods (Evaluation section). A combination is also compared with the methods it contains."
+          }
+        },
+        {
+          "tipo": "lista_numeros",
+          "id": "comparar_longitudes",
+          "destino": "opciones.comparar_longitudes",
+          "defecto": [],
+          "minimo": 1,
+          "maximo": 120,
+          "entero": true,
+          "puede_vacia": true,
+          "visible_si": [
+            "comparar",
+            [
+              "promedio_movil"
+            ]
+          ],
+          "titulo": {
+            "es": "Más longitudes del promedio móvil (separadas por coma)",
+            "en": "More moving average lengths (comma separated)"
+          },
+          "mensaje": {
+            "es": "Escriba números enteros entre 1 y 120 separados por coma",
+            "en": "Type whole numbers between 1 and 120 separated by commas"
+          }
+        },
+        {
+          "tipo": "lista_numeros",
+          "id": "comparar_alfas",
+          "destino": "opciones.comparar_alfas",
+          "defecto": [],
+          "minimo": 0,
+          "maximo": 1,
+          "puede_vacia": true,
+          "visible_si": [
+            "comparar",
+            [
+              "suavizacion_simple"
+            ]
+          ],
+          "titulo": {
+            "es": "Más valores de α (separados por espacio)",
+            "en": "More α values (separated by spaces)"
+          },
+          "mensaje": {
+            "es": "Escriba números entre 0 y 1, como .1 .3 .5",
+            "en": "Type numbers between 0 and 1, such as .1 .3 .5"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "origenes",
+          "destino": "opciones.origenes",
+          "defecto": 1,
+          "minimo": 1,
+          "maximo": 60,
+          "entero": true,
+          "titulo": {
+            "es": "Orígenes del torneo",
+            "en": "Tournament origins"
+          },
+          "ayuda": {
+            "es": "Repite la prueba ese número de veces, retrocediendo un periodo cada vez, y promedia los errores. Con 1 solo se usa la última prueba. Necesita periodos de prueba.",
+            "en": "Repeats the test that many times, moving back one period each time, and averages the errors. With 1 only the last test is used. It needs test periods."
+          }
+        }
+      ]
+    },
+    {
+      "id": "incertidumbre",
+      "titulo": {
+        "es": "Intervalos, juicio y escenarios",
+        "en": "Intervals, judgment and scenarios"
+      },
+      "abierta": false,
+      "campos": [
+        {
+          "tipo": "interruptor",
+          "id": "intervalos",
+          "destino": "opciones.intervalos",
+          "defecto": false,
+          "titulo": {
+            "es": "Intervalos de predicción por periodo y del total",
+            "en": "Prediction intervals by period and for the total"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "confianza",
+          "destino": "opciones.confianza",
+          "defecto": 95,
+          "minimo": 50,
+          "maximo": 99.9,
+          "escala": 0.01,
+          "sufijo": "%",
+          "visible_si": [
+            "intervalos",
+            [
+              true
+            ]
+          ],
+          "o_si": [
+            [
+              [
+                "escenarios",
+                [
+                  true
+                ]
+              ]
+            ]
+          ],
+          "titulo": {
+            "es": "Nivel de confianza",
+            "en": "Confidence level"
+          },
+          "ayuda": {
+            "es": "Suponen errores independientes y normales, del mismo tamaño que los del ajuste.",
+            "en": "They assume independent, normal errors of the same size as the fit errors."
+          }
+        },
+        {
+          "tipo": "filas",
+          "id": "juicio",
+          "destino": "opciones.juicio",
+          "defecto": [],
+          "titulo": {
+            "es": "Ajuste de juicio",
+            "en": "Judgment adjustment"
+          },
+          "columnas": [
+            {
+              "id": "periodo",
+              "tipo": "numero",
+              "entero": true,
+              "minimo": 1,
+              "titulo": {
+                "es": "Periodo",
+                "en": "Period"
+              }
+            },
+            {
+              "id": "porcentaje",
+              "tipo": "numero",
+              "minimo": -100,
+              "maximo": 1000,
+              "titulo": {
+                "es": "Cambio %",
+                "en": "Change %"
+              }
+            },
+            {
+              "id": "motivo",
+              "tipo": "texto",
+              "titulo": {
+                "es": "Motivo",
+                "en": "Reason"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "Por ejemplo, periodo 158, −10 y el motivo. El pronóstico del método se conserva y el ajustado sale en otra columna.",
+            "en": "For example, period 158, −10 and the reason. The method's forecast is kept and the adjusted one goes in another column."
+          }
+        },
+        {
+          "tipo": "interruptor",
+          "id": "escenarios",
+          "destino": "opciones.escenarios",
+          "defecto": false,
+          "visible_si": [
+            "metodo",
+            [
+              "regresion_tendencia"
+            ]
+          ],
+          "titulo": {
+            "es": "Escenarios pesimista, base y optimista",
+            "en": "Pessimistic, baseline and optimistic scenarios"
+          }
+        },
+        {
+          "tipo": "numero",
+          "id": "escenario_desviaciones",
+          "destino": "opciones.escenario_desviaciones",
+          "defecto": 1,
+          "minimo": 0.1,
+          "maximo": 5,
+          "visible_si": [
+            "escenarios",
+            [
+              true
+            ]
+          ],
+          "titulo": {
+            "es": "Desviaciones estándar que se mueven las covariables",
+            "en": "Standard deviations the covariates move"
+          },
+          "ayuda": {
+            "es": "Solo se mueven las covariables que no son 0 y 1, y la publicidad, que no baja de 0.",
+            "en": "Only covariates that are not 0 and 1 move, and advertising, which does not go below 0."
+          }
         }
       ]
     },
@@ -543,6 +1857,15 @@
                 "es": "Pesos de la suavización exponencial",
                 "en": "Exponential smoothing weights"
               }
+            },
+            {
+              "valor": "origenes",
+              "marcada": false,
+              "columnas": [],
+              "titulo": {
+                "es": "Torneo origen por origen",
+                "en": "Tournament origin by origin"
+              }
             }
           ]
         },
@@ -590,6 +1913,66 @@
           }
         }
       },
+      "comparacion_ajuste": {
+        "titulo": {
+          "es": "Comparación de métodos: ajuste",
+          "en": "Method comparison: fit"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "metodo"
+        ],
+        "destacar": "mejor",
+        "nota": {
+          "es": "En cada método, los periodos de la ventana que tienen ajuste. MAPE y MPE en porcentaje. Resaltado: el de menor MAPE.",
+          "en": "For each method, the periods of the window that have a fit. MAPE and MPE in percent. Highlighted: the lowest MAPE."
+        }
+      },
+      "comparacion_prueba": {
+        "titulo": {
+          "es": "Comparación de métodos: prueba",
+          "en": "Method comparison: test"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "metodo"
+        ],
+        "destacar": "mejor",
+        "nota": {
+          "es": "Los últimos {opcion:prueba} periodos, pronosticados sin verlos. Resaltado: el de menor MAPE.",
+          "en": "The last {opcion:prueba} periods, forecast without seeing them. Highlighted: the lowest MAPE."
+        }
+      },
+      "torneo": {
+        "titulo": {
+          "es": "Torneo de métodos: promedio de {opcion:origenes} orígenes",
+          "en": "Method tournament: average of {opcion:origenes} origins"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "metodo"
+        ],
+        "destacar": "mejor",
+        "nota": {
+          "es": "Cada origen repite la prueba un periodo antes. Resaltado: el de menor MAPE promedio.",
+          "en": "Each origin repeats the test one period earlier. Highlighted: the lowest average MAPE."
+        }
+      },
+      "torneo_origenes": {
+        "titulo": {
+          "es": "Torneo, origen por origen",
+          "en": "Tournament, origin by origin"
+        },
+        "mostrar_si": [
+          "mostrar",
+          "origenes"
+        ],
+        "sin_nota_casos": true,
+        "traducir": [
+          "metodo"
+        ],
+        "destacar": "mejor"
+      },
       "parametros": {
         "titulo": {
           "es": "Parámetros del método",
@@ -630,12 +2013,114 @@
           "breusch_godfrey_p": {
             "es": "p de Breusch-Godfrey",
             "en": "Breusch-Godfrey p"
+          },
+          "error_residual": {
+            "es": "Error estándar de los residuos (s)",
+            "en": "Residual standard error (s)"
+          },
+          "ljung_box": {
+            "es": "Q de Ljung-Box, 10 rezagos",
+            "en": "Ljung-Box Q, 10 lags"
+          },
+          "ljung_box_p": {
+            "es": "p de Ljung-Box",
+            "en": "Ljung-Box p"
+          },
+          "sce": {
+            "es": "Suma de residuos al cuadrado",
+            "en": "Residual sum of squares"
+          },
+          "sce_sin_arrastre": {
+            "es": "Suma de residuos al cuadrado sin arrastre",
+            "en": "Residual sum of squares without carryover"
+          },
+          "log_verosimilitud": {
+            "es": "Log-verosimilitud",
+            "en": "Log-likelihood"
           }
         },
         "sin_nota_casos": true,
         "vacia": {
           "es": "Este método no tiene parámetros.",
           "en": "This method has no parameters."
+        },
+        "nota_segun": {
+          "opcion": "transformacion",
+          "valores": {
+            "log": {
+              "es": "R², s y las sumas de residuos de la regresión están en logaritmos.",
+              "en": "The regression's R², s and residual sums are in logarithms."
+            }
+          }
+        }
+      },
+      "parametros_combinacion": {
+        "titulo": {
+          "es": "Combinación: métodos, pesos y parámetros",
+          "en": "Combination: methods, weights and parameters"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "metodo",
+          "parametro"
+        ],
+        "valores": {
+          "alfa": {
+            "es": "α (nivel)",
+            "en": "α (level)"
+          },
+          "gamma": {
+            "es": "γ (tendencia)",
+            "en": "γ (trend)"
+          },
+          "delta": {
+            "es": "δ (estacionalidad)",
+            "en": "δ (seasonality)"
+          },
+          "longitud": {
+            "es": "Longitud del promedio móvil",
+            "en": "Moving average length"
+          },
+          "constante": {
+            "es": "Constante de la tendencia",
+            "en": "Trend intercept"
+          },
+          "pendiente": {
+            "es": "Pendiente de la tendencia",
+            "en": "Trend slope"
+          },
+          "msd_minimizado": {
+            "es": "MSD del ajuste (lo que se minimizó)",
+            "en": "Fit MSD (what was minimized)"
+          },
+          "breusch_godfrey_p": {
+            "es": "p de Breusch-Godfrey",
+            "en": "Breusch-Godfrey p"
+          },
+          "error_residual": {
+            "es": "Error estándar de los residuos (s)",
+            "en": "Residual standard error (s)"
+          },
+          "ljung_box": {
+            "es": "Q de Ljung-Box, 10 rezagos",
+            "en": "Ljung-Box Q, 10 lags"
+          },
+          "ljung_box_p": {
+            "es": "p de Ljung-Box",
+            "en": "Ljung-Box p"
+          },
+          "sce": {
+            "es": "Suma de residuos al cuadrado",
+            "en": "Residual sum of squares"
+          },
+          "sce_sin_arrastre": {
+            "es": "Suma de residuos al cuadrado sin arrastre",
+            "en": "Residual sum of squares without carryover"
+          },
+          "log_verosimilitud": {
+            "es": "Log-verosimilitud",
+            "en": "Log-likelihood"
+          }
         }
       },
       "pronosticos": {
@@ -645,12 +2130,68 @@
         },
         "sin_nota_casos": true
       },
+      "total_pronosticado": {
+        "titulo": {
+          "es": "Total de los periodos pronosticados",
+          "en": "Total of the forecast periods"
+        },
+        "sin_nota_casos": true,
+        "nota": {
+          "es": "El intervalo del total toma en cuenta que los errores de periodos seguidos se acumulan; no es la suma de los límites de cada periodo.",
+          "en": "The interval for the total accounts for errors carrying over from one period to the next; it is not the sum of each period's limits."
+        }
+      },
+      "escenarios_total": {
+        "titulo": {
+          "es": "Escenarios: total de los periodos pronosticados",
+          "en": "Scenarios: total of the forecast periods"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "escenario"
+        ]
+      },
+      "escenarios": {
+        "titulo": {
+          "es": "Escenarios por periodo",
+          "en": "Scenarios by period"
+        },
+        "sin_nota_casos": true,
+        "traducir": [
+          "escenario"
+        ]
+      },
       "indices_estacionales": {
         "titulo": {
           "es": "Índices estacionales",
           "en": "Seasonal indices"
         },
         "sin_nota_casos": true
+      },
+      "factores_calendario": {
+        "titulo": {
+          "es": "Factores del calendario",
+          "en": "Calendar factors"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "factor": {
+            "es": "Factor",
+            "en": "Factor"
+          },
+          "periodos": {
+            "es": "Periodos con el evento",
+            "en": "Periods with the event"
+          },
+          "efecto_porcentual": {
+            "es": "Efecto %",
+            "en": "Effect %"
+          }
+        },
+        "nota": {
+          "es": "En la descomposición multiplicativa, 1.15 es 15% más que un periodo sin el evento; en la aditiva, el factor está en unidades de la serie.",
+          "en": "In the multiplicative decomposition, 1.15 is 15% more than a period without the event; in the additive one, the factor is in the units of the series."
+        }
       },
       "coeficientes": {
         "titulo": {
@@ -665,7 +2206,62 @@
           "error_estandar": {
             "es": "EE",
             "en": "SE"
+          },
+          "efecto_porcentual": {
+            "es": "Efecto %",
+            "en": "Effect %"
           }
+        },
+        "nota_segun": {
+          "opcion": "errores_regresion",
+          "valores": {
+            "autorregresivos": {
+              "es": "Con errores AR(1), la columna t es el estadístico z.",
+              "en": "With AR(1) errors, the t column is the z statistic."
+            }
+          }
+        }
+      },
+      "errores_ar": {
+        "titulo": {
+          "es": "Autocorrelación de los errores, AR(1)",
+          "en": "Error autocorrelation, AR(1)"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "phi": {
+            "es": "φ",
+            "en": "φ"
+          },
+          "error_estandar": {
+            "es": "EE",
+            "en": "SE"
+          }
+        },
+        "nota": {
+          "es": "φ es la parte del error de un periodo que pasa al siguiente.",
+          "en": "φ is the share of one period's error that carries over to the next."
+        }
+      },
+      "arrastre": {
+        "titulo": {
+          "es": "Arrastre de la publicidad",
+          "en": "Advertising carryover"
+        },
+        "sin_nota_casos": true,
+        "columnas": {
+          "tasa": {
+            "es": "Tasa de arrastre",
+            "en": "Carryover rate"
+          },
+          "coeficiente": {
+            "es": "Coeficiente",
+            "en": "Coefficient"
+          }
+        },
+        "nota": {
+          "es": "La tasa es la parte del acervo de publicidad que queda al periodo siguiente.",
+          "en": "The rate is the share of the advertising stock that remains in the next period."
         }
       },
       "serie": {
@@ -755,6 +2351,30 @@
           "breusch_godfrey_p": {
             "es": "p de Breusch-Godfrey",
             "en": "Breusch-Godfrey p"
+          },
+          "error_residual": {
+            "es": "Error estándar de los residuos (s)",
+            "en": "Residual standard error (s)"
+          },
+          "ljung_box": {
+            "es": "Q de Ljung-Box, 10 rezagos",
+            "en": "Ljung-Box Q, 10 lags"
+          },
+          "ljung_box_p": {
+            "es": "p de Ljung-Box",
+            "en": "Ljung-Box p"
+          },
+          "sce": {
+            "es": "Suma de residuos al cuadrado",
+            "en": "Residual sum of squares"
+          },
+          "sce_sin_arrastre": {
+            "es": "Suma de residuos al cuadrado sin arrastre",
+            "en": "Residual sum of squares without carryover"
+          },
+          "log_verosimilitud": {
+            "es": "Log-verosimilitud",
+            "en": "Log-likelihood"
           }
         },
         "sin_nota_casos": true,

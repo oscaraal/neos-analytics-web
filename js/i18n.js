@@ -87,7 +87,8 @@ export function nivel(a) {
 
 export function porcentaje(x, decimales = 1) {
   if (x === null || x === undefined) return '';
-  return `${(x * 100).toFixed(decimales)}%`;
+  const s = Math.abs(x * 100).toFixed(decimales);
+  return `${x < 0 && Number(s) !== 0 ? '−' : ''}${s}%`;
 }
 
 // Una lista de valores en prosa: "a, b y c" o "a, b and c".
@@ -143,7 +144,12 @@ export function mensaje({ clave, valores = {} }) {
     if (formato === '%') return Array.isArray(v) ? lista(v.map(enFrase)) : enFrase(v);
     if (formato === 'p') return valorP(v);
     if (formato === 'codigo') {
-      const unir = x => motor[`codigo.${x}`] ?? String(x);
+      const unir = x => {
+        // "promedio_movil:6" → codigo.promedio_movil_n con n = 6.
+        const [base, n] = String(x).split(':');
+        if (n !== undefined && motor[`codigo.${base}_n`]) return motor[`codigo.${base}_n`].replace('{n}', n.replace(/^0\./, '.'));
+        return motor[`codigo.${x}`] ?? String(x);
+      };
       return Array.isArray(v) ? lista(v.map(unir)) : unir(v);
     }
     if (Array.isArray(v)) return lista(v.map(rotulo));

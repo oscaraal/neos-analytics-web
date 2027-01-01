@@ -158,6 +158,10 @@
           "ayuda": {
             "es": "El modelo se estima con esos casos y se valida con los demás.",
             "en": "The model is estimated with these cases and validated with the rest."
+          },
+          "falta": {
+            "es": "qué casos forman la muestra de análisis (sección Validación)",
+            "en": "which cases form the analysis sample (Validation section)"
           }
         }
       ]

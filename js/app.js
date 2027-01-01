@@ -597,7 +597,11 @@ async function abrirProyecto(archivo) {
   for (const guardado of proyecto.analisis) {
     const spec = await cargarFormulario(guardado.tecnica);
     if (!spec) continue;
-    const estado = { ...estadoInicial(spec), ...guardado.estado };
+    // Un proyecto de una versión anterior no trae los campos nuevos: esos
+    // quedan con su valor de fábrica.
+    const nuevo = estadoInicial(spec), viejo = guardado.estado || {};
+    const estado = { ...nuevo, ...viejo };
+    for (const parte of ['campos', 'valores', 'vista']) estado[parte] = { ...nuevo[parte], ...viejo[parte] };
     app.analisis.push({ id: app.siguienteId++, tecnica: guardado.tecnica, spec, estado, resultado: null, turno: 0 });
   }
   dibujarResultados();

@@ -327,7 +327,7 @@ tecnica_homocedasticidad <- function(p) {
   x <- prep$datos[variables]
   no_num <- variables[!vapply(x, is.numeric, logical(1))]
   if (length(no_num) > 0) detener("datos.variable_no_numerica", variables = no_num)
-  g <- factor(prep$datos[[op$grupo]])
+  g <- droplevels(factor_ordenado(prep$datos[[op$grupo]], op$grupo, p$datos))
   if (nlevels(g) < 2) detener("anova.pocos_grupos", grupos = nlevels(g))
   ng <- table(g)
   if (any(ng < 2)) detener("anova.grupo_pequeno", grupos = names(ng)[ng < 2])

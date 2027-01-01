@@ -84,6 +84,8 @@ OPCIONES <- list(
   ),
   anova = list(
     grupo = NULL,                 # variable que forma los grupos (obligatoria)
+    grupo_2 = NULL,               # segundo factor: ANOVA de dos factores con interacción
+    suma_cuadrados = "III",       # dos factores: "III" (SPSS) o "II" (anova_lm con typ = 2)
     confianza = 0.95,
     alfa = 0.05,
     alfa_levene = 0.05
@@ -157,7 +159,11 @@ OPCIONES <- list(
     p_entrada = 0.05,             # criterios de SPSS para la selección de predictoras
     p_salida = 0.10,
     guardar = FALSE,              # devuelve pronósticos y residuos como variables nuevas
-    prueba = 0L                   # últimos casos fuera de la estimación, para medir el error de pronóstico
+    prueba = 0L,                  # últimos casos fuera de la estimación, para medir el error de pronóstico
+    bloque_2 = NULL,              # predictoras que entran en un segundo bloque
+    interacciones = NULL,         # lista de pares de predictoras
+    cuadrados = FALSE,            # agrega los cuadrados de las predictoras numéricas
+    errores = "clasicos"          # o "hc3", robustos a la heterocedasticidad
   ),
   logistica = list(
     dependiente = NULL,           # obligatoria, con dos valores
@@ -186,6 +192,7 @@ OPCIONES <- list(
   ),
   correspondencias = list(
     dimensiones = 2L,
+    invertir = NULL,              # dimensiones que cambian de signo en el mapa (1, 2)
     normalizacion = "simetrica",  # la de SPSS; o "principal", "estandar"
     alfa = 0.05
   ),
@@ -209,14 +216,33 @@ OPCIONES <- list(
     estacionalidad = NULL,        # periodos por ciclo (12 meses, 4 trimestres)
     tipo_estacional = "multiplicativo",
     combinar = NULL,              # lista de {metodo, peso}
+    comparar = NULL,              # otros métodos que se miden en la misma ventana y prueba
+    comparar_longitudes = NULL,   # más promedios móviles en la comparación
+    comparar_alfas = NULL,        # más suavizaciones simples, con esas alfas
+    origenes = 1L,                # torneo: cuántas veces se repite la prueba, retrocediendo un periodo
+    intervalos = FALSE,           # intervalos de predicción por periodo y del total
+    confianza = 0.95,
+    juicio = NULL,                # lista de {periodo, porcentaje, motivo}
+    escenarios = FALSE,           # regresión: pesimista, base y optimista
+    escenario_desviaciones = 1,
     inicio = "minitab",           # valores iniciales: minitab o primer_valor (el libro, pandas ewm)
     evaluar_desde = NULL,         # ventana de evaluación (periodos); NULL: toda la serie
     evaluar_hasta = NULL,
     prueba = 0L,                  # últimos periodos que se guardan para la prueba fuera de la muestra
-    excluir_periodos = NULL,      # descomposición: periodos atípicos fuera de los índices estacionales
+    excluir_periodos = NULL,      # descomposición: atípicos fuera de los índices; en la regresión, con su ficticia
     estacion_por = "periodo",     # regresión: ficticias por "periodo" del ciclo o por "mes" de una fecha
     fecha = NULL,                 # variable con la fecha de cada periodo (para estacion_por = "mes")
     covariables = NULL,           # regresión: variables de la base (promociones, calendario)
+    descomposicion = "clasica",   # o "calendario": mes o periodo y un factor por covariable 0/1
+    transformacion = "ninguna",   # regresión: "log" ajusta el logaritmo y regresa a unidades
+    errores_regresion = "independientes",  # o "autorregresivos": errores AR(1), máxima verosimilitud
+    tramos = NULL,                # regresión: periodos donde cambia la pendiente de la tendencia
+    arrastre = FALSE,             # regresión: publicidad con arrastre (adstock), hasta tres grupos
+    arrastre_primero = NULL,      # variables de gasto que se suman en cada grupo
+    arrastre_segundo = NULL,
+    arrastre_tercero = NULL,
+    arrastre_saturacion = NULL,   # escala de log(1 + acervo / escala); NULL: sin saturación
+    arrastre_tasas = NULL,        # una por grupo; NULL: las de menor suma de residuos al cuadrado
     guardar = FALSE               # agregar a la base el pronóstico y el error de cada periodo
   ),
   pls = list(
@@ -230,7 +256,11 @@ OPCIONES <- list(
     umbral_carga = 0.708,         # Hair et al. (2022)
     umbral_htmt = 0.90,
     consistente = FALSE,          # PLSc (Dijkstra y Henseler, 2015)
-    intervalo = "percentil"       # "percentil" o "bca" (agrega los BCa; pide el jackknife: n estimaciones más)
+    intervalo = "percentil",      # "percentil" o "bca" (agrega los BCa; pide el jackknife: n estimaciones más)
+    guardar = FALSE,             # puntuaciones de los constructos como variables nuevas
+    predict = FALSE,              # PLSpredict (Shmueli et al., 2019)
+    pliegues = 10L,
+    repeticiones = 10L
   ),
   sem = list(
     constructos = NULL,           # obligatorio, como en el PLS-SEM

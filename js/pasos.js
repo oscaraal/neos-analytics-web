@@ -56,7 +56,7 @@ export function resumenPaso(p, r) {
   if (!r || r.estado !== 'ok') return r ? (r.avisos || []).map(mensaje).join(' ') : '';
   const s = r.resumen || {};
   switch (p.tipo) {
-    case 'filtro': return t('paso.res.filtro', { despues: entero(s.despues), antes: entero(s.antes) });
+    case 'filtro': return (s.despues === 0 ? '⚠ ' : '') + t('paso.res.filtro', { despues: entero(s.despues), antes: entero(s.antes) });
     case 'calcular': return t('paso.res.calcular', { validos: entero(s.validos), ausentes: entero(s.ausentes) });
     case 'recodificar': return t('paso.res.recodificar', { cambiados: entero(s.cambiados) });
     case 'imputar': return t('paso.res.imputar', { imputados: entero(s.imputados) });
@@ -212,9 +212,9 @@ export class EditorPaso {
     previa.classList.toggle('con-error', r.estado !== 'ok');
     if (r.estado !== 'ok') { previa.textContent = r.avisos.map(mensaje).join(' '); return; }
     const v = r.valor;
-    previa.textContent = tipo === 'filtro'
+    previa.textContent = (tipo === 'filtro' && v.cumplen === 0 ? '⚠ ' : '') + (tipo === 'filtro'
       ? t('paso.previa.filtro', { cumplen: entero(v.cumplen), total: entero(v.total) })
-      : t('paso.previa.calcular', { validos: entero(v.validos), ausentes: entero(v.ausentes), primeros: [].concat(v.primeros ?? []).map(x => x ?? '·').join(', ') });
+      : t('paso.previa.calcular', { validos: entero(v.validos), ausentes: entero(v.ausentes), primeros: [].concat(v.primeros ?? []).map(x => x ?? '·').join(', ') }));
   }
 
   dibujar_filtro(cuerpo) {

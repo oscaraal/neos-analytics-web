@@ -166,6 +166,7 @@ button { font: inherit; color: inherit; }
 .selector { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 8px; padding: 12px; }
 .selector-columna { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .selector-flechas { display: flex; flex-direction: column; gap: 10px; }
+.selector-flechas > div:not([hidden]) { display: flex; align-items: center; }
 .caja-titulo { font-size: 12px; color: var(--texto-suave); margin-bottom: 3px; }
 .caja {
   border: 1px solid var(--borde); border-radius: 4px; background: #fff; overflow: auto; min-height: 30px;
@@ -303,6 +304,10 @@ button { font: inherit; color: inherit; }
 .fila-referencia { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0; }
 .fila-referencia span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila-referencia select { width: 170px; }
+.fila-par { display: flex; align-items: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+.fila-par select { width: 130px; }
+.entrada-peso { width: 60px; }
+.tabla-casos-nuevos input.ancha { width: 170px; }
 .leyenda .muestra.rombo { width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); }
 
 /* Ecuaciones estructurales: lista de la base arriba y lienzo para dibujar

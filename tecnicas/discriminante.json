@@ -1,6 +1,12 @@
 {
   "tecnica": "discriminante",
   "paquetes": [],
+  "juntos": [
+    [
+      "opciones.muestra.variable",
+      "opciones.muestra.estimacion"
+    ]
+  ],
   "campos": [
     {
       "tipo": "variables",
@@ -164,6 +170,10 @@
           "ayuda": {
             "es": "La función se estima con esos casos y clasifica a los demás, como la variable de selección de SPSS.",
             "en": "The function is estimated with these cases and classifies the rest, as SPSS's selection variable does."
+          },
+          "falta": {
+            "es": "qué casos forman la muestra de análisis (sección Validación)",
+            "en": "which cases form the analysis sample (Validation section)"
           }
         },
         {

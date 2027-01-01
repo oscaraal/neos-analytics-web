@@ -209,6 +209,7 @@ preparar_casos <- function(nombre, variables, faltantes = "lista", numericas = T
   total <- nrow(x)
   if (faltantes == "lista") {
     completos <- stats::complete.cases(x)
+    if (!any(completos)) detener("datos.sin_casos")
     x <- x[completos, , drop = FALSE]
   } else if (faltantes == "ninguno") {
     # Uso interno: la técnica trata los faltantes por su cuenta (FIML).

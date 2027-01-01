@@ -4,7 +4,7 @@
 # R llega como mensaje de R: se captura y se devuelve como clave.
 
 VERSION_CONTRATO <- "1.0"
-VERSION_MOTOR <- "1.1.3"
+VERSION_MOTOR <- "1.2.0"
 
 tecnicas_disponibles <- function() {
   list(
@@ -61,6 +61,11 @@ ejecutar <- function(peticion) {
       validar_peticion(p)
       funcion <- tecnicas_disponibles()[[p$tecnica]]
       .neos$base_activa <- p$datos
+      # Filtros que se contradicen dejan la base sin casos: se dice eso y no lo
+      # que cada técnica notaría primero.
+      if (!is.null(p$datos) && !is.null(filtro_de(p$datos)) && !any(filtro_de(p$datos))) {
+        detener("datos.filtro_sin_casos", total = length(filtro_de(p$datos)))
+      }
       salida <- funcion(p)
       # Con un filtro puesto, el resultado dice cuántos casos de la base entraron.
       filtro <- if (is.null(p$datos)) NULL else filtro_de(p$datos)

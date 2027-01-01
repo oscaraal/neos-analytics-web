@@ -110,6 +110,9 @@ tecnica_pls <- function(p) {
   tablas <- c(tablas, list(tabla("bootstrap", data.frame(muestras_pedidas = op$bootstrap, muestras_validas = nrow(boot),
                                                          semilla = op$semilla, iteraciones = est$iteraciones))))
 
+  prediccion <- if (isTRUE(op$predict)) pls_predict(x, modelo, op) else NULL
+  if (!is.null(prediccion)) tablas <- c(tablas, list(tabla("predict", prediccion)))
+
   avisos <- list()
   if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
                                                                 excluidos = prep$casos$excluidos, total = prep$casos$total)))
@@ -138,9 +141,26 @@ tecnica_pls <- function(p) {
     aviso("pls.varianza_explicada", constructo = est$r2$constructo[i], r2 = est$r2$r2[i],
           nivel = nivel_r2(est$r2$r2[i]))
   }))
+  if (!is.null(prediccion)) {
+    menores <- sum(prediccion$rmse_pls < prediccion$rmse_lm); k <- nrow(prediccion)
+    poder <- if (menores == k) "alto" else if (menores == 0) "nulo" else if (menores > k / 2) "medio" else "bajo"
+    interpretacion <- c(interpretacion, list(aviso("pls.poder_predictivo", menores = menores, indicadores = k, poder = poder)))
+    sin_q2 <- prediccion$indicador[prediccion$q2_predict <= 0]
+    if (length(sin_q2) > 0) avisos <- c(avisos, list(aviso("pls.no_mejora_media", indicadores = sin_q2)))
+  }
+  # Puntuaciones de los constructos (media 0 y desviación 1), de los pesos de
+  # PLS también cuando las trayectorias son consistentes.
+  variables_nuevas <- list()
+  if (isTRUE(op$guardar)) {
+    z <- scale(x)
+    variables_nuevas <- lapply(nombres, function(j) {
+      w <- est$cargas_tab[est$cargas_tab$constructo == j, ]
+      list(nombre = paste0(j, "_puntuacion"), filas = prep$filas, valores = unname(drop(z[, w$indicador, drop = FALSE] %*% w$peso)))
+    })
+  }
   list(casos = prep$casos, opciones = op, tablas = tablas,
        graficos = list(grafico("modelo", "diagrama_trayectorias", "trayectorias", x = "desde", y = "hacia", valor = "original")),
-       variables_nuevas = list(), avisos = avisos, interpretacion = interpretacion)
+       variables_nuevas = variables_nuevas, avisos = avisos, interpretacion = interpretacion)
 }
 
 # Umbrales de Hair et al. (2022) para R² en marketing.
@@ -349,4 +369,68 @@ pls_bca <- function(boot, original, jack, a) {
     ajustar <- function(q) { z <- stats::qnorm(q); stats::pnorm(z0 + (z0 + z) / (1 - acel * (z0 + z))) }
     stats::quantile(b, c(ajustar(a), ajustar(1 - a)), names = FALSE, type = 7)
   }, numeric(2)))
+}
+
+# PLSpredict (Shmueli et al., 2016, 2019): validación cruzada de k pliegues
+# repetida. En cada pliegue el modelo se estima sin los casos apartados. De
+# ellos solo se usan los indicadores de los constructos exógenos: sus
+# puntuaciones avanzan por las trayectorias hasta cada constructo endógeno, y
+# de ahí a sus indicadores. Se compara con una regresión lineal (LM) de cada
+# indicador sobre todos los indicadores exógenos, y Q² con la media de la
+# muestra de entrenamiento. Los errores de todas las repeticiones cuentan
+# juntos, como en SmartPLS y en el cuaderno del Tema 6 de LMK3082.
+pls_predict <- function(x, modelo, op) {
+  n <- nrow(x); k <- as.integer(op$pliegues)
+  if (k < 2 || k > n) detener("contrato.valor_invalido", opcion = "pliegues", valor = k)
+  m <- modelo$matriz; bloques <- modelo$constructos
+  endogenos <- colnames(m)[colSums(m) > 0]
+  salida <- unlist(bloques[endogenos], use.names = FALSE)
+  de <- rep(endogenos, lengths(bloques[endogenos]))
+  exogenos <- setdiff(names(bloques), endogenos)
+  if (length(exogenos) == 0) detener("pls.predict_fallo")
+  ante <- unlist(bloques[exogenos], use.names = FALSE)
+  # Orden en que avanzan las puntuaciones: un constructo entra cuando ya
+  # entraron sus antecedentes (el modelo es recursivo).
+  orden <- character(0)
+  while (length(orden) < length(endogenos)) {
+    listos <- Filter(function(j) all(rownames(m)[m[, j] != 0] %in% c(exogenos, orden)), setdiff(endogenos, orden))
+    if (length(listos) == 0) detener("pls.predict_fallo")
+    orden <- c(orden, listos)
+  }
+  y <- x[, salida, drop = FALSE]
+  cero <- stats::setNames(numeric(length(salida)), salida)
+  suma <- list(pls = cero, lin = cero, media = cero); absoluto <- suma
+  anotar <- function(cual, e) {
+    suma[[cual]] <<- suma[[cual]] + colSums(e^2)
+    absoluto[[cual]] <<- absoluto[[cual]] + colSums(abs(e))
+  }
+  set.seed(op$semilla)
+  for (r in seq_len(op$repeticiones)) {
+    pliegue <- sample(rep_len(seq_len(k), n))
+    for (i in seq_len(k)) {
+      fuera <- pliegue == i
+      xe <- x[!fuera, , drop = FALSE]
+      est <- tryCatch(pls_estimar(xe, modelo, op$tolerancia, op$iteraciones), error = function(e) NULL)
+      if (is.null(est) || !est$convergio) detener("pls.predict_fallo")
+      mu <- colMeans(xe); s <- apply(xe, 2, stats::sd)
+      z <- sweep(sweep(x[fuera, , drop = FALSE], 2, mu), 2, s, "/")
+      tab <- est$cargas_tab
+      punt <- matrix(0, sum(fuera), length(bloques), dimnames = list(NULL, names(bloques)))
+      for (j in exogenos) { w <- tab[tab$constructo == j, ]; punt[, j] <- z[, w$indicador, drop = FALSE] %*% w$peso }
+      for (j in orden) punt[, j] <- punt %*% est$caminos[colnames(punt), j]
+      carga <- stats::setNames(tab$carga, tab$indicador)[salida]
+      yf <- y[fuera, , drop = FALSE]
+      centro <- matrix(mu[salida], sum(fuera), length(salida), byrow = TRUE)
+      anotar("pls", yf - centro - sweep(punt[, de, drop = FALSE], 2, s[salida] * carga, "*"))
+      b <- stats::lm.fit(cbind(1, xe[, ante, drop = FALSE]), xe[, salida, drop = FALSE])$coefficients
+      b <- matrix(b, ncol = length(salida)); b[is.na(b)] <- 0
+      anotar("lin", yf - cbind(1, x[fuera, ante, drop = FALSE]) %*% b)
+      anotar("media", yf - centro)
+    }
+  }
+  total <- n * op$repeticiones
+  rmse <- lapply(suma, function(v) sqrt(v / total))
+  data.frame(constructo = de, indicador = salida, q2_predict = 1 - suma$pls / suma$media,
+             rmse_pls = rmse$pls, mae_pls = absoluto$pls / total, rmse_lm = rmse$lin, mae_lm = absoluto$lin / total,
+             diferencia_rmse = rmse$pls - rmse$lin, row.names = NULL)
 }

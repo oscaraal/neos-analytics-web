@@ -58,6 +58,37 @@
           "entero": true
         },
         {
+          "tipo": "casillas",
+          "id": "invertir",
+          "destino": "opciones.invertir",
+          "titulo": {
+            "es": "Invertir ejes del mapa",
+            "en": "Flip map axes"
+          },
+          "opciones": [
+            {
+              "valor": 1,
+              "marcada": false,
+              "titulo": {
+                "es": "Dimensión 1",
+                "en": "Dimension 1"
+              }
+            },
+            {
+              "valor": 2,
+              "marcada": false,
+              "titulo": {
+                "es": "Dimensión 2",
+                "en": "Dimension 2"
+              }
+            }
+          ],
+          "ayuda": {
+            "es": "El signo de cada dimensión es arbitrario: invertirla refleja el mapa sin cambiar distancias ni inercias. Sirve para compararlo con el de otro programa.",
+            "en": "The sign of each dimension is arbitrary: flipping it mirrors the map without changing distances or inertia. Useful to compare it with another program's map."
+          }
+        },
+        {
           "tipo": "radio",
           "id": "normalizacion",
           "destino": "opciones.normalizacion",

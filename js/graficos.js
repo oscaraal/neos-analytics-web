@@ -1298,7 +1298,7 @@ function dibujarSerieTiempo(grafico, tabla, tablas) {
   const ancho = 640, alto = 300;
   const m = { izq: 60, der: 18, arr: 14, aba: 46 };
   const todos = [...filas, ...futuro];
-  const valores = [...filas.flatMap(f => [f[cObs], f[cAju]]), ...futuro.map(f => f.pronostico)].filter(v => typeof v === 'number');
+  const valores = [...filas.flatMap(f => [f[cObs], f[cAju]]), ...futuro.flatMap(f => [f.pronostico, f.pronostico_ajustado, f.ip_inferior, f.ip_superior])].filter(v => typeof v === 'number');
   const ey = marcas(Math.min(...valores), Math.max(...valores), 5);
   const y0 = ey.lista[0], y1 = ey.lista[ey.lista.length - 1];
   const xMin = Math.min(...todos.map(f => f[grafico.x])), xMax = Math.max(...todos.map(f => f[grafico.x]));
@@ -1322,11 +1322,19 @@ function dibujarSerieTiempo(grafico, tabla, tablas) {
     s.append(svg('path', { d: camino(puntos), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': punteada ? '6 4' : null }));
     if (conPuntos) puntos.forEach(([px, py]) => s.append(svg('circle', { cx: px, cy: py, r: 3.5, fill: color, stroke: '#fff', 'stroke-width': 1.5, 'pointer-events': 'none' })));
   };
+  // Banda del intervalo de predicción, debajo de las líneas.
+  const conBanda = futuro.filter(f => typeof f.ip_inferior === 'number');
+  if (conBanda.length) {
+    const borde = [...conBanda.map(f => [X(f[grafico.x]), Y(f.ip_superior)]), ...[...conBanda].reverse().map(f => [X(f[grafico.x]), Y(f.ip_inferior)])];
+    s.append(svg('path', { d: camino(borde) + ' Z', fill: CATEGORICOS[2], 'fill-opacity': 0.16, stroke: 'none', class: 'banda-prediccion' }));
+  }
+  const ajustado = futuro.some(f => typeof f.pronostico_ajustado === 'number');
   linea(filas.map(f => [f[grafico.x], f[cObs]]), SERIE);
   linea(filas.map(f => [f[grafico.x], f[cAju]]), CATEGORICOS[1]);
   // El pronóstico sale del último ajuste para que la línea no quede suelta.
   const ultimo = filas[filas.length - 1];
   if (futuro.length) linea([[ultimo[grafico.x], ultimo[cAju] ?? ultimo[cObs]], ...futuro.map(f => [f[grafico.x], f.pronostico])], CATEGORICOS[2], true);
+  if (ajustado) linea(futuro.map(f => [f[grafico.x], f.pronostico_ajustado]), CATEGORICOS[3]);
   if (futuro.length) s.append(svg('line', { x1: X(ultimo[grafico.x]), x2: X(ultimo[grafico.x]), y1: m.arr, y2: alto - m.aba, stroke: '#bbb', 'stroke-dasharray': '2 3' }));
   const guia = svg('line', { y1: m.arr, y2: alto - m.aba, stroke: '#999', visibility: 'hidden', 'pointer-events': 'none' });
   s.append(guia);
@@ -1339,7 +1347,9 @@ function dibujarSerieTiempo(grafico, tabla, tablas) {
     ayuda.mostrar(e, [`${tituloEje(grafico.x)} ${f[grafico.x]}`,
       typeof f[cObs] === 'number' ? `${tituloEje(cObs)}: ${numero(f[cObs])}` : '',
       typeof f[cAju] === 'number' ? `${tituloEje(cAju)}: ${numero(f[cAju])}` : '',
-      typeof f.pronostico === 'number' ? `${tituloEje('pronostico')}: ${numero(f.pronostico)}` : '']);
+      typeof f.pronostico === 'number' ? `${tituloEje('pronostico')}: ${numero(f.pronostico)}` : '',
+      typeof f.ip_inferior === 'number' ? `${t('grafico.intervalo_prediccion')}: [${numero(f.ip_inferior)}, ${numero(f.ip_superior)}]` : '',
+      typeof f.pronostico_ajustado === 'number' ? `${tituloEje('pronostico_ajustado')}: ${numero(f.pronostico_ajustado)}` : '']);
   });
   zona.addEventListener('mouseleave', () => { guia.setAttribute('visibility', 'hidden'); ayuda.ocultar(); });
   s.append(zona);
@@ -1349,7 +1359,57 @@ function dibujarSerieTiempo(grafico, tabla, tablas) {
   caja.append(s, el('div', { class: 'leyenda' },
     el('span', { class: 'muestra linea', style: `background:${SERIE}` }), tituloEje(cObs),
     el('span', { class: 'muestra linea', style: `background:${CATEGORICOS[1]}` }), tituloEje(cAju),
-    futuro.length ? [el('span', { class: 'muestra linea-punteada', style: `border-color:${CATEGORICOS[2]}` }), tituloEje('pronostico')] : null));
+    futuro.length ? [el('span', { class: 'muestra linea-punteada', style: `border-color:${CATEGORICOS[2]}` }), tituloEje('pronostico')] : null,
+    conBanda.length ? [el('span', { class: 'muestra', style: `background:${CATEGORICOS[2]};opacity:.3` }), t('grafico.intervalo_prediccion')] : null,
+    ajustado ? [el('span', { class: 'muestra linea', style: `background:${CATEGORICOS[3]}` }), tituloEje('pronostico_ajustado')] : null));
+  return caja;
+}
+
+// Gráfico de interacción del ANOVA de dos factores: un factor en el eje x y
+// una línea de medias por categoría del otro, con su intervalo de confianza.
+// Líneas paralelas: sin interacción.
+export function dibujarInteraccion(grafico, tabla) {
+  const filas = filasComoObjetos(tabla).filter(f => typeof f[grafico.y] === 'number');
+  if (!filas.length) return null;
+  const xs = [...new Set(filas.map(f => f[grafico.x]))], grupos = [...new Set(filas.map(f => f[grafico.color]))];
+  const titulo = t(`grafico.${grafico.id}`, { variable: rotulo(grafico.variable) });
+  const caja = el('div', { class: 'grafico' }, el('h3', {}, titulo));
+  const ayuda = globo(caja);
+  const ancho = Math.max(380, Math.min(820, 110 + xs.length * 110));
+  const m = { izq: 60, der: 18, arr: 14, aba: 56 };
+  const banda = (ancho - m.izq - m.der) / xs.length;
+  const eje = ejeCategorias(xs, banda);
+  m.aba += eje.extra;
+  const alto = 310 + eje.extra;
+  const ey = marcas(Math.min(...filas.map(f => f[grafico.inferior])), Math.max(...filas.map(f => f[grafico.superior])), 5);
+  const y0 = ey.lista[0], y1 = ey.lista[ey.lista.length - 1];
+  const Y = v => m.arr + (alto - m.arr - m.aba) * (1 - (v - y0) / (y1 - y0));
+  // Cada línea se corre un poco para que los intervalos no se encimen.
+  const corre = Math.min(12, banda * 0.5 / grupos.length);
+  const X = (i, k) => m.izq + banda * (i + 0.5) + (k - (grupos.length - 1) / 2) * corre;
+  const color = k => (k < CATEGORICOS.length ? CATEGORICOS[k] : '#999999');
+  const s = svg('svg', { viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: 'img', 'aria-label': titulo });
+  for (const v of ey.lista) {
+    s.append(svg('line', { x1: m.izq, x2: ancho - m.der, y1: Y(v), y2: Y(v), stroke: GUIA }),
+      svg('text', { x: m.izq - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: TINTA_SUAVE }, numero(v, decimalesDe(ey.paso))));
+  }
+  xs.forEach((x, i) => s.append(rotuloEje(eje.lineas[i], m.izq + banda * (i + 0.5), alto - m.aba + 16, eje.girar)));
+  grupos.forEach((g, k) => {
+    const puntos = xs.map((x, i) => [i, filas.find(f => f[grafico.x] === x && f[grafico.color] === g)]).filter(([, f]) => f);
+    s.append(svg('path', { d: 'M' + puntos.map(([i, f]) => `${X(i, k)},${Y(f[grafico.y])}`).join(' L'), fill: 'none', stroke: color(k), 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    for (const [i, f] of puntos) {
+      const nodo = svg('g', {}, svg('line', { x1: X(i, k), x2: X(i, k), y1: Y(f[grafico.inferior]), y2: Y(f[grafico.superior]), stroke: color(k), 'stroke-width': 1.5 }),
+        svg('circle', { cx: X(i, k), cy: Y(f[grafico.y]), r: 5, fill: color(k), stroke: '#fff', 'stroke-width': 2 }));
+      nodo.addEventListener('mousemove', e => ayuda.mostrar(e, [`${g} · ${f[grafico.x]}`, `${t('col.media')}: ${numero(f[grafico.y])}`,
+        `${t('grafico.intervalo')}: [${numero(f[grafico.inferior])}, ${numero(f[grafico.superior])}]`, `${t('col.casos')}: ${entero(f.casos)}`]));
+      nodo.addEventListener('mouseleave', () => ayuda.ocultar());
+      s.append(nodo);
+    }
+  });
+  s.append(svg('line', { x1: m.izq, x2: m.izq, y1: m.arr, y2: alto - m.aba, stroke: '#999' }),
+    svg('text', { x: m.izq + (ancho - m.izq - m.der) / 2, y: alto - 8, 'text-anchor': 'middle', fill: TINTA_SUAVE }, rotulo(grafico.eje_x)));
+  caja.append(s, el('div', { class: 'leyenda' }, el('span', { style: 'color:#666;margin-right:4px' }, `${rotulo(grafico.nombre_color)}:`),
+    grupos.map((g, k) => [el('span', { class: 'muestra linea', style: `background:${color(k)}` }), String(g)])));
   return caja;
 }
 
@@ -1419,7 +1479,7 @@ export const DIBUJOS = {
   cajas: dibujarCajas, barras: dibujarBarras, mapa_patrones: dibujarPatrones,
   rango: dibujarRango, histograma: dibujarHistograma, medias_con_intervalo: dibujarMedias,
   barras_agrupadas: dibujarBarrasAgrupadas, mapa_calor: dibujarMapaCalor,
-  dispersion: dibujarDispersion, lineas: dibujarLineas, linea: dibujarLinea, perfil: dibujarPerfil,
+  dispersion: dibujarDispersion, lineas: dibujarLineas, linea: dibujarLinea, perfil: dibujarPerfil, interaccion: dibujarInteraccion,
   dendrograma: dibujarDendrograma, mapa_perceptual: dibujarMapaPerceptual,
   diagrama_trayectorias: dibujarDiagramaTrayectorias, barras_con_limites: dibujarCorrelograma
 };

@@ -15,38 +15,110 @@
     },
     {
       "materia": "LMK3082",
-      "archivo": "LMK3082_encuesta_clientes_s3082.csv",
+      "archivo": "LMK3082_encuesta_clientes_s25.csv",
       "titulo": {
-        "es": "Encuesta de clientes (458, sin depurar)",
-        "en": "Customer survey (458, raw)"
+        "es": "Tema 1: Encuesta de clientes (602, sin depurar)",
+        "en": "Topic 1: Customer survey (602, raw)"
       },
       "descripcion": {
-        "es": "Base del libro, capítulo 1: tiendas, afirmaciones p01 a p16, satisfacción, lealtad y gasto",
-        "en": "Book data, chapter 1: stores, items p01 to p16, satisfaction, loyalty and spending"
+        "es": "Tiendas, percepciones p01 a p16, satisfacción, lealtad, gasto y uso de la aplicación",
+        "en": "Stores, perceptions p01 to p16, satisfaction, loyalty, spending and app use"
       }
     },
     {
       "materia": "LMK3082",
-      "archivo": "LMK3082_encuesta_clientes_depurada_s3082.csv",
+      "archivo": "LMK3082_encuesta_clientes_depurada_s25.csv",
       "titulo": {
-        "es": "Encuesta de clientes depurada (442)",
-        "en": "Cleaned customer survey (442)"
+        "es": "Tema 1: Encuesta de clientes depurada (586)",
+        "en": "Topic 1: Cleaned customer survey (586)"
       },
       "descripcion": {
-        "es": "Base del libro, capítulos 2 a 6 (factorial, clúster, discriminante, regresión, PLS-SEM)",
-        "en": "Book data, chapters 2 to 6 (factor, cluster, discriminant, regression, PLS-SEM)"
+        "es": "La misma encuesta ya revisada, lista para analizar",
+        "en": "The same survey after screening, ready to analyze"
       }
     },
     {
       "materia": "LMK3082",
-      "archivo": "LMK3082_menciones_redes_s3086.csv",
+      "archivo": "LMK3082_estudio_percepciones_s25.csv",
       "titulo": {
-        "es": "Menciones en redes (8,000)",
-        "en": "Social media mentions (8,000)"
+        "es": "Tema 2: Estudio de percepciones (600)",
+        "en": "Topic 2: Perceptions study (600)"
       },
       "descripcion": {
-        "es": "Base del libro, sección 2.6: marca, atributo y tono (correspondencias)",
-        "en": "Book data, section 2.6: brand, attribute and tone (correspondence)"
+        "es": "Percepciones p01 a p16 y escalas de la aplicación (análisis factorial)",
+        "en": "Perceptions p01 to p16 and app scales (factor analysis)"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_menciones_redes_s25.csv",
+      "titulo": {
+        "es": "Tema 2: Menciones en redes (8,000)",
+        "en": "Topic 2: Social media mentions (8,000)"
+      },
+      "descripcion": {
+        "es": "Red, marca, atributo y tono (correspondencias)",
+        "en": "Network, brand, attribute and tone (correspondence analysis)"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_segmentacion_tarjetahabientes_s25.csv",
+      "titulo": {
+        "es": "Tema 3: Segmentación de tarjetahabientes (3,029)",
+        "en": "Topic 3: Cardholder segmentation (3,029)"
+      },
+      "descripcion": {
+        "es": "Compras por canal, compra promedio, temporada y gasto de 12 meses (clúster)",
+        "en": "Purchases by channel, average purchase, season and 12-month spending (cluster)"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_encuesta_recomendacion_s25.csv",
+      "titulo": {
+        "es": "Tema 4: Encuesta de recomendación (586)",
+        "en": "Topic 4: Recommendation survey (586)"
+      },
+      "descripcion": {
+        "es": "Percepciones, lealtad y muestras de análisis y de retención (discriminante)",
+        "en": "Perceptions, loyalty, and analysis and holdout samples (discriminant)"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_gasto_tarjetahabientes_s25.csv",
+      "titulo": {
+        "es": "Tema 5: Gasto de tarjetahabientes (2,661)",
+        "en": "Topic 5: Cardholder spending (2,661)"
+      },
+      "descripcion": {
+        "es": "Gasto mensual, antigüedad, edad, canal de alta y cupones previos (regresión)",
+        "en": "Monthly spending, tenure, age, sign-up channel and previous coupons (regression)"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_campana_cupones_personas_s25.csv",
+      "titulo": {
+        "es": "Tema 5: Campaña de cupones (4,034)",
+        "en": "Topic 5: Coupon campaign (4,034)"
+      },
+      "descripcion": {
+        "es": "Experimento de cupón y control: gasto de diciembre y de enero, zona y frecuencia",
+        "en": "Coupon and control experiment: December and January spending, zone and frequency"
+      }
+    },
+    {
+      "materia": "LMK3082",
+      "archivo": "LMK3082_encuesta_aplicacion_s25.csv",
+      "titulo": {
+        "es": "Tema 6: Encuesta de la aplicación (586)",
+        "en": "Topic 6: App survey (586)"
+      },
+      "descripcion": {
+        "es": "Siete constructos de la intención de uso y los pedidos de abril a junio (PLS-SEM)",
+        "en": "Seven constructs of intention to use, and April to June orders (PLS-SEM)"
       }
     },
     {

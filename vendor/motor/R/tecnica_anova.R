@@ -9,6 +9,7 @@
 tecnica_anova <- function(p) {
   op <- combinar_opciones("anova", p$opciones)
   if (is.null(op$grupo)) detener("contrato.falta_opcion", opcion = "grupo")
+  if (!is.null(op$grupo_2)) return(anova_dos_factores(p, op))
   variables <- unlist(p$variables)
   if (length(variables) != 1) detener("anova.una_dependiente", variables = length(variables))
   prep <- preparar_casos(p$datos, c(variables, op$grupo), p$faltantes %||% "lista", numericas = FALSE)
@@ -90,3 +91,68 @@ tecnica_anova <- function(p) {
 
 # Umbrales de Cohen (1988) para eta cuadrada.
 tamano_eta <- function(e) if (e < .01) "trivial" else if (e < .06) "pequeno" else if (e < .14) "mediano" else "grande"
+
+# ANOVA de dos factores con interacción. Sumas de cuadrados tipo III (las de
+# SPSS, con contrastes de suma) o tipo II. Con celdas del mismo tamaño las dos
+# coinciden; la interacción es siempre la misma.
+anova_dos_factores <- function(p, op) {
+  variables <- unlist(p$variables)
+  if (length(variables) != 1) detener("anova.una_dependiente", variables = length(variables))
+  if (op$grupo == op$grupo_2) detener("anova.factores_iguales", grupo = op$grupo)
+  if (!op$suma_cuadrados %in% c("II", "III")) detener("contrato.valor_invalido", opcion = "suma_cuadrados", valor = op$suma_cuadrados)
+  prep <- preparar_casos(p$datos, c(variables, op$grupo, op$grupo_2), p$faltantes %||% "lista", numericas = FALSE)
+  y <- prep$datos[[1]]
+  if (!is.numeric(y)) detener("datos.variable_no_numerica", variables = variables)
+  a <- droplevels(factor_ordenado(prep$datos[[2]], op$grupo, p$datos))
+  b <- droplevels(factor_ordenado(prep$datos[[3]], op$grupo_2, p$datos))
+  if (nlevels(a) < 2 || nlevels(b) < 2) detener("anova.pocos_grupos", grupos = min(nlevels(a), nlevels(b)))
+  ns <- table(a, b)
+  if (any(ns < 2)) {
+    i <- which(ns < 2, arr.ind = TRUE)
+    detener("anova.celda_pequena", celdas = paste(levels(a)[i[, 1]], levels(b)[i[, 2]], sep = " \u00d7 "))
+  }
+  if (stats::sd(y) == 0) detener("anova.sin_variacion", variable = variables)
+  xa <- stats::model.matrix(~a, contrasts.arg = list(a = "contr.sum"))[, -1, drop = FALSE]
+  xb <- stats::model.matrix(~b, contrasts.arg = list(b = "contr.sum"))[, -1, drop = FALSE]
+  xab <- do.call(cbind, lapply(seq_len(ncol(xb)), function(j) xa * xb[, j]))
+  sc <- function(...) sum(stats::lm.fit(cbind(1, ...), y)$residuals^2)
+  completo <- sc(xa, xb, xab)
+  if (completo <= 1e-12 * sum((y - mean(y))^2)) detener("anova.sin_variacion_dentro", variable = variables, grupo = op$grupo)
+  sin_ab <- sc(xa, xb)
+  sumas <- if (op$suma_cuadrados == "III") c(sc(xb, xab) - completo, sc(xa, xab) - completo) else c(sc(xb) - sin_ab, sc(xa) - sin_ab)
+  sumas <- c(sumas, sin_ab - completo)
+  gl <- c(ncol(xa), ncol(xb), ncol(xab)); gl_e <- length(y) - nlevels(a) * nlevels(b)
+  cm_e <- completo / gl_e
+  f <- sumas / gl / cm_e
+  p_f <- stats::pf(f, gl, gl_e, lower.tail = FALSE)
+  eta <- sumas / (sumas + completo)
+  interaccion <- paste(op$grupo, op$grupo_2, sep = " \u00d7 ")
+  anova <- data.frame(fuente = c(op$grupo, op$grupo_2, interaccion, "residuo", "total"),
+                      suma_cuadrados = c(sumas, completo, sum((y - mean(y))^2)), gl = c(gl, gl_e, length(y) - 1),
+                      cuadrado_medio = c(sumas / gl, cm_e, NA), f = c(f, NA, NA), p = c(p_f, NA, NA), eta_parcial = c(eta, NA, NA))
+  celda <- expand.grid(segundo = levels(b), grupo = levels(a), stringsAsFactors = FALSE)
+  resumen <- do.call(rbind, lapply(seq_len(nrow(celda)), function(i) {
+    v <- y[a == celda$grupo[i] & b == celda$segundo[i]]
+    ee <- stats::sd(v) / sqrt(length(v)); q <- stats::qt(1 - (1 - op$confianza) / 2, length(v) - 1)
+    data.frame(casos = length(v), media = mean(v), de = stats::sd(v), error_estandar = ee, ic_inferior = mean(v) - q * ee, ic_superior = mean(v) + q * ee)
+  }))
+  l <- levene(y, interaction(a, b, drop = TRUE))
+  avisos <- list()
+  if (prep$casos$excluidos > 0) avisos <- c(avisos, list(aviso("datos.casos_excluidos",
+                                                                excluidos = prep$casos$excluidos, total = prep$casos$total)))
+  if (isTRUE(l$p < op$alfa_levene)) avisos <- c(avisos, list(aviso("anova.levene_celdas", p = l$p)))
+  hay <- p_f[3] < op$alfa
+  interpretacion <- c(
+    list(aviso(if (hay) "anova.interaccion" else "anova.sin_interaccion", grupo = op$grupo, grupo_2 = op$grupo_2, variable = variables,
+               f = round(f[3], 2), gl1 = gl[3], gl2 = gl_e, p = p_f[3], eta = round(eta[3], 3))),
+    lapply(1:2, function(i) aviso(if (p_f[i] < op$alfa) "anova.efecto_principal" else "anova.sin_efecto_principal",
+                                  grupo = c(op$grupo, op$grupo_2)[i], variable = variables, f = round(f[i], 2), gl1 = gl[i],
+                                  gl2 = gl_e, p = p_f[i], eta = round(eta[i], 3))))
+  list(casos = prep$casos, opciones = op,
+       tablas = list(tabla("celdas", data.frame(grupo = celda$grupo, segundo = celda$segundo, resumen)),
+                     tabla("levene", data.frame(f = l$f, gl1 = l$gl1, gl2 = l$gl2, p = l$p)), tabla("anova_dos", anova)),
+       graficos = list(grafico("interaccion", "interaccion", "celdas", x = "segundo", y = "media", color = "grupo",
+                               inferior = "ic_inferior", superior = "ic_superior", variable = variables,
+                               eje_x = op$grupo_2, nombre_color = op$grupo)),
+       variables_nuevas = list(), avisos = avisos, interpretacion = interpretacion)
+}
