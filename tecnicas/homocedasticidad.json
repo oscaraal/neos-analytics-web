@@ -12,9 +12,9 @@
       "campos": [
         { "tipo": "numero", "id": "alfa", "destino": "opciones.alfa", "defecto": 0.05, "minimo": 0.001, "maximo": 0.2,
           "titulo": { "es": "Nivel de significancia de Levene", "en": "Levene significance level" } },
-        { "tipo": "numero", "id": "alfa_box", "destino": "opciones.alfa_box", "defecto": 0.001, "minimo": 0.0001, "maximo": 0.2,
+        { "tipo": "numero", "id": "alfa_box", "destino": "opciones.alfa_box", "defecto": 0.01, "minimo": 0.0001, "maximo": 0.2,
           "titulo": { "es": "Nivel de significancia de la M de Box", "en": "Box's M significance level" },
-          "ayuda": { "es": "La M de Box es muy sensible; Hair et al. (2019) sugieren .001.", "en": "Box's M is very sensitive; Hair et al. (2019) suggest .001." } }
+          "ayuda": { "es": "La M de Box es muy sensible; Hair et al. (2019) recomiendan .01, y un nivel menor si hay muchos grupos o variables.", "en": "Box's M is very sensitive; Hair et al. (2019) recommend .01, and a lower level with many groups or variables." } }
       ] }
   ],
   "resultados": {

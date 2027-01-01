@@ -142,7 +142,7 @@ OPCIONES <- list(
   homocedasticidad = list(
     grupo = NULL,
     alfa = 0.05,
-    alfa_box = 0.001              # la M de Box es muy sensible (Hair et al., 2019)
+    alfa_box = 0.01               # la M de Box es muy sensible (Hair et al., 2019, pp. 400 y 489)
   ),
   regresion = list(
     dependiente = NULL,           # obligatoria
@@ -182,7 +182,7 @@ OPCIONES <- list(
     grupo = NULL,                 # obligatoria
     previas = "iguales",          # como SPSS; o "tamanos"
     alfa = 0.05,
-    alfa_box = 0.001,
+    alfa_box = 0.01,              # Hair et al. (2019, p. 489)
     umbral_carga = 0.40,          # Hair et al. (2019), matriz de estructura
     casos_por_grupo = 20,         # Hair et al. (2019)
     guardar = FALSE,
